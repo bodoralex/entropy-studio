@@ -1,0 +1,21 @@
+interface NumericParameter {
+  key: string;
+  label: string;
+  min: number;
+  max: number;
+  value: number;
+  step: number;
+  help: string;
+}
+interface GeneratorEntry {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  params: NumericParameter[];
+  render: (context: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
+    width: number, height: number, params: Record<string,number>, seed: number, colors: string[]) => void;
+}
+interface PreviewInput {
+  generator:string; params:Record<string,number>; seed:number; colors:string[]; width:number; height:number;
+}

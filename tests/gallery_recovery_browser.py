@@ -1,0 +1,46 @@
+"""Gallery organization and deletion recovery in the shipped app."""
+import os
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH', '/usr/bin/chromium'), args=['--no-sandbox'])
+    page = browser.new_page()
+    page.goto((Path(__file__).resolve().parents[1] / 'Entropy-Studio.html').as_uri())
+    page.locator('#gallery').click()
+    button = lambda name: page.get_by_role('button', name=name, exact=True)
+    for offset, title in enumerate(('Első', 'Második')):
+        page.clock.set_fixed_time(1_800_000_000_000 + offset * 1000)
+        page.get_by_label('Mű címe').fill(title)
+        button('Mentés a galériába').click()
+    titles = page.locator('.lab-card strong')
+    order = page.get_by_label('Rendezés')
+    expect(titles).to_have_text(['Második', 'Első'])
+    order.select_option('oldest')
+    expect(titles).to_have_text(['Első', 'Második'])
+    order.select_option('name')
+    expect(titles).to_have_text(['Első', 'Második'])
+    favorite = button('Kedvenc: Második')
+    favorite.press('Space')
+    expect(favorite).to_be_focused()
+    expect(favorite).to_have_attribute('aria-pressed', 'true')
+    page.get_by_label('Kedvencek elöl').check()
+    expect(titles).to_have_text(['Második', 'Első'])
+    page.get_by_label('Keresés a galériában').fill('elso')
+    expect(titles).to_have_text(['Első'])
+    page.reload()
+    page.locator('#gallery').click()
+    expect(favorite).to_have_attribute('aria-pressed', 'true')
+    for title in ('Első', 'Második'):
+        page.locator('article').filter(has_text=title).get_by_role('button', name='Törlés').click()
+    page.reload()
+    page.locator('#gallery').click()
+    expect(page.locator('.lab-card')).to_have_count(0)
+    button('Törlés visszavonása').click()
+    expect(page.locator('.lab-card strong')).to_have_text('Második')
+    page.clock.set_fixed_time(2_000_000_000_000)
+    button('Törlés visszavonása').click()
+    expect(button('Törlés visszavonása')).to_be_disabled()
+    expect(page.locator('.lab-card')).to_have_count(1)
+    browser.close()
+    print('PASS gallery sorting, accentless search, keyboard favorites, reload and deletion recovery.')

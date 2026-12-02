@@ -1,0 +1,362 @@
+/* Native Canvas 2D generators. All geometry is defined in composition coordinates. */
+(() => {
+  'use strict';
+  const TAU = Math.PI * 2;
+  const {sin, cos, abs, sqrt, exp, floor} = Math;
+  const registry = globalThis.EntropyGenerators ??= [];
+  function randomSource(seed) {
+    let n = 2166136261;
+    for (const c of String(seed)) n = Math.imul(n ^ c.charCodeAt(0), 16777619);
+    return () => {
+      n = (n + 0x6d2b79f5) >>> 0;
+      let h = Math.imul(n ^ (n >>> 15), n | 1);
+      h ^= h + Math.imul(h ^ (h >>> 7), h | 61);
+      return ((h ^ (h >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function parameter(key, label, min, max, value, help, step=1) {
+    return {key,label,min,max,step,value,help};
+  }
+  function polyline(c, count, point, closed=false) {
+    c.beginPath();
+    for (let i=0; i<=count; i++) {
+      const [x,y] = point(i/count,i);
+      if (i===0) c.moveTo(x,y); else c.lineTo(x,y);
+    }
+    if (closed) c.closePath();
+    c.stroke();
+  }
+  function dot(c,x,y,r) {
+    c.beginPath(); c.arc(x,y,r,0,TAU); c.fill();
+  }
+  function segment(c,x,y,u,v) {
+    c.beginPath(); c.moveTo(x,y); c.lineTo(u,v); c.stroke();
+  }
+  const register = (id,name,category,description,params,paint) => {
+    registry.push({id,name,category,description,params,supportsSVG:true,render(ctx,w,h,values,seed,colors,renderOptions={}) {
+      const rng=randomSource(seed), unit=Math.min(w,h)/720;
+      const W=w/unit,H=h/unit;
+      ctx.save();
+      try {
+        if (!renderOptions.transparent) { ctx.fillStyle=colors[0]; ctx.fillRect(0,0,w,h); }
+        ctx.translate(w/2,h/2); ctx.scale(unit,unit);
+        ctx.lineJoin='round'; ctx.lineCap='round';
+        const options=params.map(p => {
+          const n=Number(values?.[p.key] ?? p.value);
+          return Number.isFinite(n) ? Math.min(p.max,Math.max(p.min,n)) : p.value;
+        });
+        paint(ctx,W,H,rng,colors,...options);
+      } finally {ctx.restore();}
+    }});
+  };
+  const G='Geometria', F='Áramlás', S='Szerkezet', K='Káosz', N='Természet';
+  const p=parameter;
+  register('silk','Selyemáram',F,'Egymásra hajló térbeli szalagok, külön kirajzolt selyemszálakkal.',[
+    p('threads','Szálak',35,220,138,'A szalag keresztmetszetén végigfutó szálak száma.'),
+    p('fold','Csavarodás',0.4,2.4,1.18,'A szalagok fordulatszáma.',0.01),
+    p('spread','Legyező',45,190,126,'A szalag szétterülése a hajlatokban.')
+  ],(c,w,h,r,col,threads,fold,spread)=>{
+    const phase=r()*TAU, lean=(r()-.5)*.24;
+    c.rotate(-.16+lean);
+    for(let k=0;k<3;k++){
+      const offset=(k-1)*94, bend=phase+k*.78;
+      for(let j=0;j<threads;j++){
+        const s=j/(threads-1)*2-1;
+        const light=.5+.5*cos(s*3.1+k*.7+phase*.18);
+        c.strokeStyle=col[light>.94?4:light>.65?3:light>.25?2:1];
+        c.globalAlpha=.4+light*.43;
+        c.lineWidth=.55+.65*light;
+        polyline(c,170,(u)=>{
+          const a=(u-.5)*TAU, t=a*fold+bend;
+          const envelope=.70+.30*cos(a*.8);
+          const twist=t+.42*sin(a*1.35+s*.32);
+          return [(u-.5)*w*1.56+sin(twist)*s*64*envelope,
+            offset+sin(a*.88+bend*.55)*h*.17+sin(a*1.7+bend)*43+
+            s*spread*cos(twist)*envelope+sin(s*2.7+t*.74)*31*envelope];
+        });
+      }
+    }
+  });
+  register('guilloche-lines','Guilloché',G,'Egymásba fonódó, periodikusan hullámzó biztonsági metszet.',[
+    p('petals','Karéjok',3,28,13,'Hullámok száma egy fordulat alatt.'),p('layers','Metszetek',8,115,73,'Koncentrikus vonalak száma.')
+  ],(c,w,h,r,col,n,l)=>{
+    const phase=r()*TAU; c.lineWidth=.9;
+    for(let j=0;j<l;j++){
+      c.strokeStyle=col[1+floor(3.99*j/l)];
+      polyline(c,Math.max(500,n*45),u=>{
+        const a=u*TAU+phase,b=124+86*j/l+61*cos(n*a+j/l*4.4);
+        return [cos(a)*b,sin(a)*b];
+      },true);
+    }
+  });
+  register('sunflower-disc','Napraforgótányér',N,'Aranyszög szerinti magelhelyezés, sugárral változó pikkelyekkel.',[
+    p('count','Magok',100,3200,1270,'A látható pikkelyek száma.'),p('angle','Forgásszög',134,141,137.51,'A következő mag szögeltérése fokban.',.01)
+  ],(c,w,h,r,col,n,angle)=>{
+    const phase=r()*TAU;
+    for(let i=1;i<=n;i++){
+      const t=sqrt(i/n),a=i*angle*Math.PI/180+phase,rr=t*307;
+      c.save(); c.translate(rr*cos(a),rr*sin(a)); c.rotate(a);
+      c.fillStyle=col[1+Math.min(3,floor((.56*t+.44*(1+sin(a*4+t*8))/2)*4))];
+      c.beginPath(); c.ellipse(0,0,325/sqrt(n)*(.55+.6*t),154/sqrt(n),0,0,TAU); c.fill(); c.restore();
+    }
+  });
+  register('truchet-arcs','Truchet-csempék',G,'Két véletlenül forgatott negyedkör összefüggő útvonalakat alkot.',[
+    p('tiles','Csempesorok',3,35,11,'A rövidebb oldal menti csempék közelítő száma.'),p('bands','Párhuzamos ívek',1,12,5,'A negyedkörökben futó csíkok száma.')
+  ],(c,w,h,r,col,n,b)=>{
+    const size=720/n;
+    for(let y=-Math.ceil(h/size/2);y<h/size/2;y++) for(let x=-Math.ceil(w/size/2);x<w/size/2;x++){
+      const flip=r()>.5;c.save(); c.translate((x+.5)*size,(y+.5)*size); if(flip)c.rotate(Math.PI/2);
+      for(let j=0;j<b;j++){
+        c.strokeStyle=col[1+j%4];c.lineWidth=size*.35/b;
+        const radius=size*(.29+(j+.5)/b*.42);
+        c.beginPath();c.arc(-size/2,-size/2,radius,0,Math.PI/2);c.stroke();
+        c.beginPath();c.arc(size/2,size/2,size-radius,Math.PI,Math.PI*1.5);c.stroke();
+      } c.restore();
+    }
+  });
+  register('moire-plates','Interferencialemezek',G,'Két eltolódó koncentrikus vonalrács optikai interferenciája.',[
+    p('rings','Gyűrűszám',14,170,84,'Egy lemez gyűrűinek száma.'),p('offset','Tengelytáv',16,300,142,'A gyűrűközéppontok távolsága.')
+  ],(c,w,h,r,col,n,offset)=>{
+    const a=r()*TAU,R=Math.hypot(w,h)*.7+offset;
+    for(let k=0;k<2;k++){
+      c.strokeStyle=col[k?4:2];c.globalAlpha=.8;c.lineWidth=Math.max(.6,R/n*.26);
+      for(let i=1;i<=n;i++){c.beginPath();c.arc((k-.5)*offset*cos(a),(k-.5)*offset*sin(a),i*R/n,0,TAU);c.stroke();}
+    }
+  });
+  register('harmonograph-damped','Harmonográf',G,'Csillapodó, egymásra vetített rezgésekből rajzolt pályagörbe.',[
+    p('ratio','Frekvenciaarány',1.2,4,2.013,'A két tengely rezgési sebességének aránya.',.001),p('damping','Csillapítás',0.002,0.034,.009,'Az amplitúdó exponenciális csökkenése.',.001)
+  ],(c,w,h,r,col,f,d)=>{
+    const a=r()*TAU,b=r()*TAU; c.lineWidth=.9;
+    for(let j=0;j<80;j++){
+      c.strokeStyle=col[1+floor(j/20)];c.globalAlpha=.75;
+      polyline(c,180,u=>{const t=(j+u)*2.5,e=exp(-d*t);
+        return [(sin(t+a)*.76+sin(1.015*t+b)*.24)*320*e,(sin(f*t+b)*.79+sin((f+.027)*t+a)*.21)*310*e];});
+    }
+  });
+  register('packing-discs','Körkolónia',S,'Véletlen mintavétellel illesztett, egymást érintő korongok.',[
+    p('attempts','Mintavételek',150,4500,2000,'A vizsgált korongközéppontok száma.'),p('cap','Legnagyobb sugár',14,100,62,'Az üres területen kialakuló legnagyobb korong mérete.')
+  ],(c,w,h,r,col,n,cap)=>{
+    const cells=new Map(),cell=cap*2,key=(x,y)=>x+','+y;
+    for(let i=0;i<n;i++){
+      const x=(r()-.5)*w,y=(r()-.5)*h,gx=floor(x/cell),gy=floor(y/cell);
+      let rad=cap;for(let v=gy-1;v<=gy+1;v++)for(let u=gx-1;u<=gx+1;u++){
+        for(const [a,b,size] of cells.get(key(u,v))??[])rad=Math.min(rad,Math.hypot(x-a,y-b)-size-1.6);
+      }
+      if(rad<2)continue;
+      const id=key(gx,gy);if(!cells.has(id))cells.set(id,[]);cells.get(id).push([x,y,rad]);
+      c.fillStyle=col[1+floor(r()*4)];dot(c,x,y,rad);
+      if(rad>8){c.fillStyle=col[0];dot(c,x,y,rad*.81);c.fillStyle=col[2];dot(c,x,y,rad*.26);}
+    }
+  });
+  register('division-print','Osztható tér',S,'Súlyozott síkfelosztás geometrikus, bemetszett színtömbökre.',[
+    p('levels','Osztási mélység',2,9,7,'Az egymásba ágyazott vágások maximális száma.'),p('gap','Fugaszélesség',1,18,6,'A blokkok közötti rés.')
+  ],(c,w,h,r,col,level,gap)=>{
+    function split(x,y,a,b,d){
+      if(d>0&&Math.min(a,b)>gap*3&&(d>2||r()>.17)){
+        const f=.28+r()*.44;
+        if(a/b>(.7+r()*.6)){split(x,y,a*f,b,d-1);split(x+a*f,y,a*(1-f),b,d-1);}
+        else{split(x,y,a,b*f,d-1);split(x,y+b*f,a,b*(1-f),d-1);}return;
+      }
+      c.fillStyle=col[1+floor(r()*4)];c.fillRect(x+gap/2,y+gap/2,Math.max(1,a-gap),Math.max(1,b-gap));
+      if(r()>.65&&Math.min(a,b)>32){c.fillStyle=col[0];dot(c,x+a/2,y+b/2,Math.min(a,b)*.24);}
+    }
+    split(-w/2,-h/2,w,h,level);
+  });
+  register('branch-crown','Elágazó lomb',N,'Rekurzívan kettéváló, vékonyodó ágakból felépülő fa.',[
+    p('depth','Ágszintek',4,12,10,'A törzsből kiinduló elágazások mélysége.'),p('angle','Ágnyílás',.2,1.1,.56,'Az oldalágak közötti szög radiánban.',.01)
+  ],(c,w,h,r,col,depth,angle)=>{
+    function branch(x,y,a,len,d){
+      const X=x+cos(a)*len,Y=y+sin(a)*len;
+      c.strokeStyle=col[d>depth*.65?1:d>depth*.4?2:d>2?3:4];c.lineWidth=Math.max(.7,12*(d/depth)**2);
+      segment(c,x,y,X,Y);if(d<=1)return;
+      branch(X,Y,a-angle*(.65+r()*.75),len*(.66+r()*.12),d-1);
+      branch(X,Y,a+angle*(.65+r()*.75),len*(.68+r()*.12),d-1);
+    }
+    branch(0,306,-Math.PI/2+(r()-.5)*.11,150,depth);
+  });
+  register('dragon-fold','Sárkányhajtás',G,'Papírhajtogatási sorozat által vezérelt derékszögű töröttvonal.',[
+    p('order','Hajtások',5,15,12,'A sárkánygörbe iterációinak száma.'),p('width','Vonalszélesség',.15,1.1,.67,'A vonal szélessége a lépéshosszhoz képest.',.01)
+  ],(c,w,h,r,col,order,thick)=>{
+    let x=0,y=0,d=floor(r()*4);
+    const points=[[0,0]],xmin=[0,0],xmax=[0,0],dirs=[[1,0],[0,1],[-1,0],[0,-1]];
+    for(let i=1;i<=2**order;i++){
+      x+=dirs[d][0];y+=dirs[d][1];points.push([x,y]);
+      xmin[0]=Math.min(xmin[0],x);xmin[1]=Math.min(xmin[1],y);xmax[0]=Math.max(xmax[0],x);xmax[1]=Math.max(xmax[1],y);
+      d=(d+(((i&-i)<<1)&i?3:1))%4;
+    }
+    c.rotate((r()-.5)*.24);
+    const scale=Math.min(w*.82/(xmax[0]-xmin[0]),h*.82/(xmax[1]-xmin[1]));
+    c.scale(scale,scale);c.translate(-(xmin[0]+xmax[0])/2,-(xmin[1]+xmax[1])/2);c.lineWidth=thick;
+    for(let j=0;j<4;j++){c.strokeStyle=col[j+1];const l=(points.length-1)/4;polyline(c,l,(_,i)=>points[j*l+i]);}
+  });
+  register('rose-window','Rozettaablak',G,'Körön elhelyezett húrkötegek szorzótáblával szerkesztett burkológörbéi.',[
+    p('points','Csapok',50,1100,420,'A felosztott kör pontjainak száma.'),p('factor','Szorzótényező',2,24,7,'A húrvégpont indexének szorzója.')
+  ],(c,w,h,r,col,n,f)=>{
+    const phase=r()*TAU;c.lineWidth=.8;c.globalAlpha=.55;
+    for(let i=0;i<n;i++){const a=i/n*TAU+phase,b=i*f/n*TAU+phase;c.strokeStyle=col[1+floor(i/n*4)];
+      segment(c,cos(a)*310,sin(a)*310,cos(b)*310,sin(b)*310);}
+  });
+  register('hilbert-track','Hilbert-labirintus',G,'Rekurzív kvadránsforgatással rendezett, négyzetkitöltő pálya.',[
+    p('order','Rend',2,7,5,'A Hilbert-rács felezéseinek száma.'),p('weight','Sávszélesség',.1,.92,.52,'A pálya szélessége a rácstáv arányában.',.01)
+  ],(c,w,h,r,col,d,weight)=>{
+    const n=2**d,spacing=585/(n-1);c.rotate(floor(r()*4)*Math.PI/2+(r()-.5)*.14);c.lineWidth=spacing*weight;
+    function pt(i){let x=0,y=0,t=i;for(let s=1;s<n;s*=2){
+      const a=1&(t>>1),b=1&(t^a);if(b===0){if(a){x=s-1-x;y=s-1-y;}[x,y]=[y,x];}
+      x+=s*a;y+=s*b;t>>=2;}return [(x-(n-1)/2)*spacing,(y-(n-1)/2)*spacing];}
+    const shift=floor(r()*4);
+    for(let i=1;i<n*n;i++){c.strokeStyle=col[1+(floor(4*i/(n*n))+shift)%4];segment(c,...pt(i-1),...pt(i));}
+  });
+  register('pendant-orbits','Holdpályák',S,'Kepleri ellipszisek közös fókusz körül, véletlen pályafázissal.',[
+    p('orbits','Pályák',4,110,36,'A közös fókusz körüli pályák száma.'),p('ecc','Excentricitás',.05,.83,.47,'Az ellipszisek lapultságát és fókuszát szabályozza.',.01)
+  ],(c,w,h,r,col,n,e)=>{
+    const phi=r()*TAU;c.lineWidth=.9;
+    for(let i=0;i<n;i++){const q=(i+1)/n,a=45+200*q, b=a*sqrt(1-e*e),f=a*e;
+      c.save();c.rotate(phi+q*TAU*.86);c.strokeStyle=col[1+i%3];c.beginPath();c.ellipse(-f,0,a,b,0,0,TAU);c.stroke();
+      const M=r()*TAU;let E=M;for(let j=0;j<6;j++)E-=(E-e*sin(E)-M)/(1-e*cos(E));
+      c.fillStyle=col[4];dot(c,a*cos(E)-f,b*sin(E),2.5+q*3);c.restore();
+    } c.fillStyle=col[4];dot(c,0,0,8);
+  });
+  register('clifford-cloud','Clifford-köd',K,'Kétdimenziós szinuszos leképezés iterált pontjainak sűrűsödése.',[
+    p('samples','Pontok',3000,120000,56000,'A tranziens után kirajzolt minták száma.',1000),p('curl','Kanyarulat',1.25,1.73,1.54,'A vízszintes visszacsatolás frekvenciája.',.01)
+  ],(c,w,h,r,col,n,k)=>{
+    let x=.2,y=.1;const a=-k,b=1.6+r()*.08,v=.99+r()*.05,phase=r()*TAU;c.rotate(.10*sin(phase));
+    c.globalAlpha=.27;
+    for(let i=0;i<n+90;i++){const X=sin(a*y)+v*cos(a*x),Y=sin(b*x)+.7*cos(b*y);x=X;y=Y;if(i<90)continue;
+      c.fillStyle=col[1+Math.min(3,floor(abs(x+y)*1.6))];c.fillRect(x*143,y*159,1.35,1.35);}
+  });
+  register('lorenz-ribbon','Lorenz-szárnyak',K,'Háromváltozós differenciálegyenlet pályájának síkbeli vetülete.',[
+    p('rho','Rayleigh-paraméter',21,36,28,'A függőleges hőmérséklet-különbséget képviselő együttható.',.1),p('time','Pályahossz',1500,17000,7300,'Az integrált időlépések száma.',100)
+  ],(c,w,h,r,col,rho,n)=>{
+    let x=1+r()*.3,y=1,z=1;const dt=.006,az=(r()-.5)*.4;
+    for(let i=0;i<n;i++){
+      const X=x+10*(y-x)*dt,Y=y+(x*(rho-z)-y)*dt,Z=z+(x*y-8*z/3)*dt;
+      c.strokeStyle=col[2+Math.min(2,floor(abs(y)/7))];c.lineWidth=1.28;c.globalAlpha=.86;
+      segment(c,(x*cos(az)+y*sin(az))*14,(rho-z)*11,(X*cos(az)+Y*sin(az))*14,(rho-Z)*11);
+      x=X;y=Y;z=Z;
+    }
+  });
+  register('fern-ifs','Páfránynyomat',N,'Négy súlyozott affin transzformáció pontfelhője.',[
+    p('samples','Spórák',3000,96000,42000,'A kirajzolt páfránypontok száma.',1000),
+    p('slope','Levélhajlás',-.085,.12,.04,'A fő szár menti transzformáció nyírása.',.001)
+  ],(c,w,h,r,col,n,skew)=>{
+    let x=0,y=0; c.rotate((r()-.5)*.36);c.globalAlpha=.72;
+    for(let i=0;i<n;i++){
+      const v=r();let X,Y;
+      if(v<.01){X=0;Y=.16*y;}
+      else if(v<.86){X=.85*x+skew*y;Y=-.04*x+.85*y+1.6;}
+      else if(v<.93){X=.2*x-.26*y;Y=.23*x+.22*y+1.6;}
+      else{X=-.15*x+.28*y;Y=.26*x+.24*y+.44;}
+      x=X;y=Y;c.fillStyle=col[1+Math.min(3,Math.max(0,floor(y/2.5)))];c.fillRect(x*64,315-y*65,1.45,1.45);
+    }
+  });
+  register('wavefront-score','Hullámkotta',F,'Egymásra halmozott hullámfrontok, lokális Gauss-burkolóval.',[
+    p('rows','Hullámfrontok',14,100,55,'A magassági metszetek száma.'),p('peaks','Csúcssűrűség',1,12,5,'A rezgések térbeli frekvenciája.',.1)
+  ],(c,w,h,r,col,rows,k)=>{
+    const phase=r()*TAU, center=(r()-.5)*.4;
+    for(let j=0;j<rows;j++){
+      const v=j/(rows-1),base=(v-.5)*h*.72;
+      c.fillStyle=col[0];c.strokeStyle=col[2+Math.min(2,floor(sin(v*Math.PI)*3))];c.lineWidth=1.65;
+      const front=[];for(let i=0;i<=260;i++){
+        const u=(i/260-.5)*2, bell=exp(-5*(u-center+.18*cos(v*5))**2-3*(v-.5)**2);
+        const freq=k*2.7;
+        const height=bell*(69+39*cos(u*freq+sin(v*8)+phase)+21*sin(u*freq*2.49-v*5)+9*sin(u*freq*5+v));
+        const x=u*w*.43,y=base-height+30;front.push([x,y]);
+      }
+      c.beginPath();c.moveTo(...front[0]);for(const point of front.slice(1))c.lineTo(...point);
+      c.lineTo(w*.43,base+33);c.lineTo(-w*.43,base+33);c.closePath();c.fill();
+      polyline(c,260,(_,i)=>front[i]);
+    }
+  });
+  register('braided-stream','Fonott folyó',F,'Kanyargó mederből szétváló sodorvonalak áramlási rajza.',[
+    p('lanes','Ágak',4,28,12,'Hány párhuzamos ágra válik a meder.'),p('meander','Kanyargás',.4,3.8,1.75,'A meder oldalirányú kitérése.',.01)
+  ],(c,w,h,r,col,n,meander)=>{
+    const phase=r()*TAU; c.rotate(-.08);
+    for(let j=0;j<n;j++){
+      const a=j/(n-1)-.5,delta=r()*.22;
+      for(let s=0;s<8;s++){
+        const off=(s/7-.5)*3;c.lineWidth=.9;c.strokeStyle=col[1+(j+s)%4];c.globalAlpha=.72;
+        polyline(c,220,u=>{const t=u*TAU;return [(u-.5)*w*1.14,(sin(t*meander+phase)*76+cos(t*2.9)*24)+(a*330+off)*(0.17+.83*sin(t*1.08+delta)**2)+off];});
+      }
+    }
+  });
+  register('contour-mesh','Domborzati háló',N,'Harmonikus magasságmező axonometrikus vonalhálón.',[
+    p('grid','Rácsfelbontás',9,89,48,'A két irányban mintavett térbeli rács felbontása.'),p('relief','Domborzat',10,170,91,'A felszín függőleges nagyítása.')
+  ],(c,w,h,r,col,n,height)=>{
+    const a=r()*TAU,b=r()*TAU,scale=Math.min(w/1040,h/720);
+    function P(x,y){const z=height*(.45*cos(x*3.1+a)*sin(y*4.2+b)+.58*sin(x*2.1-y*2.6+a)+.2*cos(x*7+y*5+b));return [(x-y)*215*scale,(x+y)*91*scale-z];}
+    c.lineWidth=.95;
+    for(let j=0;j<=n;j++){const v=j/n*2-1;
+      c.strokeStyle=col[2+j%3];polyline(c,n,u=>P(v,u*2-1));
+      c.strokeStyle=col[1+j%2];polyline(c,n,u=>P(u*2-1,v));
+    }
+  });
+  register('aperture-weave','Szőttes',S,'Derékszögben találkozó, periodikusan egymást fedő lánc- és vetülékszálak.',[
+    p('spacing','Szálköz',11,58,27,'A szálak tengelytávolsága.'),p('repeat','Kötésritmus',2,9,4,'Az átbújás lépésköze a szövésben.')
+  ],(c,w,h,r,col,gap,repeat)=>{
+    const shift=floor(r()*repeat),cols=Math.ceil(w/gap/2),rows=Math.ceil(h/gap/2);
+    const warp=Array.from({length:cols*2+1},()=>col[1+floor(r()*3)]);
+    c.lineCap='butt';
+    for(let X=-cols;X<=cols;X++){c.strokeStyle=warp[X+cols];c.lineWidth=gap*.66;segment(c,X*gap,-h/2,X*gap,h/2);}
+    for(let Y=-rows;Y<=rows;Y++){
+      const fill=col[1+floor(r()*4)];c.strokeStyle=fill;c.lineWidth=gap*.67;segment(c,-w/2,Y*gap,w/2,Y*gap);
+      for(let X=-cols;X<=cols;X++)if(((X+Y+shift)%repeat+repeat)%repeat<Math.ceil(repeat/2)){
+        c.strokeStyle=warp[X+cols];segment(c,X*gap,(Y-.48)*gap,X*gap,(Y+.48)*gap);
+      }
+    }
+  });
+  register('stars-depth','Csillagösvény',N,'Perspektivikus csillagnyomok és erősen változó mélységeloszlás.',[
+    p('stars','Csillagok',100,4000,1550,'Az előtér és a háttér csillagmintáinak száma.'),p('trail','Expozíció',.015,.5,.16,'A mozgásnyom perspektivikus hossza.',.005)
+  ],(c,w,h,r,col,n,trail)=>{
+    const x0=(r()-.5)*w*.36,y0=(r()-.5)*h*.4;
+    for(let i=0;i<n;i++){
+      const x=(r()-.5)*w,y=(r()-.5)*h,z=r()**2,dx=(x-x0)*trail*z,dy=(y-y0)*trail*z;
+      c.strokeStyle=col[1+Math.min(3,floor(z*4))];c.lineWidth=.5+2*z;c.globalAlpha=.36+.64*z;
+      segment(c,x,y,x+dx,y+dy);
+    }
+  });
+  register('magnet-stream','Dipólustér',F,'Két ellentétes töltés normalizált erőterének integrált vonalai.',[
+    p('flux','Erővonalak',10,125,55,'A töltések közelében induló görbék száma.'),p('sep','Pólustáv',85,400,225,'A két ellentétes töltés távolsága.')
+  ],(c,w,h,r,col,n,sep)=>{
+    c.rotate((r()-.5)*.9);const phase=r()*TAU,a=-sep/2,b=sep/2;
+    for(let i=0;i<n;i++){
+      let x=a+cos(i/n*TAU+phase)*8,y=sin(i/n*TAU+phase)*8;
+      c.strokeStyle=col[1+i%4];c.lineWidth=1.25;c.beginPath();c.moveTo(x,y);
+      for(let j=0;j<880;j++){
+        const da=Math.max(2,Math.hypot(x-a,y))**3,db=Math.max(2,Math.hypot(x-b,y))**3;
+        const U=(x-a)/da-(x-b)/db,V=y/da-y/db,s=3.1/(Math.hypot(U,V)||1);x+=U*s;y+=V*s;
+        c.lineTo(x,y);if(Math.hypot(x-b,y)<8||abs(x)>w*.66||abs(y)>h*.7)break;
+      }c.stroke();
+    }
+    c.fillStyle=col[4];dot(c,a,0,9);c.fillStyle=col[2];dot(c,b,0,9);
+  });
+  register('dla-crystal','Dendritkristály',N,'Hatszektoros véletlen bolyongásból tapadással növesztett kristály.',[
+    p('walkers','Részecskék',40,1000,460,'A lerakódást megkísérlő bolyongók száma.'),p('drift','Befelé sodrás',.12,.84,.44,'A centrum felé eső lépések valószínűsége.',.01)
+  ],(c,w,h,r,col,n,bias)=>{
+    const occupied=new Set(['0,0']),pts=[[0,0]],dirs=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
+    let extent=1;
+    for(let i=0;i<n;i++){
+      const rad=extent+5;let x=rad,y=-floor(r()*(rad+1));
+      for(let j=0;j<700;j++){
+        if(dirs.some(([a,b])=>occupied.has((x+a)+','+(y+b)))){
+          const id=x+','+y;if(!occupied.has(id)){occupied.add(id);pts.push([x,y]);extent=Math.max(extent,x,-y);}break;
+        }
+        let [a,b]=dirs[floor(r()*6)];if(r()<bias){a=-1;b=y<0&&r()<.5?1:0;}
+        x=Math.min(rad+3,Math.max(0,x+a));y=Math.min(0,Math.max(-x,y+b));
+      }
+    }
+    const scale=285/extent;c.rotate(r()*TAU);
+    for(let k=0;k<6;k++){for(let i=0;i<pts.length;i++){
+      const [x,y]=pts[i];c.fillStyle=col[1+Math.min(3,floor(i/pts.length*4))];dot(c,(x+y*.5)*scale,y*.866*scale,scale*.65);
+    }c.rotate(Math.PI/3);}
+  });
+  register('radial-loom','Radiális szövőszék',G,'Változó szélességű, megszakított gyűrűszegmensekből összerakott korong.',[
+    p('layers','Gyűrűk',4,58,27,'A szövött korong rétegeinek száma.'),p('breaks','Törésszám',2,24,9,'A köröket felosztó szegmensek sűrűsége.')
+  ],(c,w,h,r,col,n,b)=>{
+    const dr=299/n;c.lineCap='butt';c.lineWidth=dr*.84;
+    for(let j=1;j<=n;j++){
+      const radius=j*dr,off=r()*TAU,parts=2+floor(b*(.25+.75*j/n));
+      for(let i=0;i<parts;i++){c.strokeStyle=col[1+floor(r()*4)];c.beginPath();
+        c.arc(0,0,radius,off+(i+.04)*TAU/parts,off+(i+.84+r()*.13)*TAU/parts);c.stroke();}
+    }
+  });
+})();
