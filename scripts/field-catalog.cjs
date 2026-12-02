@@ -4,6 +4,7 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 globalThis.EntropyGenerators=[];
 require('../src/fields.js');
+require('../src/model.js');
 function crc32(data) {
   let n=-1;
   for(const byte of data){n^=byte;for(let i=0;i<8;i++)n=n&1?(n>>>1)^0xedb88320:n>>>1;}
@@ -24,6 +25,7 @@ fs.mkdirSync(thumbs,{recursive:true});
 const palette=['#13162c','#353650','#8a4562','#e67f65','#ffe0ab'];
 const costs={'gray-scott':'négy koncentrációérték bilineáris interpolációja','glass-cells':'9 szomszéd','gabor-weave':'9 hullámmag','mandelbrot-coast':'legfeljebb 58 iteráció','julia-filaments':'legfeljebb 46 iteráció','inversion-garden':'2–9 hajtás','quasicrystal':'3–11 hullám','moire-grid':'hat koszinusz','orbit-trap':'legfeljebb 36 komplex iteráció'};
 Object.assign(costs,{
+  'synthwave-outrun':'két gerincprofil, napmaszk vagy talajvetület és soronként metszett pálmapoligonok',
   'rossler-coil':'mintavétel 256²-es pályasűrűségből',
   'henon-fold':'mintavétel 256²-es simított pályasűrűségből',
   'ikeda-knot':'mintavétel 256²-es pályasűrűségből',
@@ -40,6 +42,7 @@ Object.assign(costs,{
   'cell-membranes':'kilenc sejtközéppont mezője',
 });
 const limits={
+  'synthwave-outrun':'A nap és a horizont a képhez igazodik. Két zajprofil adja a hegygerinceket. A talajsík perspektivikus távolságából számolt vonalak a horizontnál elhalványulnak. A pálmák fogazott levélpoligonok, a teljes kompozíció globális koordinátákon, PNG-sávonként is kirajzolható.',
   'rossler-coil':'Euler-integrálás 0,035-ös időlépéssel, ferde síkvetület. Az első 800 állapot kimarad. A sűrűségi rács felbontása a részletesség felső határa.',
   'henon-fold':'42 000 diszkrét pályapont. A keresztirányú nagyítás kiemeli a hajtásokat. Az 1–12 cellás simítás a keskeny pálya rajzolata körül szétteríti az intenzitást.',
   'ikeda-knot':'A távoli medencébe kilépő pálya a korlátos ághoz választott kezdőpontról folytatódik, így a távoli fixpont nem tölti ki a képet.',
@@ -62,7 +65,7 @@ const limits={
   'siphonophore':'A kamrák közös, ívelt tengelyen sorakoznak. A fény a kamrahatárt és a sávozott belsőt rajzolja ki.',
 };
 const lines=['# Raszteres mezők','',
-'Az előnézetek a tényleges alapbeállításokkal és a 310-es seeddel készültek. Minden mező a rövidebb képszélen normalizált globális koordinátákat használ. Eltérő képaránynál több látszik a kompozícióból a hosszabb tengely mentén. A képpontok függetlenek, ezért a mezők sávokban is számolhatók. A színmintavétel 1024 elemű sRGB színtáblát használ. Nagy frekvencián a kisméretű előnézetben aliasing jelentkezhet.',''];
+'Az előnézetek a tényleges alapbeállításokkal és a 310-es seeddel készültek. A skalármezők a rövidebb képszélen normalizált globális koordinátákat használnak. Eltérő képaránynál több látszik a kompozícióból a hosszabb tengely mentén. A képpontok függetlenek, ezért a mezők sávokban is számolhatók. A skalármezők 1024 elemű sRGB színtáblát használnak, az Outrun tájkép pedig öt külön szerepet rendel a színekhez. Nagy frekvencián a kisméretű előnézetben aliasing jelentkezhet.',''];
 for(const g of EntropyGenerators){
   const width=180,height=108;
   const ctx={createImageData(w,h){return {data:new Uint8ClampedArray(w*h*4)}},putImageData(image){fs.writeFileSync(path.join(thumbs,g.id+'.png'),png(width,height,image.data));}};
@@ -76,3 +79,21 @@ for(const g of EntropyGenerators){
 lines.push('A Reakciókert 64 × 64-es periodikus rácson integrálja a Gray–Scott-egyenleteket. Az A és B koncentráció diffúziós együtthatója 0,16 és 0,08. Az AB² reakció az első anyagot fogyasztja, a másodikat termeli. Egy Euler-lépés időegysége 1. A reakcióarány a betáplálást 0,025–0,046 és a lebomlást 0,054–0,064 között összekapcsolva vezérli. A seed a kezdeti foltok helyét, méretét és koncentrációját választja ki. A rácsot egy rendereléshez egyszer számoljuk ki, majd az export minden sávja ugyanazt mintavételezi. A nagyítás megőrzi a mintát, a szimuláció részletességét a fix rács korlátozza.','');
 lines.push('## Szakirodalom','','A hullámmag és Gauss-burkoló kombinálásának szakirodalmi háttere: [Lagae és mtsai., Procedural Noise using Sparse Gabor Convolution, SIGGRAPH 2009](https://doi.org/10.1145/1531326.1531360). A stúdió saját egyszerűsített, rácsra helyezett magokat használ.','');
 fs.writeFileSync(path.join(docs,'FIELD_CATALOG.md'),lines.join('\n'));
+
+// Three adjacent, uncropped 16:9 compositions in the order shown in the README.
+const world=EntropyGenerators.find(g=>g.id==='synthwave-outrun');
+const paneWidth=400,paneHeight=225,sheetWidth=paneWidth*3;
+const sheet=new Uint8ClampedArray(sheetWidth*paneHeight*4);
+StudioModel.presets(world.id).forEach(({state},index)=>{
+  const ctx={
+    createImageData(w,h){return {data:new Uint8ClampedArray(w*h*4)};},
+    putImageData(image){
+      for(let y=0;y<paneHeight;y++){
+        const start=y*paneWidth*4;
+        sheet.set(image.data.subarray(start,start+paneWidth*4),(y*sheetWidth+index*paneWidth)*4);
+      }
+    },
+  };
+  world.render(ctx,paneWidth,paneHeight,state.params,state.seed,StudioModel.colors(state));
+});
+fs.writeFileSync(path.join(docs,'outrun-presets.png'),png(sheetWidth,paneHeight,sheet));

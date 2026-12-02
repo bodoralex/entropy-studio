@@ -20,7 +20,7 @@
   }
   function create(base) {
     const state=M().validate(base);
-    const clip={kind:'entropy-animation',version:1,base:state,duration:4,fps:24,mode:'loop',tracks:{}};
+    const clip={kind:'entropy-animation',version:1,base:state,duration:4,fps:24,mode:'loop',sampling:'continuous',tracks:{}};
     const first=genFor(state).params[0];
     if (first) clip.tracks[first.key]=wave(clip,first.key);
     return clip;
@@ -29,7 +29,7 @@
     if (!raw || raw.kind !== 'entropy-animation' || raw.version !== 1) throw new Error('Ismeretlen animációfájl.');
     const base=M().validate(raw.base);
     const duration=checked(raw.duration,.5,30,'Az időtartam');
-    const fps=checked(raw.fps,6,30,'A képkockaszám');
+    const fps=checked(raw.fps,6,60,'A képkockaszám');
     if (!Number.isInteger(fps) || !modes.includes(raw.mode) || !raw.tracks || typeof raw.tracks!=='object' || Array.isArray(raw.tracks)) throw new Error('Hibás idővonal.');
     const gen=genFor(base), tracks={};
     for (const [key,keys] of Object.entries(raw.tracks)) {
@@ -46,7 +46,16 @@
       });
       if (clean.length) tracks[key]=clean;
     }
-    return {kind:'entropy-animation',version:1,base,duration,fps,mode:raw.mode,tracks};
+    const clip={kind:'entropy-animation',version:1,base,duration,fps,mode:raw.mode,tracks};
+    if(raw.sampling!==undefined) {
+      if(!['continuous','stepped'].includes(raw.sampling)) throw new Error('Ismeretlen mintavételezés.');
+      clip.sampling=raw.sampling;
+    }
+    if(raw.seam!==undefined) {
+      if(!['keys','smooth'].includes(raw.seam)) throw new Error('Ismeretlen hurokzárás.');
+      clip.seam=raw.seam;
+    }
+    return clip;
   }
   function ease(t,curve) {
     if (curve==='hold') return 0;
@@ -57,7 +66,10 @@
   }
   function sample(clip,time) {
     const t=checked(time,0,1,'Az időpont');
-    let state=clip.base;
+    const params={...clip.base.params};
+    const specs=genFor(clip.base).params;
+    const closing=clip.mode==='loop' && clip.seam==='smooth' && t>.85
+      ? ease((t-.85)/.15,'smooth') : 0;
     for (const [key,frames] of Object.entries(clip.tracks)) {
       if (!frames.length) continue;
       const end=frames.findIndex(f=>f.time>t);
@@ -68,9 +80,13 @@
         const a=frames[end-1], b=frames[end];
         value=a.value+(b.value-a.value)*ease((t-a.time)/(b.time-a.time),a.ease);
       }
-      state=M().setParam(state,key,value);
+      if(closing) value+=(frames[0].value-value)*closing;
+      const spec=specs.find(p=>p.key===key);
+      params[key]=clip.sampling==='continuous' && (spec.step<1 || spec.continuous)
+        ? Math.max(spec.min,Math.min(spec.max,value))
+        : M().setParam(clip.base,key,value).params[key];
     }
-    return state;
+    return {...clip.base,params};
   }
   function phase(seconds,duration,mode) {
     const u=Math.max(0,seconds)/duration;
@@ -91,13 +107,19 @@
   }
   // Round a whole leg once. A ping-pong leg reaches its turning point exactly,
   // even when the requested length is not an integer multiple of a frame.
+  const legSize=clip=>Math.max(1,Math.round(clip.duration*clip.fps));
+  function framePosition(mode,leg,index) {
+    if(mode==='once') return Math.min(1,index/Math.max(1,leg-1));
+    if(mode==='pingpong') {
+      const i=index%(2*leg);
+      return (i<=leg?i:2*leg-i)/leg;
+    }
+    return (index%leg)/leg;
+  }
   function sequencePlan(clip) {
-    const legFrames = Math.max(1,Math.round(clip.duration*clip.fps));
-    const count = clip.mode==='pingpong' ? 2*legFrames : legFrames;
-    const frames = Array.from({length:count}, (_, index) => {
-      let position = index/legFrames;
-      if (clip.mode==='once') position = index/Math.max(1,legFrames-1);
-      if (clip.mode==='pingpong' && index>legFrames) position = (2*legFrames-index)/legFrames;
+    const leg=legSize(clip),count=clip.mode==='pingpong'?2*leg:leg;
+    const frames=Array.from({length:count},(_,index)=>{
+      const position=framePosition(clip.mode,leg,index);
       return {file:'frame-'+String(index+1).padStart(4,'0')+'.png',seconds:index/clip.fps,position};
     });
     return {frames,duration:count/clip.fps};
@@ -106,7 +128,7 @@
     const clip = validate(input);
     const plan = sequencePlan(clip);
     const {Zip,getWorker,renderImage,checkSize} = globalThis.StudioExportTools;
-    checkSize(width,height,plan.frames.length);
+    checkSize(width,height,plan.frames.length,false,3600);
     signal.throwIfAborted();
     if (Math.max(width,height)/Math.min(width,height)>8) throw new RangeError('A képsorozat legnagyobb támogatott oldalaránya 8:1.');
     const zip = new Zip();
@@ -188,17 +210,21 @@
       </section><section>
         <label class="ay">Paramétersáv<select data-a="track"></select></label>
         <label class="ay">Kulcskocka értéke<input type="number" data-a="value"></label>
-        <label class="ay">Átmenet a következő kulcsig<select data-a="ease"><option value="smooth">Lágy</option><option value="linear">Lineáris</option><option value="in">Gyorsuló</option><option value="out">Lassuló</option><option value="hold">Lépcsős</option></select></label>
+        <label class="ay">Átmenet a következő kulcsig<select data-a="ease"><option value="smooth">Lágy (smoothstep)</option><option value="linear">Lineáris</option><option value="in">Gyorsuló</option><option value="out">Lassuló</option><option value="hold">Lépcsős</option></select></label>
         <div class="at"><button data-a="add">Kulcs rögzítése</button><button data-a="remove">Kulcs törlése</button><button data-a="wave">Hullámpálya</button></div>
         <label class="ay">Hossz (másodperc)<input type="number" min="0.5" max="30" step="0.1" data-a="duration"></label>
-        <label class="ay">Képkocka / másodperc<input type="number" min="6" max="30" step="1" data-a="fps"></label>
+        <label class="ay">Képkocka / másodperc<input type="number" min="6" max="60" step="1" data-a="fps" title="Az előnézet és az export célsebessége 6–60 FPS."></label>
         <label class="ay">Lejátszási mód<select data-a="mode"><option value="loop">Ismétlés</option><option value="pingpong">Oda-vissza</option><option value="once">Egyszer</option></select></label>
+        <label class="ay">Köztes értékek<select data-a="sampling" title="A folytonos sáv a csúszka lépései között is kirajzolható. A darabszámok egész értéken maradnak."><option value="continuous">Folytonos</option><option value="stepped">A csúszka lépései</option></select></label>
+        <label class="ay">Hurok vége<select data-a="seam" title="Ismétléskor az utolsó 15% lágyan visszatér a kezdőértékhez."><option value="keys">A kulcsok szerint</option><option value="smooth">Lágy visszatérés (15%)</option></select></label>
       </section></div><footer><div class="at"><button data-a="new" title="Az idővonal cseréje a műhelyben látható kép alapmozgására">Új animáció a műhely képéből</button><button data-a="save">Animáció mentése</button><button data-a="load">Megnyitás</button><input data-a="file" type="file" accept=".json,.entropy-anim" hidden><button data-a="record">WebM · 640 × 360</button><label class="ay">PNG-képkockák mérete<select data-a="size"><option value="320">320 × 180</option><option value="640" selected>640 × 360</option><option value="1280">1280 × 720</option><option value="1920">1920 × 1080</option></select></label><button data-a="sequence">PNG-sorozat ZIP</button><button data-a="stop" hidden>Export megszakítása</button></div><div class="an" data-a="message" role="status"></div></footer>`;
     document.body.append(dialog);
     const el=name=>dialog.querySelector('[data-a="'+name+'"]');
     const say=message=>{el('message').textContent=message;};
     const canvas=el('canvas'),ctx=canvas.getContext('2d',{alpha:false});
-    let t=0,raf=0,playing=false,disposed=false,rec=null,session=null,sequenceController=null,activeKey='';
+    let t=0,raf=0,playing=false,backwards=false,disposed=false,rec=null,session=null,sequenceController=null,activeKey='';
+    let exactVideo=false, checkingVideo=true;
+    const liveVideo=Boolean(getMime() && typeof canvas.captureStream==='function');
     async function saveDraft() {
       const saved=await onEdit?.(clip);
       if (saved===true) return;
@@ -209,9 +235,12 @@
       try {localStorage.setItem(key,JSON.stringify(clip));}
       catch { say('A böngésző nem tudta menteni a piszkozatot. Használd az Animáció mentése gombot.'); }
     }
+    function draw(position,context) {
+      const s=sample(clip,position);
+      genFor(s).render(context,context.canvas.width,context.canvas.height,s.params,s.seed,M().colors(s));
+    }
     function render() {
-      const s=sample(clip,t);
-      genFor(s).render(ctx,canvas.width,canvas.height,s.params,s.seed,M().colors(s));
+      draw(t,ctx);
       el('time').value=(clip.duration*t).toFixed(2)+' / '+clip.duration.toFixed(2)+' s';
       el('scrub').value=String(t);
     }
@@ -222,11 +251,12 @@
         const b=document.createElement('button'); b.textContent=(frame.time*clip.duration).toFixed(2)+' s';
         b.title=String(frame.value);
         b.setAttribute('aria-current',String(frame.time===rounded(t)));
-        b.onclick=()=>{pause();t=frame.time;refresh();}; el('markers').append(b);
+        b.onclick=()=>{pause();backwards=false;t=frame.time;refresh();}; el('markers').append(b);
       }
       if (!frames.length) el('markers').textContent='Üres sáv';
     }
     function refresh() {
+      el('seam').disabled=clip.mode!=='loop';
       render(); markers();
       const p=genFor(clip.base).params.find(p=>p.key===activeKey);
       if (!p) return;
@@ -240,15 +270,25 @@
       el('track').replaceChildren(...g.params.map(p=>new Option(p.label,p.key)));
       activeKey=g.params[0].key;
       for(const k of ['duration','fps','mode']) el(k).value=clip[k];
+      el('sampling').value=clip.sampling ?? 'stepped';
+      el('seam').value=clip.seam ?? 'keys';
+      backwards=false;
       refresh();
     }
     function pause() {
       playing=false; cancelAnimationFrame(raf);raf=0;el('play').textContent='▶ Lejátszás';
+      if(canvas.width!==640) {canvas.width=640;canvas.height=360;}
+    }
+    function videoButton() {
+      el('record').disabled=checkingVideo || (!exactVideo && !liveVideo);
+      el('record').textContent=exactVideo?'WebM · 640 × 360':'Élő WebM · 640 × 360';
+      el('record').title=exactVideo?'Képkockapontos VP8-export a megadott FPS-sel.':
+        liveVideo?'Valós idejű rögzítés a böngésző rajzolási sebességével.':'A böngésző nem támogatja a WebM-exportot.';
     }
     function busy(value) {
       for(const control of dialog.querySelectorAll('button,input,select')) if(!['close','stop'].includes(control.dataset.a)) control.disabled=value;
       el('stop').hidden=!value;
-      if(!value) { el('record').disabled=!getMime() || typeof canvas.captureStream!=='function';refresh(); }
+      if(!value) { videoButton();refresh(); }
     }
     function guarded(action) {
       return async()=>{try{await action();}catch(e){if(!disposed)say(e.message || 'Az animációs művelet sikertelen.');}};
@@ -257,28 +297,41 @@
       pause();clip=validate(next);say(success);saveDraft();refresh();
     }
     function step(n) {
-      pause(); const count=Math.max(1,Math.round(clip.duration*clip.fps));
+      pause();backwards=false;const count=Math.max(1,legSize(clip)-(clip.mode==='once'?1:0));
       t=Math.min(1,Math.max(0,(Math.round(t*count)+n)/count));refresh();
     }
     el('close').onclick=()=>dialog.close();
     el('play').onclick=()=>{
       if(playing){pause();refresh();return;}
-      if(t>=1)t=0;
-      const start=performance.now()-t*clip.duration*1000;
-      let last=-Infinity;
+      if(t>=1 && clip.mode!=='pingpong') t=0;
+      const leg=legSize(clip),start=performance.now();
+      const entry=clip.mode==='once'?t*(leg-1):(backwards && clip.mode==='pingpong'?2-t:t)*leg;
+      let last=-1,slow=0;
       playing=true;el('play').textContent='Ⅱ Szünet';
       const advance=now=>{
         if(!playing || disposed) return;
-        const seconds=(now-start)/1000;
-        if(now-last>=1000/clip.fps || (clip.mode==='once' && seconds>=clip.duration)){
-          t=phase(seconds,clip.duration,clip.mode);render();last=now;
+        const index=Math.max(0,Math.floor(entry+Math.max(0,now-start)*clip.fps/1000+1e-6));
+        if(index!==last) {
+          last=index;
+          t=framePosition(clip.mode,leg,index);
+          backwards=clip.mode==='pingpong' && index%(2*leg)>=leg;
+          const before=performance.now();
+          render();
+          if(performance.now()-before>850/clip.fps) slow++;
+          else slow=0;
+          if(slow>=2 && canvas.width>192) {
+            const width=canvas.width>480?480:canvas.width>320?320:192;
+            canvas.width=width;canvas.height=width*9/16;slow=0;
+            render();
+          }
         }
-        if(clip.mode==='once' && seconds>=clip.duration){pause();refresh();}else raf=requestAnimationFrame(advance);
+        if(clip.mode==='once' && index>=leg) {pause();refresh();}
+        else raf=requestAnimationFrame(advance);
       };
       raf=requestAnimationFrame(advance);
     };
     el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1);
-    el('scrub').oninput=()=>{pause();t=Number(el('scrub').value);refresh();};
+    el('scrub').oninput=()=>{pause();backwards=false;t=Number(el('scrub').value);refresh();};
     el('track').onchange=()=>{pause();activeKey=el('track').value;refresh();};
     el('add').onclick=guarded(()=>edit(setFrame(clip,activeKey,t,el('value').valueAsNumber,el('ease').value),'Kulcskocka mentve.'));
     el('remove').onclick=guarded(()=>{
@@ -286,11 +339,11 @@
       edit({...clip,tracks},'Kulcskocka törölve.');
     });
     el('wave').onclick=guarded(()=>edit({...clip,tracks:{...clip.tracks,[activeKey]:wave(clip,activeKey)}},'A kijelölt sáv új hullámpályát kapott.'));
-    for (const field of ['duration','fps','mode']) el(field).onchange=guarded(()=>{
-      const v=field==='mode'?el(field).value:el(field).valueAsNumber;
+    for (const field of ['duration','fps','mode','sampling','seam']) el(field).onchange=guarded(()=>{
+      const v=field==='duration' || field==='fps'?el(field).valueAsNumber:el(field).value;
       try{edit({...clip,[field]:v},'Idővonal frissítve.');}finally{el(field).value=clip[field];}
     });
-    el('apply').onclick=guarded(()=>{pause();apply(sample(clip,t));dialog.close();});
+    el('apply').onclick=guarded(()=>{pause();apply(M().validate(sample(clip,t)));dialog.close();});
     el('new').onclick=guarded(()=>{
       if (!confirm('A jelenlegi idővonal helyére új animáció kerüljön a műhely képéből?')) return;
       pause();clip=create(artwork);key=storageKey(artwork);t=0;sync();say('Új animáció a műhely képéből.');saveDraft();
@@ -318,7 +371,7 @@
     el('stop').onclick=stopExports;
     el('sequence').onclick=guarded(async()=>{
       if(sequenceController || rec) return;
-      pause();
+      pause();render();
       sequenceController=new AbortController();
       const {signal}=sequenceController;
       const width=Number(el('size').value);
@@ -339,7 +392,28 @@
         if(!disposed) busy(false);
       }
     });
-    el('record').onclick=guarded(()=>{
+    el('record').onclick=guarded(async()=>{
+      if(sequenceController || rec || checkingVideo) return;
+      if(exactVideo) {
+        pause();render();
+        const controller=new AbortController();
+        const target=document.createElement('canvas');
+        target.width=640;target.height=360;
+        const context=target.getContext('2d',{alpha:false});
+        sequenceController=controller;busy(true);
+        try {
+          const result=await globalThis.StudioWebM.encode(target,clip.fps,sequencePlan(clip).frames,
+            position=>draw(position,context),controller.signal,(i,count)=>say('WebM-képkocka · '+i+' / '+count));
+          controller.signal.throwIfAborted();
+          if(!disposed) {download(result,'entropy-'+clip.base.generator+'.webm');say('WebM letöltésre kész.');}
+        } catch(error) {
+          if(!disposed) say(controller.signal.aborted?'Export megszakítva.':error.message || 'A videóexport sikertelen.');
+        } finally {
+          target.width=target.height=1;sequenceController=null;
+          if(!disposed) busy(false);
+        }
+        return;
+      }
       const mime=getMime(); if(!mime || !canvas.captureStream)throw new Error('Ebben a böngészőben nem érhető el WebM-rögzítés.');
       pause();const original=t; t=0;render();
       const stream=canvas.captureStream(clip.fps);
@@ -361,23 +435,28 @@
       };
       try{rec.start(250);}catch(e){rec=null;session=null;stream.getTracks().forEach(x=>x.stop());throw e;}
       busy(true);
-      const start=performance.now(),length=clip.duration*(clip.mode==='pingpong'?2:1);
-      let last=-Infinity;
+      const start=performance.now(),plan=sequencePlan(clip);
+      let last=-1;
       const advance=now=>{
         if(!session || job.cancelled || disposed)return;
         const seconds=(now-start)/1000;
-        if(now-last>=1000/clip.fps || seconds>=length){
-          t=clip.mode==='pingpong'?phase(Math.min(seconds,length),clip.duration,'pingpong'):Math.min(seconds/clip.duration,1);
-          render();say('WebM rögzítése · '+Math.min(100,Math.floor(seconds/length*100))+'%');last=now;
+        if(seconds>=plan.duration){stopRecord(false);return;}
+        const index=Math.max(0,Math.min(plan.frames.length-1,Math.floor(seconds*clip.fps)));
+        if(index!==last){
+          t=plan.frames[index].position;
+          render();say('WebM rögzítése · '+Math.floor(seconds/plan.duration*100)+'%');last=index;
         }
-        if(seconds>=length){stopRecord(false);return;}
         raf=requestAnimationFrame(advance);
       };
       raf=requestAnimationFrame(advance);
     });
     dialog.addEventListener('close',()=>{disposed=true;pause();stopExports();dialog.remove();},{once:true});
     dialog.showModal();sync();
-    if(!getMime() || typeof canvas.captureStream!=='function'){el('record').disabled=true;el('record').title='A böngésző nem támogatja a WebM-rögzítést.';}
+    videoButton();
+    Promise.resolve(globalThis.StudioWebM?.supported(640,360,60)).then(supported=>{
+      exactVideo=Boolean(supported);checkingVideo=false;
+      if(!disposed && !sequenceController && !rec) videoButton();
+    });
     if(restored)say('A helyi animációs piszkozat visszaállítva.');
     if(brokenDraft)say('A helyi animációs piszkozat nem olvasható.');
     return dialog;

@@ -235,13 +235,13 @@
     return stem;
   }
 
-  function checkSize(width,height,count,largeOutput=false) {
+  function checkSize(width,height,count,largeOutput=false,countLimit=1000) {
     const sideLimit = largeOutput ? 15360 : 8192;
     const areaLimit = largeOutput ? 15360*8640 : maxPixels;
     if (![width,height,count].every(Number.isSafeInteger) || width<1 || height<1 || width>sideLimit || height>sideLimit || width*height>areaLimit)
       throw new Error(largeOutput ? 'Ennél a kimenetnél a határ 15 360 px oldalanként és 132,71 megapixel.' : 'A kiválasztott formátum és generátor esetén a határ 8192 px oldalanként és 33,18 megapixel.');
-    if (count < 1 || count > 1000 || width*height*count > 300_000_000)
-      throw new Error('Egy sorozat legfeljebb 1000 képet és összesen 300 megapixelt tartalmazhat.');
+    if (count < 1 || count > countLimit || width*height*count > 300_000_000)
+      throw new Error('Egy sorozat legfeljebb '+countLimit+' képet és összesen 300 megapixelt tartalmazhat.');
   }
 
   const style = `

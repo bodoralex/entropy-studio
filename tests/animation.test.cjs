@@ -50,3 +50,37 @@ test('offline frame schedule rounds each leg once and omits the repeated loop en
   assert.deepEqual(ping.map(f=>f.position),[0,1/3,2/3,1,2/3,1/3]);
   assert.equal(ping[5].file,'frame-0006.png');assert.equal(ping[5].seconds,5/6);
 });
+test('60 FPS samples fractional controls between slider ticks and preserves old clips',()=>{
+  const base=M.create('synthwave-outrun');
+  let clip={...A.create(base),duration:1,fps:60,mode:'once',tracks:{}};
+  clip=A.setFrame(A.setFrame(clip,'horizon',0,.52,'linear'),'horizon',1,.53,'linear');
+  const positions=A.sequencePlan(clip).frames;
+  const values=positions.map(f=>A.sample(clip,f.position).params.horizon);
+  assert.equal(positions.length,60);assert.equal(new Set(values).size,60);
+  assert.ok(Math.abs(values[25]-(.52+.01*25/59))<1e-12);
+  const {sampling,...legacy}=clip;
+  assert.deepEqual(A.parse(JSON.stringify(legacy)),legacy);
+  assert.equal(new Set(positions.map(f=>A.sample(legacy,f.position).params.horizon)).size,2);
+  assert.throws(()=>A.validate({...clip,fps:61}));assert.throws(()=>A.validate({...clip,sampling:'fast'}));
+  assert.equal(A.sequencePlan({...clip,duration:30,mode:'pingpong'}).frames.length,3600);
+});
+test('optional smooth loop returns to its first value and leaves edited keys intact',()=>{
+  const base=M.create('synthwave-outrun');
+  let clip={...A.create(base),fps:60,duration:1,seam:'smooth',tracks:{}};
+  clip=A.setFrame(A.setFrame(clip,'horizon',0,.4,'smooth'),'horizon',1,.7,'linear');
+  const value=t=>A.sample(clip,t).params.horizon;
+  assert.ok(Math.abs(value(.25)-(.4+.3*.15625))<1e-12);
+  assert.ok(Math.abs(value(1)-value(0))<1e-12);
+  assert.ok(Math.abs(value(1-.0001)-value(0))<1e-6);
+  assert.equal(A.sample({...clip,mode:'once'},1).params.horizon,.7);
+  assert.equal(clip.tracks.horizon[1].value,.7);
+  assert.throws(()=>A.validate({...clip,seam:'invalid'}));
+});
+test('eight-frame loop and ping-pong have one turning frame and never duplicate their seam',()=>{
+  const base={...A.create(M.create('silk')),fps:8,duration:1};
+  assert.deepEqual(A.sequencePlan(base).frames.map(f=>f.position*8),[0,1,2,3,4,5,6,7]);
+  const ping=A.sequencePlan({...base,mode:'pingpong',duration:.5}).frames;
+  assert.deepEqual(ping.map(f=>f.position*4),[0,1,2,3,4,3,2,1]);
+  const moving=A.setFrame(A.setFrame({...base,tracks:{}},'spread',0,80,'linear'),'spread',1,81,'linear');
+  assert.equal(A.sample(moving,.25).params.spread,80.25);
+});

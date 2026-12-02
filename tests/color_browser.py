@@ -39,7 +39,7 @@ with sync_playwright() as pw:
         expect(main_lock).to_have_attribute('aria-pressed','true')
         page.locator('#color').click()
         dialog = page.get_by_role('dialog', name='Színlabor')
-        expect(dialog.locator('.lab-palette button')).to_have_count(112)
+        expect(dialog.locator('.lab-palette button')).to_have_count(115)
         dialog.get_by_role('searchbox').fill('kobAlt')
         expect(dialog.locator('.lab-palette button')).to_have_count(8)
         dialog.get_by_label('Palettacsalád').select_option('Tinta')
@@ -92,4 +92,4 @@ with sync_playwright() as pw:
         artwork = json.loads(downloaded.value.path().read_bytes())['artwork']
         assert artwork['customColors']==expected
         assert artwork['locks']['color-2'] and artwork['locks']['color-4']
-        print('PASS 112 palettes, keyboard color locks, image extraction and project persistence')
+        print('PASS 115 palettes, keyboard color locks, image extraction and project persistence')

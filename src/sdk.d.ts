@@ -6,12 +6,15 @@ interface NumericParameter {
   value: number;
   step: number;
   help: string;
+  continuous?: boolean;
 }
 interface GeneratorEntry {
   id: string;
   name: string;
   category: string;
   description: string;
+  defaultPalette?: string;
+  defaultPresetName?: string;
   params: NumericParameter[];
   render: (context: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
     width: number, height: number, params: Record<string,number>, seed: number, colors: string[]) => void;

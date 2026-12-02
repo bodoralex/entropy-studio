@@ -43,9 +43,15 @@
     };
     return '#'+channel(0)+channel(8)+channel(4);
   }
+  const outrunPalettes=[
+    ['outrun-sunset','Neonalkony','#100b29 #492464 #fc428a #38d8ed #ffd16b'],
+    ['outrun-miami','Miami türkiz','#130d2d #512963 #fa668e #6dfde0 #ffe898'],
+    ['outrun-midnight','Éjféli országút','#070a20 #252458 #9d54ed #39bcff #edcdff'],
+  ].map(([id,name,stops])=>({id,name,category:'Synthwave',colors:stops.split(' ')}));
   const palettes = Object.freeze([...classicPalettes,...paletteFamilies.flatMap(([id,category,stops]) =>
     paletteHues.map((hue,index) => ({id:id+'-'+index,name:category+' · '+hue,category,
-      colors:stops.map(([offset,s,l])=>hslHex(30*index+offset,s,l))})))
+      colors:stops.map(([offset,s,l])=>hslHex(30*index+offset,s,l))}))),
+    ...outrunPalettes
   ].map(entry=>Object.freeze({...entry,colors:Object.freeze(entry.colors)})));
   function generator(id) {
     const result = globalThis.EntropyGenerators.find(entry => entry.id === id);
@@ -115,7 +121,7 @@
   function create(id) {
     const initial = id ?? (globalThis.EntropyGenerators.some(g => g.id === 'silk') ? 'silk' : globalThis.EntropyGenerators[0]?.id);
     const gen = generator(initial);
-    return {version:VERSION, generator:gen.id, seed:71519, palette:'ember', params:paramsFor(gen, {}), locks:{}, sequence:0, memory:{}};
+    return {version:VERSION, generator:gen.id, seed:71519, palette:gen.defaultPalette ?? 'ember', params:paramsFor(gen, {}), locks:{}, sequence:0, memory:{}};
   }
   function validate(raw) {
     if (!object(raw)) throw new TypeError('Hibás projektfájl.');
@@ -135,7 +141,7 @@
     }
     return result;
   }
-  function selectGenerator(state, id) {
+  function selectGenerator(state, id, useDefaultPalette=true) {
     const target = generator(id);
     if (id === state.generator) return state;
     const memory = {...state.memory, [state.generator]:{params:{...state.params}, locks:{...state.locks}}};
@@ -151,7 +157,10 @@
         params[spec.key] = state.params[spec.key];
       }
     }
-    return {...state, generator:id, params, locks, memory};
+    const next={...state,generator:id,params,locks,memory};
+    if (useDefaultPalette && !stored && target.defaultPalette && state.palette==='ember' && !state.locks.palette)
+      return setPalette(next,target.defaultPalette);
+    return next;
   }
   function toggleLock(state, key) {
     if (!keysFor(generator(state.generator)).includes(key)) throw new RangeError('Ismeretlen lakat.');
@@ -206,7 +215,7 @@
         const saved = state.memory[g.id];
         return spec && snap(state.params[key], spec) === state.params[key] && (!saved?.locks[key] || saved.params[key] === state.params[key]);
       }));
-      if (candidates.length) next = selectGenerator(state, candidates[Math.floor(random()*candidates.length)].id);
+      if (candidates.length) next = selectGenerator(state, candidates[Math.floor(random()*candidates.length)].id,false);
     }
     if (['all','colors'].includes(scope) && !next.locks.palette && (strength >= 1 || random()<strength)) {
       const options = palettes.filter(p => p.id !== next.palette);
@@ -231,6 +240,10 @@
     return {...next, sequence:(state.sequence+1)>>>0};
   }
   const studies = {
+    'synthwave-outrun':[
+      ['Miami Grid','outrun-miami',{horizon:.68,sun:.17,glow:.93,grid:.22,palms:1},'Türkiz rács, arany nap és a tengerparti pálmák sziluettje.'],
+      ['Midnight Highway','outrun-midnight',{horizon:.46,sun:.105,glow:.45,grid:.51,road:.80,palms:0},'Lila holdfény egy széles, szaggatott sávjelzésű országút felett.']
+    ],
     "rossler-coil": [["Rézspirál","ember",{zoom:.87,drive:5.48},"Közeli nézet a ferde spirálmenetekről."],["Hideg hurok","glacier",{zoom:1,drive:6.11,samples:77000},"Sűrűbb, nagyobb csillapítású pálya."]],
     "henon-fold": [["Finom hajtás","lapis",{zoom:.98,fold:1.39,ink:2},"Vékony vonal a kaotikus pálya mentén."],["Bársonyív","orchid",{zoom:1.28,fold:1.33,ink:9},"Közelről megvastagított, puha ágak."]],
     "ikeda-knot": [["Üregfény","abyss",{zoom:1.02,drive:.87,samples:61000},"Szétterülő csomó kisebb visszacsatolással."],["Lézerpálya","neon",{zoom:1.1,drive:.9,samples:94000},"Sűrű rezonátorpálya fényes színekkel."]],
@@ -306,7 +319,7 @@
       ['Hideg tónus','glacier',{},'A generátor alapformája hűvös palettával.'],
       ['Mélynyomat','indigo',{},'A generátor alapformája indigópalettával.'],
     ];
-    return [{id:id+'-alap',name:gen.name+' · Eredeti tanulmány',description:gen.description ?? gen.name,state:base},
+    return [{id:id+'-alap',name:gen.defaultPresetName ?? gen.name+' · Eredeti tanulmány',description:gen.description ?? gen.name,state:base},
       ...recipes.map(([name,palette,values,description],index) => ({
         id:id+'-'+(index+1), name, description,
         state:{...base,seed:hash(id+'-'+index),palette,params:paramsFor(gen,values)}

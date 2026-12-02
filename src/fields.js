@@ -525,5 +525,176 @@
     return .04+exp(-pow(yy/.98,10))*(.5*skin+.36*exp(-2.8*r*r)*wave(6*r+.36*i)+.3*exp(-115*a*a));
   });
   if (typeof module!=="undefined" && module.exports) module.exports={stepGrayScott,orbitTrapDistance};
+  // Scan-convert the foreground leaves in image space so the CPU preview and PNG
+  // strips use identical geometry, including the edges of a partially drawn leaf.
+  function palmSilhouette(x, y, height, lean, seed) {
+    const crownX=x+lean*height, crownY=y-height;
+    const polygons=[[[x-.026*height,y],[x+.026*height,y],
+      [x+height*(lean*.22+.017),y-height*.48],[crownX+.012*height,crownY],
+      [crownX-.012*height,crownY],[x+height*(lean*.22-.021),y-height*.48]]];
+    for (let side=-1;side<=1;side+=2) {
+      for (let frond=0;frond<5;frond++) {
+        const reach=([.16,.41,.62,.66,.48][frond]+.09*hash(frond,side,seed))*height;
+        const rise=([.62,.52,.38,.16,-.02][frond]+.11*hash(side,frond,seed))*height;
+        const droop=([-.31,-.17,.01,.23,.46][frond]+.10*hash(frond,side+20,seed))*height;
+        const upper=[],lower=[];
+        for (let k=0;k<=24;k++) {
+          const t=k/24;
+          const px=crownX+side*reach*t;
+          const py=crownY-2*rise*t*(1-t)+droop*t*t;
+          const blade=sin(Math.PI*t)*height*(.056+.005*frond);
+          upper.push([px,py-blade*.19]);
+          lower.push([px+side*(k%2)*blade*.49,py+blade*(k%2?1.72:.19)]);
+        }
+        polygons.push(upper.concat(lower.reverse()));
+      }
+    }
+    return polygons;
+  }
+  function prepareOutrun(p,seed,colors) {
+    const rgb=colors.map(color=>[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)));
+    const [night,violet,pink,laser,gold]=rgb;
+    const blend=(a,b,t)=>a.map((value,i)=>mix(value,b[i],t));
+    const ink=night.map(value=>value*.32);
+    const farRange=blend(violet,pink,.35),nearRange=blend(night,violet,.35);
+    const ridge=(x,n)=>{
+      const i=floor(x),t=fract(x);
+      return mix(hash(i,n,seed),hash(i+1,n,seed),t);
+    };
+    const sunAnchor=.45+.11*hash(75,12,seed);
+    const gridOffset=hash(81,6,seed);
+    const horizon=p.horizon;
+    let geometry;
+    function layout(w,h) {
+      const aspect=w/h, sunX=sunAnchor*aspect;
+      const radius=p.sun*Math.min(1,aspect);
+      const sunY=horizon-.052-radius*.59;
+      const far=new Float64Array(w),near=new Float64Array(w);
+      for (let i=0;i<w;i++) {
+        const x=(i+.5)/h;
+        const valley=clamp(abs(x-sunX)/(.4+aspect*.12));
+        far[i]=horizon-(.023+.085*ridge(x*4.2,12)+.045*ridge(x*12,24)+.013*ridge(x*41,8))*(.36+1.23*valley);
+        near[i]=horizon-(.008+.078*ridge(x*5.7,51)+.028*ridge(x*19,42)+.012*ridge(x*54,19))*(.24+1.58*valley);
+      }
+      const palms=[];
+      if (p.palms>0) {
+        for (const [j,anchor,size,lean] of [[0,.13,.48,.20],[1,.89,.41,-.18],[2,.26,.24,-.19],[3,.82,.22,.23]]) {
+          const scale=(.26+.74*p.palms)*size*(.92+.17*hash(j,23,seed))*Math.min(1,aspect);
+          const x=(anchor+.046*(hash(j,35,seed)-.5))*aspect;
+          const y=horizon+(.04+.12*size/.43)*p.palms;
+          palms.push(...palmSilhouette(x,y,scale,lean,seed+j*125));
+        }
+      }
+      return {w,h,sunX,sunY,radius,far,near,palms:palms.map(points=>({points,top:Math.min(...points.map(p=>p[1])),bottom:Math.max(...points.map(p=>p[1]))}))};
+    }
+    return function paint(ctx,w,h,x0=0,y0=0,tw=w,th=h) {
+      if (!geometry || geometry.w!==w || geometry.h!==h) geometry=layout(w,h);
+      const {sunX,sunY,radius,far,near,palms}=geometry;
+      const image=ctx.createImageData(tw,th), data=image.data, aa=.75/h;
+      const feather=(distance,edge)=>clamp(.5-distance/(2*edge));
+      for (let j=0;j<th;j++) {
+        const y=(y0+j+.5)/h, sky=y<horizon;
+        const depth=Math.max(.00001,y-horizon),denom=1-horizon;
+        const haze=exp(-abs(y-horizon)*11);
+        const skyColor=blend(night,violet,.09+.91*clamp(y/horizon)**1.35);
+        const back=sky?blend(skyColor,pink,haze*(.41+.36*p.glow)):
+          blend(night,violet,.25+.58*exp(-depth*4));
+        const sunHeight=clamp((y-sunY+radius)/(2*radius));
+        const sunColor=blend(gold,pink,smooth(sunHeight));
+        const stripePos=(sunHeight-.32)*9, gap=Math.max(0,(sunHeight-.32)*.65);
+        const stripe=sunHeight<.32?1:1-feather((abs(fract(stripePos)-.5)-gap*.5)*2*radius/9,aa);
+        const pitch=depth*p.grid;
+        const projection=.56+(.64-p.grid)*1.8;
+        const rowPhase=projection/depth+gridOffset;
+        const rowDist=abs(rowPhase-Math.round(rowPhase))*depth*depth/projection;
+        const gridFade=smooth(clamp((depth-.012)/.12));
+        const laneWidth=p.road*depth*1.72;
+        const sunDY=(y-sunY)/radius;
+        const glow=p.glow,core=.0012+.0011*depth, halo=.003+.011*glow;
+        for (let i=0;i<tw;i++) {
+          const column=x0+i, x=(column+.5)/h, dx=x-sunX;
+          let surface=back, accent=pink, light=0;
+          if (sky) {
+            const sunDist=sqrt((dx/radius)**2+sunDY*sunDY);
+            light=glow*.52*exp(-2.95*Math.max(0,sunDist-1))*(.65+.35*sunHeight);
+            const starX=x*69,starY=y*69;
+            const star=hash(floor(starX),floor(starY),seed+617);
+            if (star>.913 && sunDist>1.05) {
+              const offsetX=fract(starX)-.2-.60*fract(star*957);
+              const offsetY=fract(starY)-.2-.60*fract(star*557);
+              const spark=feather((length(offsetX,offsetY)-(.04+.085*fract(star*307)))/69,aa);
+              if (spark>0) {accent=gold;light=Math.max(light,spark*(.54+.34*star)*(1-.55*haze));}
+            }
+            const mask=feather((sunDist-1)*radius,aa)*stripe;
+            if (mask>0) {
+              surface=blend(back,pink,light);
+              accent=sunColor;light=mask;
+            }
+            if (y>=far[column]) {surface=farRange;accent=pink;light=.20*exp(-(y-far[column])*60);}
+            if (y>=near[column]) {surface=nearRange;accent=laser;light=(.14+.26*glow)*exp(-(y-near[column])*440);}
+          } else {
+            const colPhase=dx/pitch;
+            const colDist=abs(colPhase-Math.round(colPhase))*pitch;
+            const lineDist=Math.min(rowDist,colDist);
+            accent=colDist<rowDist?laser:pink;
+            light=gridFade*(.82*feather(lineDist-core,aa)+.49*glow*exp(-lineDist/halo));
+            if (laneWidth>0) {
+              const curb=abs(dx)-laneWidth;
+              const roadMask=feather(curb,aa);
+              if (roadMask>0) {
+                const shoulder=clamp(1-abs(curb)/(.11*depth));
+                surface=blend(back,ink,(.72-.27*shoulder)*roadMask);
+                light*=1-roadMask;
+                const dash=abs(dx)<.014*depth && fract(.68/depth+gridOffset)<.51;
+                if (dash) {accent=gold;light=gridFade*.85;}
+              }
+              const edge=abs(curb);
+              if (edge<halo*5) {
+                accent=pink;
+                light=Math.max(light,gridFade*(feather(edge-core*1.45,aa)+.48*glow*exp(-edge/halo)));
+              }
+            }
+            if (depth<.025) {accent=pink;light=Math.max(light,(.28+.5*glow)*exp(-depth*170));}
+          }
+          const offset=(j*tw+i)*4;
+          light=clamp(light);
+          for (let c=0;c<3;c++) data[offset+c]=mix(surface[c],accent[c],light);
+          data[offset+3]=255;
+        }
+        // Intersections are in absolute image coordinates, even inside a strip.
+        for (const silhouette of palms) {
+          if (y<silhouette.top || y>=silhouette.bottom) continue;
+          const polygon=silhouette.points, cuts=[];
+          for (let a=polygon.length-1,b=0;b<polygon.length;a=b++) {
+            const [ax,ay]=polygon[a],[bx,by]=polygon[b];
+            if ((ay<=y && by>y)||(by<=y && ay>y)) cuts.push(h*(ax+(y-ay)*(bx-ax)/(by-ay)));
+          }
+          cuts.sort((a,b)=>a-b);
+          for (let cut=0;cut+1<cuts.length;cut+=2) {
+            const left=cuts[cut],right=cuts[cut+1];
+            for (let x=Math.max(x0,floor(left));x<Math.min(x0+tw,Math.ceil(right));x++) {
+              const coverage=clamp(Math.min(x+1,right)-Math.max(x,left))*clamp(4*p.palms);
+              const o=(j*tw+x-x0)*4;
+              for (let c=0;c<3;c++) data[o+c]=mix(data[o+c],ink[c],coverage);
+            }
+          }
+        }
+      }
+      ctx.putImageData(image,x0,y0);
+    };
+  }
+  entries.push({id:'synthwave-outrun',name:'Synthwave / Outrun',category:'Tájak',
+    defaultPalette:'outrun-sunset',defaultPresetName:'Neon Sunset',
+    description:'Csíkos napkorong a hegygerincek fölött, izzó perspektívarács és pálmasziluettek.',
+    params:[
+      param('horizon','Horizont',.36,.77,.62,'A látóhatár helye a kép felső szélétől mérve.'),
+      param('sun','Napkorong',.085,.33,.23,'A nap sugara a rövidebb képszélhez arányítva.',.005),
+      param('glow','Fénylés',0,1,.75,'A légköri fényudvar és a neonvonalak ragyogása.'),
+      param('grid','Rácsosztás',.18,.64,.36,'A perspektívarács hosszirányú és keresztirányú osztása.'),
+      param('road','Országút',0,1,.0,'A sötét útpálya szélessége. Nullánál a rács megszakítás nélkül fut.'),
+      param('palms','Pálmák',0,1,0,'A sziluettek mérete. Nullánál a kép előtere nyitott.')
+    ],prepareRaster:prepareOutrun,
+    render(ctx,w,h,p,seed,colors){prepareOutrun(p,seed,colors)(ctx,w,h);}
+  });
   globalThis.EntropyGenerators.push(...entries);
 })();

@@ -687,6 +687,177 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     return .04+exp(-pow(yy/.98,10))*(.5*skin+.36*exp(-2.8*r*r)*wave(6*r+.36*i)+.3*exp(-115*a*a));
   });
   if (typeof module!=="undefined" && module.exports) module.exports={stepGrayScott,orbitTrapDistance};
+  // Scan-convert the foreground leaves in image space so the CPU preview and PNG
+  // strips use identical geometry, including the edges of a partially drawn leaf.
+  function palmSilhouette(x, y, height, lean, seed) {
+    const crownX=x+lean*height, crownY=y-height;
+    const polygons=[[[x-.026*height,y],[x+.026*height,y],
+      [x+height*(lean*.22+.017),y-height*.48],[crownX+.012*height,crownY],
+      [crownX-.012*height,crownY],[x+height*(lean*.22-.021),y-height*.48]]];
+    for (let side=-1;side<=1;side+=2) {
+      for (let frond=0;frond<5;frond++) {
+        const reach=([.16,.41,.62,.66,.48][frond]+.09*hash(frond,side,seed))*height;
+        const rise=([.62,.52,.38,.16,-.02][frond]+.11*hash(side,frond,seed))*height;
+        const droop=([-.31,-.17,.01,.23,.46][frond]+.10*hash(frond,side+20,seed))*height;
+        const upper=[],lower=[];
+        for (let k=0;k<=24;k++) {
+          const t=k/24;
+          const px=crownX+side*reach*t;
+          const py=crownY-2*rise*t*(1-t)+droop*t*t;
+          const blade=sin(Math.PI*t)*height*(.056+.005*frond);
+          upper.push([px,py-blade*.19]);
+          lower.push([px+side*(k%2)*blade*.49,py+blade*(k%2?1.72:.19)]);
+        }
+        polygons.push(upper.concat(lower.reverse()));
+      }
+    }
+    return polygons;
+  }
+  function prepareOutrun(p,seed,colors) {
+    const rgb=colors.map(color=>[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)));
+    const [night,violet,pink,laser,gold]=rgb;
+    const blend=(a,b,t)=>a.map((value,i)=>mix(value,b[i],t));
+    const ink=night.map(value=>value*.32);
+    const farRange=blend(violet,pink,.35),nearRange=blend(night,violet,.35);
+    const ridge=(x,n)=>{
+      const i=floor(x),t=fract(x);
+      return mix(hash(i,n,seed),hash(i+1,n,seed),t);
+    };
+    const sunAnchor=.45+.11*hash(75,12,seed);
+    const gridOffset=hash(81,6,seed);
+    const horizon=p.horizon;
+    let geometry;
+    function layout(w,h) {
+      const aspect=w/h, sunX=sunAnchor*aspect;
+      const radius=p.sun*Math.min(1,aspect);
+      const sunY=horizon-.052-radius*.59;
+      const far=new Float64Array(w),near=new Float64Array(w);
+      for (let i=0;i<w;i++) {
+        const x=(i+.5)/h;
+        const valley=clamp(abs(x-sunX)/(.4+aspect*.12));
+        far[i]=horizon-(.023+.085*ridge(x*4.2,12)+.045*ridge(x*12,24)+.013*ridge(x*41,8))*(.36+1.23*valley);
+        near[i]=horizon-(.008+.078*ridge(x*5.7,51)+.028*ridge(x*19,42)+.012*ridge(x*54,19))*(.24+1.58*valley);
+      }
+      const palms=[];
+      if (p.palms>0) {
+        for (const [j,anchor,size,lean] of [[0,.13,.48,.20],[1,.89,.41,-.18],[2,.26,.24,-.19],[3,.82,.22,.23]]) {
+          const scale=(.26+.74*p.palms)*size*(.92+.17*hash(j,23,seed))*Math.min(1,aspect);
+          const x=(anchor+.046*(hash(j,35,seed)-.5))*aspect;
+          const y=horizon+(.04+.12*size/.43)*p.palms;
+          palms.push(...palmSilhouette(x,y,scale,lean,seed+j*125));
+        }
+      }
+      return {w,h,sunX,sunY,radius,far,near,palms:palms.map(points=>({points,top:Math.min(...points.map(p=>p[1])),bottom:Math.max(...points.map(p=>p[1]))}))};
+    }
+    return function paint(ctx,w,h,x0=0,y0=0,tw=w,th=h) {
+      if (!geometry || geometry.w!==w || geometry.h!==h) geometry=layout(w,h);
+      const {sunX,sunY,radius,far,near,palms}=geometry;
+      const image=ctx.createImageData(tw,th), data=image.data, aa=.75/h;
+      const feather=(distance,edge)=>clamp(.5-distance/(2*edge));
+      for (let j=0;j<th;j++) {
+        const y=(y0+j+.5)/h, sky=y<horizon;
+        const depth=Math.max(.00001,y-horizon),denom=1-horizon;
+        const haze=exp(-abs(y-horizon)*11);
+        const skyColor=blend(night,violet,.09+.91*clamp(y/horizon)**1.35);
+        const back=sky?blend(skyColor,pink,haze*(.41+.36*p.glow)):
+          blend(night,violet,.25+.58*exp(-depth*4));
+        const sunHeight=clamp((y-sunY+radius)/(2*radius));
+        const sunColor=blend(gold,pink,smooth(sunHeight));
+        const stripePos=(sunHeight-.32)*9, gap=Math.max(0,(sunHeight-.32)*.65);
+        const stripe=sunHeight<.32?1:1-feather((abs(fract(stripePos)-.5)-gap*.5)*2*radius/9,aa);
+        const pitch=depth*p.grid;
+        const projection=.56+(.64-p.grid)*1.8;
+        const rowPhase=projection/depth+gridOffset;
+        const rowDist=abs(rowPhase-Math.round(rowPhase))*depth*depth/projection;
+        const gridFade=smooth(clamp((depth-.012)/.12));
+        const laneWidth=p.road*depth*1.72;
+        const sunDY=(y-sunY)/radius;
+        const glow=p.glow,core=.0012+.0011*depth, halo=.003+.011*glow;
+        for (let i=0;i<tw;i++) {
+          const column=x0+i, x=(column+.5)/h, dx=x-sunX;
+          let surface=back, accent=pink, light=0;
+          if (sky) {
+            const sunDist=sqrt((dx/radius)**2+sunDY*sunDY);
+            light=glow*.52*exp(-2.95*Math.max(0,sunDist-1))*(.65+.35*sunHeight);
+            const starX=x*69,starY=y*69;
+            const star=hash(floor(starX),floor(starY),seed+617);
+            if (star>.913 && sunDist>1.05) {
+              const offsetX=fract(starX)-.2-.60*fract(star*957);
+              const offsetY=fract(starY)-.2-.60*fract(star*557);
+              const spark=feather((length(offsetX,offsetY)-(.04+.085*fract(star*307)))/69,aa);
+              if (spark>0) {accent=gold;light=Math.max(light,spark*(.54+.34*star)*(1-.55*haze));}
+            }
+            const mask=feather((sunDist-1)*radius,aa)*stripe;
+            if (mask>0) {
+              surface=blend(back,pink,light);
+              accent=sunColor;light=mask;
+            }
+            if (y>=far[column]) {surface=farRange;accent=pink;light=.20*exp(-(y-far[column])*60);}
+            if (y>=near[column]) {surface=nearRange;accent=laser;light=(.14+.26*glow)*exp(-(y-near[column])*440);}
+          } else {
+            const colPhase=dx/pitch;
+            const colDist=abs(colPhase-Math.round(colPhase))*pitch;
+            const lineDist=Math.min(rowDist,colDist);
+            accent=colDist<rowDist?laser:pink;
+            light=gridFade*(.82*feather(lineDist-core,aa)+.49*glow*exp(-lineDist/halo));
+            if (laneWidth>0) {
+              const curb=abs(dx)-laneWidth;
+              const roadMask=feather(curb,aa);
+              if (roadMask>0) {
+                const shoulder=clamp(1-abs(curb)/(.11*depth));
+                surface=blend(back,ink,(.72-.27*shoulder)*roadMask);
+                light*=1-roadMask;
+                const dash=abs(dx)<.014*depth && fract(.68/depth+gridOffset)<.51;
+                if (dash) {accent=gold;light=gridFade*.85;}
+              }
+              const edge=abs(curb);
+              if (edge<halo*5) {
+                accent=pink;
+                light=Math.max(light,gridFade*(feather(edge-core*1.45,aa)+.48*glow*exp(-edge/halo)));
+              }
+            }
+            if (depth<.025) {accent=pink;light=Math.max(light,(.28+.5*glow)*exp(-depth*170));}
+          }
+          const offset=(j*tw+i)*4;
+          light=clamp(light);
+          for (let c=0;c<3;c++) data[offset+c]=mix(surface[c],accent[c],light);
+          data[offset+3]=255;
+        }
+        // Intersections are in absolute image coordinates, even inside a strip.
+        for (const silhouette of palms) {
+          if (y<silhouette.top || y>=silhouette.bottom) continue;
+          const polygon=silhouette.points, cuts=[];
+          for (let a=polygon.length-1,b=0;b<polygon.length;a=b++) {
+            const [ax,ay]=polygon[a],[bx,by]=polygon[b];
+            if ((ay<=y && by>y)||(by<=y && ay>y)) cuts.push(h*(ax+(y-ay)*(bx-ax)/(by-ay)));
+          }
+          cuts.sort((a,b)=>a-b);
+          for (let cut=0;cut+1<cuts.length;cut+=2) {
+            const left=cuts[cut],right=cuts[cut+1];
+            for (let x=Math.max(x0,floor(left));x<Math.min(x0+tw,Math.ceil(right));x++) {
+              const coverage=clamp(Math.min(x+1,right)-Math.max(x,left))*clamp(4*p.palms);
+              const o=(j*tw+x-x0)*4;
+              for (let c=0;c<3;c++) data[o+c]=mix(data[o+c],ink[c],coverage);
+            }
+          }
+        }
+      }
+      ctx.putImageData(image,x0,y0);
+    };
+  }
+  entries.push({id:'synthwave-outrun',name:'Synthwave / Outrun',category:'Tájak',
+    defaultPalette:'outrun-sunset',defaultPresetName:'Neon Sunset',
+    description:'Csíkos napkorong a hegygerincek fölött, izzó perspektívarács és pálmasziluettek.',
+    params:[
+      param('horizon','Horizont',.36,.77,.62,'A látóhatár helye a kép felső szélétől mérve.'),
+      param('sun','Napkorong',.085,.33,.23,'A nap sugara a rövidebb képszélhez arányítva.',.005),
+      param('glow','Fénylés',0,1,.75,'A légköri fényudvar és a neonvonalak ragyogása.'),
+      param('grid','Rácsosztás',.18,.64,.36,'A perspektívarács hosszirányú és keresztirányú osztása.'),
+      param('road','Országút',0,1,.0,'A sötét útpálya szélessége. Nullánál a rács megszakítás nélkül fut.'),
+      param('palms','Pálmák',0,1,0,'A sziluettek mérete. Nullánál a kép előtere nyitott.')
+    ],prepareRaster:prepareOutrun,
+    render(ctx,w,h,p,seed,colors){prepareOutrun(p,seed,colors)(ctx,w,h);}
+  });
   globalThis.EntropyGenerators.push(...entries);
 })();
 
@@ -745,10 +916,12 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   };
   const G='Geometria', F='Áramlás', S='Szerkezet', K='Káosz', N='Természet';
   const p=parameter;
+  // These distances accept subpixel animation even when the editor uses whole-unit steps.
+  const distanceParam=(...args)=>({...parameter(...args),continuous:true});
   register('silk','Selyemáram',F,'Egymásra hajló térbeli szalagok, külön kirajzolt selyemszálakkal.',[
     p('threads','Szálak',35,220,138,'A szalag keresztmetszetén végigfutó szálak száma.'),
     p('fold','Csavarodás',0.4,2.4,1.18,'A szalagok fordulatszáma.',0.01),
-    p('spread','Legyező',45,190,126,'A szalag szétterülése a hajlatokban.')
+    distanceParam('spread','Legyező',45,190,126,'A szalag szétterülése a hajlatokban.')
   ],(c,w,h,r,col,threads,fold,spread)=>{
     const phase=r()*TAU, lean=(r()-.5)*.24;
     c.rotate(-.16+lean);
@@ -809,7 +982,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     }
   });
   register('moire-plates','Interferencialemezek',G,'Két eltolódó koncentrikus vonalrács optikai interferenciája.',[
-    p('rings','Gyűrűszám',14,170,84,'Egy lemez gyűrűinek száma.'),p('offset','Tengelytáv',16,300,142,'A gyűrűközéppontok távolsága.')
+    p('rings','Gyűrűszám',14,170,84,'Egy lemez gyűrűinek száma.'),distanceParam('offset','Tengelytáv',16,300,142,'A gyűrűközéppontok távolsága.')
   ],(c,w,h,r,col,n,offset)=>{
     const a=r()*TAU,R=Math.hypot(w,h)*.7+offset;
     for(let k=0;k<2;k++){
@@ -828,7 +1001,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     }
   });
   register('packing-discs','Körkolónia',S,'Véletlen mintavétellel illesztett, egymást érintő korongok.',[
-    p('attempts','Mintavételek',150,4500,2000,'A vizsgált korongközéppontok száma.'),p('cap','Legnagyobb sugár',14,100,62,'Az üres területen kialakuló legnagyobb korong mérete.')
+    p('attempts','Mintavételek',150,4500,2000,'A vizsgált korongközéppontok száma.'),distanceParam('cap','Legnagyobb sugár',14,100,62,'Az üres területen kialakuló legnagyobb korong mérete.')
   ],(c,w,h,r,col,n,cap)=>{
     const cells=new Map(),cell=cap*2,key=(x,y)=>x+','+y;
     for(let i=0;i<n;i++){
@@ -843,7 +1016,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     }
   });
   register('division-print','Osztható tér',S,'Súlyozott síkfelosztás geometrikus, bemetszett színtömbökre.',[
-    p('levels','Osztási mélység',2,9,7,'Az egymásba ágyazott vágások maximális száma.'),p('gap','Fugaszélesség',1,18,6,'A blokkok közötti rés.')
+    p('levels','Osztási mélység',2,9,7,'Az egymásba ágyazott vágások maximális száma.'),distanceParam('gap','Fugaszélesség',1,18,6,'A blokkok közötti rés.')
   ],(c,w,h,r,col,level,gap)=>{
     function split(x,y,a,b,d){
       if(d>0&&Math.min(a,b)>gap*3&&(d>2||r()>.17)){
@@ -974,7 +1147,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     }
   });
   register('contour-mesh','Domborzati háló',N,'Harmonikus magasságmező axonometrikus vonalhálón.',[
-    p('grid','Rácsfelbontás',9,89,48,'A két irányban mintavett térbeli rács felbontása.'),p('relief','Domborzat',10,170,91,'A felszín függőleges nagyítása.')
+    p('grid','Rácsfelbontás',9,89,48,'A két irányban mintavett térbeli rács felbontása.'),distanceParam('relief','Domborzat',10,170,91,'A felszín függőleges nagyítása.')
   ],(c,w,h,r,col,n,height)=>{
     const a=r()*TAU,b=r()*TAU,scale=Math.min(w/1040,h/720);
     function P(x,y){const z=height*(.45*cos(x*3.1+a)*sin(y*4.2+b)+.58*sin(x*2.1-y*2.6+a)+.2*cos(x*7+y*5+b));return [(x-y)*215*scale,(x+y)*91*scale-z];}
@@ -985,7 +1158,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     }
   });
   register('aperture-weave','Szőttes',S,'Derékszögben találkozó, periodikusan egymást fedő lánc- és vetülékszálak.',[
-    p('spacing','Szálköz',11,58,27,'A szálak tengelytávolsága.'),p('repeat','Kötésritmus',2,9,4,'Az átbújás lépésköze a szövésben.')
+    distanceParam('spacing','Szálköz',11,58,27,'A szálak tengelytávolsága.'),p('repeat','Kötésritmus',2,9,4,'Az átbújás lépésköze a szövésben.')
   ],(c,w,h,r,col,gap,repeat)=>{
     const shift=floor(r()*repeat),cols=Math.ceil(w/gap/2),rows=Math.ceil(h/gap/2);
     const warp=Array.from({length:cols*2+1},()=>col[1+floor(r()*3)]);
@@ -1009,7 +1182,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     }
   });
   register('magnet-stream','Dipólustér',F,'Két ellentétes töltés normalizált erőterének integrált vonalai.',[
-    p('flux','Erővonalak',10,125,55,'A töltések közelében induló görbék száma.'),p('sep','Pólustáv',85,400,225,'A két ellentétes töltés távolsága.')
+    p('flux','Erővonalak',10,125,55,'A töltések közelében induló görbék száma.'),distanceParam('sep','Pólustáv',85,400,225,'A két ellentétes töltés távolsága.')
   ],(c,w,h,r,col,n,sep)=>{
     c.rotate((r()-.5)*.9);const phase=r()*TAU,a=-sep/2,b=sep/2;
     for(let i=0;i<n;i++){
@@ -1102,9 +1275,15 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     };
     return '#'+channel(0)+channel(8)+channel(4);
   }
+  const outrunPalettes=[
+    ['outrun-sunset','Neonalkony','#100b29 #492464 #fc428a #38d8ed #ffd16b'],
+    ['outrun-miami','Miami türkiz','#130d2d #512963 #fa668e #6dfde0 #ffe898'],
+    ['outrun-midnight','Éjféli országút','#070a20 #252458 #9d54ed #39bcff #edcdff'],
+  ].map(([id,name,stops])=>({id,name,category:'Synthwave',colors:stops.split(' ')}));
   const palettes = Object.freeze([...classicPalettes,...paletteFamilies.flatMap(([id,category,stops]) =>
     paletteHues.map((hue,index) => ({id:id+'-'+index,name:category+' · '+hue,category,
-      colors:stops.map(([offset,s,l])=>hslHex(30*index+offset,s,l))})))
+      colors:stops.map(([offset,s,l])=>hslHex(30*index+offset,s,l))}))),
+    ...outrunPalettes
   ].map(entry=>Object.freeze({...entry,colors:Object.freeze(entry.colors)})));
   function generator(id) {
     const result = globalThis.EntropyGenerators.find(entry => entry.id === id);
@@ -1174,7 +1353,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   function create(id) {
     const initial = id ?? (globalThis.EntropyGenerators.some(g => g.id === 'silk') ? 'silk' : globalThis.EntropyGenerators[0]?.id);
     const gen = generator(initial);
-    return {version:VERSION, generator:gen.id, seed:71519, palette:'ember', params:paramsFor(gen, {}), locks:{}, sequence:0, memory:{}};
+    return {version:VERSION, generator:gen.id, seed:71519, palette:gen.defaultPalette ?? 'ember', params:paramsFor(gen, {}), locks:{}, sequence:0, memory:{}};
   }
   function validate(raw) {
     if (!object(raw)) throw new TypeError('Hibás projektfájl.');
@@ -1194,7 +1373,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     }
     return result;
   }
-  function selectGenerator(state, id) {
+  function selectGenerator(state, id, useDefaultPalette=true) {
     const target = generator(id);
     if (id === state.generator) return state;
     const memory = {...state.memory, [state.generator]:{params:{...state.params}, locks:{...state.locks}}};
@@ -1210,7 +1389,10 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
         params[spec.key] = state.params[spec.key];
       }
     }
-    return {...state, generator:id, params, locks, memory};
+    const next={...state,generator:id,params,locks,memory};
+    if (useDefaultPalette && !stored && target.defaultPalette && state.palette==='ember' && !state.locks.palette)
+      return setPalette(next,target.defaultPalette);
+    return next;
   }
   function toggleLock(state, key) {
     if (!keysFor(generator(state.generator)).includes(key)) throw new RangeError('Ismeretlen lakat.');
@@ -1265,7 +1447,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
         const saved = state.memory[g.id];
         return spec && snap(state.params[key], spec) === state.params[key] && (!saved?.locks[key] || saved.params[key] === state.params[key]);
       }));
-      if (candidates.length) next = selectGenerator(state, candidates[Math.floor(random()*candidates.length)].id);
+      if (candidates.length) next = selectGenerator(state, candidates[Math.floor(random()*candidates.length)].id,false);
     }
     if (['all','colors'].includes(scope) && !next.locks.palette && (strength >= 1 || random()<strength)) {
       const options = palettes.filter(p => p.id !== next.palette);
@@ -1290,6 +1472,10 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     return {...next, sequence:(state.sequence+1)>>>0};
   }
   const studies = {
+    'synthwave-outrun':[
+      ['Miami Grid','outrun-miami',{horizon:.68,sun:.17,glow:.93,grid:.22,palms:1},'Türkiz rács, arany nap és a tengerparti pálmák sziluettje.'],
+      ['Midnight Highway','outrun-midnight',{horizon:.46,sun:.105,glow:.45,grid:.51,road:.80,palms:0},'Lila holdfény egy széles, szaggatott sávjelzésű országút felett.']
+    ],
     "rossler-coil": [["Rézspirál","ember",{zoom:.87,drive:5.48},"Közeli nézet a ferde spirálmenetekről."],["Hideg hurok","glacier",{zoom:1,drive:6.11,samples:77000},"Sűrűbb, nagyobb csillapítású pálya."]],
     "henon-fold": [["Finom hajtás","lapis",{zoom:.98,fold:1.39,ink:2},"Vékony vonal a kaotikus pálya mentén."],["Bársonyív","orchid",{zoom:1.28,fold:1.33,ink:9},"Közelről megvastagított, puha ágak."]],
     "ikeda-knot": [["Üregfény","abyss",{zoom:1.02,drive:.87,samples:61000},"Szétterülő csomó kisebb visszacsatolással."],["Lézerpálya","neon",{zoom:1.1,drive:.9,samples:94000},"Sűrű rezonátorpálya fényes színekkel."]],
@@ -1365,7 +1551,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       ['Hideg tónus','glacier',{},'A generátor alapformája hűvös palettával.'],
       ['Mélynyomat','indigo',{},'A generátor alapformája indigópalettával.'],
     ];
-    return [{id:id+'-alap',name:gen.name+' · Eredeti tanulmány',description:gen.description ?? gen.name,state:base},
+    return [{id:id+'-alap',name:gen.defaultPresetName ?? gen.name+' · Eredeti tanulmány',description:gen.description ?? gen.name,state:base},
       ...recipes.map(([name,palette,values,description],index) => ({
         id:id+'-'+(index+1), name, description,
         state:{...base,seed:hash(id+'-'+index),palette,params:paramsFor(gen,values)}
@@ -2724,6 +2910,103 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
 })();
 
 </script>
+<script id="webm">
+/* Silent VP8 WebM. Frames use the animation timeline, independent of rendering speed. */
+(() => {
+  'use strict';
+  const config=(width,height,fps)=>({codec:'vp8',width,height,framerate:fps,
+    bitrate:Math.round(width*height*fps*.32),latencyMode:'quality'});
+  async function supported(width,height,fps) {
+    if (typeof VideoEncoder==='undefined' || typeof VideoFrame==='undefined') return false;
+    try {return (await VideoEncoder.isConfigSupported(config(width,height,fps))).supported;}
+    catch {return false;}
+  }
+  function unsigned(n,length=Math.max(1,Math.ceil(Math.log2(n+1)/8))) {
+    const bytes=new Uint8Array(length);
+    for(let i=length-1;i>=0;i--) {bytes[i]=n%256;n=Math.floor(n/256);}
+    return bytes;
+  }
+  function element(id,...parts) {
+    const body=new Blob(parts);
+    let width=1;
+    while(body.size>=2**(7*width)-1) width++;
+    const length=unsigned(body.size,width);
+    length[0]|=1<<(8-width);
+    return new Blob([unsigned(id),length,body]);
+  }
+  const integer=(id,n)=>element(id,unsigned(n));
+  const string=(id,value)=>element(id,new TextEncoder().encode(value));
+  function float(id,n) {
+    const bytes=new Uint8Array(8);
+    new DataView(bytes.buffer).setFloat64(0,n);
+    return element(id,bytes);
+  }
+  function mux(width,height,fps,chunks) {
+    const header=element(0x1a45dfa3,integer(0x4286,1),integer(0x42f7,1),integer(0x42f2,4),
+      integer(0x42f3,8),string(0x4282,'webm'),integer(0x4287,2),integer(0x4285,2));
+    // One segment tick is one microsecond. Start a new cluster before a signed
+    // 16-bit SimpleBlock offset overflows. Set the duration even for the final frame.
+    const info=element(0x1549a966,integer(0x2ad7b1,1000),float(0x4489,chunks.length*1e6/fps),
+      string(0x4d80,'Entropy Studio'),string(0x5741,'Entropy Studio'));
+    const track=element(0x1654ae6b,element(0xae,integer(0xd7,1),integer(0x73c5,1),integer(0x83,1),
+      integer(0x23e383,Math.round(1e9/fps)),string(0x86,'V_VP8'),
+      element(0xe0,integer(0xb0,width),integer(0xba,height))));
+    const clusters=[];
+    let base=-Infinity,blocks=[];
+    for(const chunk of chunks) {
+      if(chunk.timestamp-base>32767 || chunk.key) {
+        if(blocks.length) clusters.push(element(0x1f43b675,...blocks));
+        base=chunk.timestamp;
+        blocks=[integer(0xe7,base)];
+      }
+      const offset=chunk.timestamp-base;
+      blocks.push(element(0xa3,Uint8Array.of(0x81,offset>>8,offset&255,chunk.key?0x80:0),chunk.bytes));
+    }
+    clusters.push(element(0x1f43b675,...blocks));
+    return new Blob([header,element(0x18538067,info,track,...clusters)],{type:'video/webm'});
+  }
+  async function encode(canvas,fps,frames,draw,signal,progress) {
+    const chunks=[];
+    let fault=null,size=0;
+    const encoder=new VideoEncoder({error:error=>{fault=error;},output:chunk=>{
+      if(fault || signal.aborted) return;
+      size+=chunk.byteLength;
+      if(size>192*1024*1024) {fault=new Error('A WebM túllépte a 192 MiB-os korlátot.');return;}
+      const bytes=new Uint8Array(chunk.byteLength);
+      chunk.copyTo(bytes);
+      chunks.push({bytes,key:chunk.type==='key',timestamp:chunk.timestamp});
+    }});
+    const timestamp=index=>Math.round(index*1e6/fps);
+    try {
+      encoder.configure(config(canvas.width,canvas.height,fps));
+      let lastYield=performance.now();
+      for(const [index,frame] of frames.entries()) {
+        signal.throwIfAborted();
+        if(fault) throw fault;
+        draw(frame.position);
+        const start=timestamp(index);
+        const image=new VideoFrame(canvas,{timestamp:start,duration:timestamp(index+1)-start});
+        try {encoder.encode(image,{keyFrame:index%(2*fps)===0});}
+        finally {image.close();}
+        if(encoder.encodeQueueSize>=6) await encoder.flush();
+        if(performance.now()-lastYield>=32 || index===0) {
+          progress(index+1,frames.length);
+          await new Promise(resolve=>setTimeout(resolve,0));
+          lastYield=performance.now();
+        }
+      }
+      await encoder.flush();
+      signal.throwIfAborted();
+      if(fault) throw fault;
+      if(chunks.length!==frames.length || chunks.some((chunk,i)=>chunk.timestamp!==timestamp(i)))
+        throw new Error('A videokódoló eltérő számú vagy időzítésű képkockát adott.');
+      return mux(canvas.width,canvas.height,fps,chunks);
+    } finally {if(encoder.state!=='closed') encoder.close();}
+  }
+  globalThis.StudioWebM={supported,encode};
+})();
+
+</script>
 <script id="animation">
 /* Deterministic normalized keyframes. Playback scheduling and interactive UI follow the pure model. */
 (() => {
@@ -2747,7 +3030,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   }
   function create(base) {
     const state=M().validate(base);
-    const clip={kind:'entropy-animation',version:1,base:state,duration:4,fps:24,mode:'loop',tracks:{}};
+    const clip={kind:'entropy-animation',version:1,base:state,duration:4,fps:24,mode:'loop',sampling:'continuous',tracks:{}};
     const first=genFor(state).params[0];
     if (first) clip.tracks[first.key]=wave(clip,first.key);
     return clip;
@@ -2756,7 +3039,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     if (!raw || raw.kind !== 'entropy-animation' || raw.version !== 1) throw new Error('Ismeretlen animációfájl.');
     const base=M().validate(raw.base);
     const duration=checked(raw.duration,.5,30,'Az időtartam');
-    const fps=checked(raw.fps,6,30,'A képkockaszám');
+    const fps=checked(raw.fps,6,60,'A képkockaszám');
     if (!Number.isInteger(fps) || !modes.includes(raw.mode) || !raw.tracks || typeof raw.tracks!=='object' || Array.isArray(raw.tracks)) throw new Error('Hibás idővonal.');
     const gen=genFor(base), tracks={};
     for (const [key,keys] of Object.entries(raw.tracks)) {
@@ -2773,7 +3056,16 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       });
       if (clean.length) tracks[key]=clean;
     }
-    return {kind:'entropy-animation',version:1,base,duration,fps,mode:raw.mode,tracks};
+    const clip={kind:'entropy-animation',version:1,base,duration,fps,mode:raw.mode,tracks};
+    if(raw.sampling!==undefined) {
+      if(!['continuous','stepped'].includes(raw.sampling)) throw new Error('Ismeretlen mintavételezés.');
+      clip.sampling=raw.sampling;
+    }
+    if(raw.seam!==undefined) {
+      if(!['keys','smooth'].includes(raw.seam)) throw new Error('Ismeretlen hurokzárás.');
+      clip.seam=raw.seam;
+    }
+    return clip;
   }
   function ease(t,curve) {
     if (curve==='hold') return 0;
@@ -2784,7 +3076,10 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   }
   function sample(clip,time) {
     const t=checked(time,0,1,'Az időpont');
-    let state=clip.base;
+    const params={...clip.base.params};
+    const specs=genFor(clip.base).params;
+    const closing=clip.mode==='loop' && clip.seam==='smooth' && t>.85
+      ? ease((t-.85)/.15,'smooth') : 0;
     for (const [key,frames] of Object.entries(clip.tracks)) {
       if (!frames.length) continue;
       const end=frames.findIndex(f=>f.time>t);
@@ -2795,9 +3090,13 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
         const a=frames[end-1], b=frames[end];
         value=a.value+(b.value-a.value)*ease((t-a.time)/(b.time-a.time),a.ease);
       }
-      state=M().setParam(state,key,value);
+      if(closing) value+=(frames[0].value-value)*closing;
+      const spec=specs.find(p=>p.key===key);
+      params[key]=clip.sampling==='continuous' && (spec.step<1 || spec.continuous)
+        ? Math.max(spec.min,Math.min(spec.max,value))
+        : M().setParam(clip.base,key,value).params[key];
     }
-    return state;
+    return {...clip.base,params};
   }
   function phase(seconds,duration,mode) {
     const u=Math.max(0,seconds)/duration;
@@ -2818,13 +3117,19 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   }
   // Round a whole leg once. A ping-pong leg reaches its turning point exactly,
   // even when the requested length is not an integer multiple of a frame.
+  const legSize=clip=>Math.max(1,Math.round(clip.duration*clip.fps));
+  function framePosition(mode,leg,index) {
+    if(mode==='once') return Math.min(1,index/Math.max(1,leg-1));
+    if(mode==='pingpong') {
+      const i=index%(2*leg);
+      return (i<=leg?i:2*leg-i)/leg;
+    }
+    return (index%leg)/leg;
+  }
   function sequencePlan(clip) {
-    const legFrames = Math.max(1,Math.round(clip.duration*clip.fps));
-    const count = clip.mode==='pingpong' ? 2*legFrames : legFrames;
-    const frames = Array.from({length:count}, (_, index) => {
-      let position = index/legFrames;
-      if (clip.mode==='once') position = index/Math.max(1,legFrames-1);
-      if (clip.mode==='pingpong' && index>legFrames) position = (2*legFrames-index)/legFrames;
+    const leg=legSize(clip),count=clip.mode==='pingpong'?2*leg:leg;
+    const frames=Array.from({length:count},(_,index)=>{
+      const position=framePosition(clip.mode,leg,index);
       return {file:'frame-'+String(index+1).padStart(4,'0')+'.png',seconds:index/clip.fps,position};
     });
     return {frames,duration:count/clip.fps};
@@ -2833,7 +3138,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     const clip = validate(input);
     const plan = sequencePlan(clip);
     const {Zip,getWorker,renderImage,checkSize} = globalThis.StudioExportTools;
-    checkSize(width,height,plan.frames.length);
+    checkSize(width,height,plan.frames.length,false,3600);
     signal.throwIfAborted();
     if (Math.max(width,height)/Math.min(width,height)>8) throw new RangeError('A képsorozat legnagyobb támogatott oldalaránya 8:1.');
     const zip = new Zip();
@@ -2915,17 +3220,21 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       </section><section>
         <label class="ay">Paramétersáv<select data-a="track"></select></label>
         <label class="ay">Kulcskocka értéke<input type="number" data-a="value"></label>
-        <label class="ay">Átmenet a következő kulcsig<select data-a="ease"><option value="smooth">Lágy</option><option value="linear">Lineáris</option><option value="in">Gyorsuló</option><option value="out">Lassuló</option><option value="hold">Lépcsős</option></select></label>
+        <label class="ay">Átmenet a következő kulcsig<select data-a="ease"><option value="smooth">Lágy (smoothstep)</option><option value="linear">Lineáris</option><option value="in">Gyorsuló</option><option value="out">Lassuló</option><option value="hold">Lépcsős</option></select></label>
         <div class="at"><button data-a="add">Kulcs rögzítése</button><button data-a="remove">Kulcs törlése</button><button data-a="wave">Hullámpálya</button></div>
         <label class="ay">Hossz (másodperc)<input type="number" min="0.5" max="30" step="0.1" data-a="duration"></label>
-        <label class="ay">Képkocka / másodperc<input type="number" min="6" max="30" step="1" data-a="fps"></label>
+        <label class="ay">Képkocka / másodperc<input type="number" min="6" max="60" step="1" data-a="fps" title="Az előnézet és az export célsebessége 6–60 FPS."></label>
         <label class="ay">Lejátszási mód<select data-a="mode"><option value="loop">Ismétlés</option><option value="pingpong">Oda-vissza</option><option value="once">Egyszer</option></select></label>
+        <label class="ay">Köztes értékek<select data-a="sampling" title="A folytonos sáv a csúszka lépései között is kirajzolható. A darabszámok egész értéken maradnak."><option value="continuous">Folytonos</option><option value="stepped">A csúszka lépései</option></select></label>
+        <label class="ay">Hurok vége<select data-a="seam" title="Ismétléskor az utolsó 15% lágyan visszatér a kezdőértékhez."><option value="keys">A kulcsok szerint</option><option value="smooth">Lágy visszatérés (15%)</option></select></label>
       </section></div><footer><div class="at"><button data-a="new" title="Az idővonal cseréje a műhelyben látható kép alapmozgására">Új animáció a műhely képéből</button><button data-a="save">Animáció mentése</button><button data-a="load">Megnyitás</button><input data-a="file" type="file" accept=".json,.entropy-anim" hidden><button data-a="record">WebM · 640 × 360</button><label class="ay">PNG-képkockák mérete<select data-a="size"><option value="320">320 × 180</option><option value="640" selected>640 × 360</option><option value="1280">1280 × 720</option><option value="1920">1920 × 1080</option></select></label><button data-a="sequence">PNG-sorozat ZIP</button><button data-a="stop" hidden>Export megszakítása</button></div><div class="an" data-a="message" role="status"></div></footer>`;
     document.body.append(dialog);
     const el=name=>dialog.querySelector('[data-a="'+name+'"]');
     const say=message=>{el('message').textContent=message;};
     const canvas=el('canvas'),ctx=canvas.getContext('2d',{alpha:false});
-    let t=0,raf=0,playing=false,disposed=false,rec=null,session=null,sequenceController=null,activeKey='';
+    let t=0,raf=0,playing=false,backwards=false,disposed=false,rec=null,session=null,sequenceController=null,activeKey='';
+    let exactVideo=false, checkingVideo=true;
+    const liveVideo=Boolean(getMime() && typeof canvas.captureStream==='function');
     async function saveDraft() {
       const saved=await onEdit?.(clip);
       if (saved===true) return;
@@ -2936,9 +3245,12 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       try {localStorage.setItem(key,JSON.stringify(clip));}
       catch { say('A böngésző nem tudta menteni a piszkozatot. Használd az Animáció mentése gombot.'); }
     }
+    function draw(position,context) {
+      const s=sample(clip,position);
+      genFor(s).render(context,context.canvas.width,context.canvas.height,s.params,s.seed,M().colors(s));
+    }
     function render() {
-      const s=sample(clip,t);
-      genFor(s).render(ctx,canvas.width,canvas.height,s.params,s.seed,M().colors(s));
+      draw(t,ctx);
       el('time').value=(clip.duration*t).toFixed(2)+' / '+clip.duration.toFixed(2)+' s';
       el('scrub').value=String(t);
     }
@@ -2949,11 +3261,12 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
         const b=document.createElement('button'); b.textContent=(frame.time*clip.duration).toFixed(2)+' s';
         b.title=String(frame.value);
         b.setAttribute('aria-current',String(frame.time===rounded(t)));
-        b.onclick=()=>{pause();t=frame.time;refresh();}; el('markers').append(b);
+        b.onclick=()=>{pause();backwards=false;t=frame.time;refresh();}; el('markers').append(b);
       }
       if (!frames.length) el('markers').textContent='Üres sáv';
     }
     function refresh() {
+      el('seam').disabled=clip.mode!=='loop';
       render(); markers();
       const p=genFor(clip.base).params.find(p=>p.key===activeKey);
       if (!p) return;
@@ -2967,15 +3280,25 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       el('track').replaceChildren(...g.params.map(p=>new Option(p.label,p.key)));
       activeKey=g.params[0].key;
       for(const k of ['duration','fps','mode']) el(k).value=clip[k];
+      el('sampling').value=clip.sampling ?? 'stepped';
+      el('seam').value=clip.seam ?? 'keys';
+      backwards=false;
       refresh();
     }
     function pause() {
       playing=false; cancelAnimationFrame(raf);raf=0;el('play').textContent='▶ Lejátszás';
+      if(canvas.width!==640) {canvas.width=640;canvas.height=360;}
+    }
+    function videoButton() {
+      el('record').disabled=checkingVideo || (!exactVideo && !liveVideo);
+      el('record').textContent=exactVideo?'WebM · 640 × 360':'Élő WebM · 640 × 360';
+      el('record').title=exactVideo?'Képkockapontos VP8-export a megadott FPS-sel.':
+        liveVideo?'Valós idejű rögzítés a böngésző rajzolási sebességével.':'A böngésző nem támogatja a WebM-exportot.';
     }
     function busy(value) {
       for(const control of dialog.querySelectorAll('button,input,select')) if(!['close','stop'].includes(control.dataset.a)) control.disabled=value;
       el('stop').hidden=!value;
-      if(!value) { el('record').disabled=!getMime() || typeof canvas.captureStream!=='function';refresh(); }
+      if(!value) { videoButton();refresh(); }
     }
     function guarded(action) {
       return async()=>{try{await action();}catch(e){if(!disposed)say(e.message || 'Az animációs művelet sikertelen.');}};
@@ -2984,28 +3307,41 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       pause();clip=validate(next);say(success);saveDraft();refresh();
     }
     function step(n) {
-      pause(); const count=Math.max(1,Math.round(clip.duration*clip.fps));
+      pause();backwards=false;const count=Math.max(1,legSize(clip)-(clip.mode==='once'?1:0));
       t=Math.min(1,Math.max(0,(Math.round(t*count)+n)/count));refresh();
     }
     el('close').onclick=()=>dialog.close();
     el('play').onclick=()=>{
       if(playing){pause();refresh();return;}
-      if(t>=1)t=0;
-      const start=performance.now()-t*clip.duration*1000;
-      let last=-Infinity;
+      if(t>=1 && clip.mode!=='pingpong') t=0;
+      const leg=legSize(clip),start=performance.now();
+      const entry=clip.mode==='once'?t*(leg-1):(backwards && clip.mode==='pingpong'?2-t:t)*leg;
+      let last=-1,slow=0;
       playing=true;el('play').textContent='Ⅱ Szünet';
       const advance=now=>{
         if(!playing || disposed) return;
-        const seconds=(now-start)/1000;
-        if(now-last>=1000/clip.fps || (clip.mode==='once' && seconds>=clip.duration)){
-          t=phase(seconds,clip.duration,clip.mode);render();last=now;
+        const index=Math.max(0,Math.floor(entry+Math.max(0,now-start)*clip.fps/1000+1e-6));
+        if(index!==last) {
+          last=index;
+          t=framePosition(clip.mode,leg,index);
+          backwards=clip.mode==='pingpong' && index%(2*leg)>=leg;
+          const before=performance.now();
+          render();
+          if(performance.now()-before>850/clip.fps) slow++;
+          else slow=0;
+          if(slow>=2 && canvas.width>192) {
+            const width=canvas.width>480?480:canvas.width>320?320:192;
+            canvas.width=width;canvas.height=width*9/16;slow=0;
+            render();
+          }
         }
-        if(clip.mode==='once' && seconds>=clip.duration){pause();refresh();}else raf=requestAnimationFrame(advance);
+        if(clip.mode==='once' && index>=leg) {pause();refresh();}
+        else raf=requestAnimationFrame(advance);
       };
       raf=requestAnimationFrame(advance);
     };
     el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1);
-    el('scrub').oninput=()=>{pause();t=Number(el('scrub').value);refresh();};
+    el('scrub').oninput=()=>{pause();backwards=false;t=Number(el('scrub').value);refresh();};
     el('track').onchange=()=>{pause();activeKey=el('track').value;refresh();};
     el('add').onclick=guarded(()=>edit(setFrame(clip,activeKey,t,el('value').valueAsNumber,el('ease').value),'Kulcskocka mentve.'));
     el('remove').onclick=guarded(()=>{
@@ -3013,11 +3349,11 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       edit({...clip,tracks},'Kulcskocka törölve.');
     });
     el('wave').onclick=guarded(()=>edit({...clip,tracks:{...clip.tracks,[activeKey]:wave(clip,activeKey)}},'A kijelölt sáv új hullámpályát kapott.'));
-    for (const field of ['duration','fps','mode']) el(field).onchange=guarded(()=>{
-      const v=field==='mode'?el(field).value:el(field).valueAsNumber;
+    for (const field of ['duration','fps','mode','sampling','seam']) el(field).onchange=guarded(()=>{
+      const v=field==='duration' || field==='fps'?el(field).valueAsNumber:el(field).value;
       try{edit({...clip,[field]:v},'Idővonal frissítve.');}finally{el(field).value=clip[field];}
     });
-    el('apply').onclick=guarded(()=>{pause();apply(sample(clip,t));dialog.close();});
+    el('apply').onclick=guarded(()=>{pause();apply(M().validate(sample(clip,t)));dialog.close();});
     el('new').onclick=guarded(()=>{
       if (!confirm('A jelenlegi idővonal helyére új animáció kerüljön a műhely képéből?')) return;
       pause();clip=create(artwork);key=storageKey(artwork);t=0;sync();say('Új animáció a műhely képéből.');saveDraft();
@@ -3045,7 +3381,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     el('stop').onclick=stopExports;
     el('sequence').onclick=guarded(async()=>{
       if(sequenceController || rec) return;
-      pause();
+      pause();render();
       sequenceController=new AbortController();
       const {signal}=sequenceController;
       const width=Number(el('size').value);
@@ -3066,7 +3402,28 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
         if(!disposed) busy(false);
       }
     });
-    el('record').onclick=guarded(()=>{
+    el('record').onclick=guarded(async()=>{
+      if(sequenceController || rec || checkingVideo) return;
+      if(exactVideo) {
+        pause();render();
+        const controller=new AbortController();
+        const target=document.createElement('canvas');
+        target.width=640;target.height=360;
+        const context=target.getContext('2d',{alpha:false});
+        sequenceController=controller;busy(true);
+        try {
+          const result=await globalThis.StudioWebM.encode(target,clip.fps,sequencePlan(clip).frames,
+            position=>draw(position,context),controller.signal,(i,count)=>say('WebM-képkocka · '+i+' / '+count));
+          controller.signal.throwIfAborted();
+          if(!disposed) {download(result,'entropy-'+clip.base.generator+'.webm');say('WebM letöltésre kész.');}
+        } catch(error) {
+          if(!disposed) say(controller.signal.aborted?'Export megszakítva.':error.message || 'A videóexport sikertelen.');
+        } finally {
+          target.width=target.height=1;sequenceController=null;
+          if(!disposed) busy(false);
+        }
+        return;
+      }
       const mime=getMime(); if(!mime || !canvas.captureStream)throw new Error('Ebben a böngészőben nem érhető el WebM-rögzítés.');
       pause();const original=t; t=0;render();
       const stream=canvas.captureStream(clip.fps);
@@ -3088,23 +3445,28 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       };
       try{rec.start(250);}catch(e){rec=null;session=null;stream.getTracks().forEach(x=>x.stop());throw e;}
       busy(true);
-      const start=performance.now(),length=clip.duration*(clip.mode==='pingpong'?2:1);
-      let last=-Infinity;
+      const start=performance.now(),plan=sequencePlan(clip);
+      let last=-1;
       const advance=now=>{
         if(!session || job.cancelled || disposed)return;
         const seconds=(now-start)/1000;
-        if(now-last>=1000/clip.fps || seconds>=length){
-          t=clip.mode==='pingpong'?phase(Math.min(seconds,length),clip.duration,'pingpong'):Math.min(seconds/clip.duration,1);
-          render();say('WebM rögzítése · '+Math.min(100,Math.floor(seconds/length*100))+'%');last=now;
+        if(seconds>=plan.duration){stopRecord(false);return;}
+        const index=Math.max(0,Math.min(plan.frames.length-1,Math.floor(seconds*clip.fps)));
+        if(index!==last){
+          t=plan.frames[index].position;
+          render();say('WebM rögzítése · '+Math.floor(seconds/plan.duration*100)+'%');last=index;
         }
-        if(seconds>=length){stopRecord(false);return;}
         raf=requestAnimationFrame(advance);
       };
       raf=requestAnimationFrame(advance);
     });
     dialog.addEventListener('close',()=>{disposed=true;pause();stopExports();dialog.remove();},{once:true});
     dialog.showModal();sync();
-    if(!getMime() || typeof canvas.captureStream!=='function'){el('record').disabled=true;el('record').title='A böngésző nem támogatja a WebM-rögzítést.';}
+    videoButton();
+    Promise.resolve(globalThis.StudioWebM?.supported(640,360,60)).then(supported=>{
+      exactVideo=Boolean(supported);checkingVideo=false;
+      if(!disposed && !sequenceController && !rec) videoButton();
+    });
     if(restored)say('A helyi animációs piszkozat visszaállítva.');
     if(brokenDraft)say('A helyi animációs piszkozat nem olvasható.');
     return dialog;
@@ -3700,13 +4062,13 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     return stem;
   }
 
-  function checkSize(width,height,count,largeOutput=false) {
+  function checkSize(width,height,count,largeOutput=false,countLimit=1000) {
     const sideLimit = largeOutput ? 15360 : 8192;
     const areaLimit = largeOutput ? 15360*8640 : maxPixels;
     if (![width,height,count].every(Number.isSafeInteger) || width<1 || height<1 || width>sideLimit || height>sideLimit || width*height>areaLimit)
       throw new Error(largeOutput ? 'Ennél a kimenetnél a határ 15 360 px oldalanként és 132,71 megapixel.' : 'A kiválasztott formátum és generátor esetén a határ 8192 px oldalanként és 33,18 megapixel.');
-    if (count < 1 || count > 1000 || width*height*count > 300_000_000)
-      throw new Error('Egy sorozat legfeljebb 1000 képet és összesen 300 megapixelt tartalmazhat.');
+    if (count < 1 || count > countLimit || width*height*count > 300_000_000)
+      throw new Error('Egy sorozat legfeljebb '+countLimit+' képet és összesen 300 megapixelt tartalmazhat.');
   }
 
   const style = `

@@ -28,7 +28,7 @@ test('Unique IDs and default raster compositions',()=>{
     ids.add(g.id);
     digests.add(crypto.createHash('sha256').update(pixels(g,Object.fromEntries(g.params.map(p=>[p.key,p.value])))).digest('hex'));
   }
-  assert.equal(ids.size,43);
+  assert.equal(ids.size,44);
   assert.equal(digests.size,ids.size);
 });
 for(const g of EntropyGenerators){
@@ -96,4 +96,20 @@ test('orbit trap measures circle and line offsets and blends them in between',()
   assert.equal(orbitTrapDistance(7,.5,.5,1),0);
   assert.equal(orbitTrapDistance(7,-.5,.5,1),1);
   assert.equal(orbitTrapDistance(.5,0,.5,.5),.25);
+});
+test('Outrun themes round-trip and scoped world randomization preserves the palette',()=>{
+  require('../src/model.js');
+  const M=StudioModel,base=M.create('veined-marble');
+  const presets=M.presets('synthwave-outrun');
+  assert.deepEqual(presets.map(p=>p.name),['Neon Sunset','Miami Grid','Midnight Highway']);
+  for(const p of presets) assert.deepEqual(M.deserialize(M.serialize(p.state)),p.state);
+  assert.equal(M.selectGenerator(base,'synthwave-outrun').palette,'outrun-sunset');
+  assert.equal(M.selectGenerator(M.toggleLock(base,'palette'),'synthwave-outrun').palette,base.palette);
+  assert.equal(M.selectGenerator(M.setPalette(base,'reef'),'synthwave-outrun').palette,'reef');
+  let found=false;
+  for(let nonce=0;nonce<512 && !found;nonce++){
+    const random=M.randomize(base,'generator',1,nonce);
+    if(random.generator==='synthwave-outrun'){assert.equal(random.palette,base.palette);found=true;}
+  }
+  assert.ok(found);
 });

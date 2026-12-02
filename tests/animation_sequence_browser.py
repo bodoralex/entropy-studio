@@ -57,19 +57,29 @@ with sync_playwright() as pw:
                 reference = Image.open(BytesIO(base64.b64decode(encoded))).convert("RGB")
                 assert ImageChops.difference(img,reference).getbbox() is None
             assert len(set(pixels))>1 and pixels[1]==pixels[5] and pixels[2]==pixels[4]
+        change("fps","60")
+        with zipfile.ZipFile(BytesIO(export())) as archive:
+            manifest=json.loads(archive.read("manifest.json"))
+            frames=manifest["frames"]
+            assert manifest["fps"]==60 and manifest["duration"]==1 and len(frames)==60
+            assert len(archive.namelist())==61 and archive.testzip() is None
+            assert [f["seconds"] for f in frames]==[i/60 for i in range(60)]
+            assert frames[30]["position"]==1 and frames[-1]["position"]==1/30
         change("duration","20")
+        find("size").select_option("1920")
         change("fps","30")
         find("sequence").click()
-        page.wait_for_function("document.querySelector('[data-a=message]').textContent.includes('1000')")
+        page.wait_for_function("document.querySelector('[data-a=message]').textContent.includes('300 megapixel')")
         assert find("sequence").is_enabled()
+        find("size").select_option("320")
         find("mode").select_option("once")
         find("sequence").click()
         find("stop").click()
         page.wait_for_function("document.querySelector('[data-a=message]').textContent.includes('megszakítva')")
-        assert len(downloads)==2
+        assert len(downloads)==3
         find("sequence").click()
         find("close").click()
         page.locator("#animationDialog").wait_for(state="detached")
         page.wait_for_timeout(180)
-        assert len(downloads)==2 and not page_errors, page_errors
+        assert len(downloads)==3 and not page_errors, page_errors
         print("PASS: PNG ZIP reproducibility, CRC, frame order, exact pixels, limits and cancellation")

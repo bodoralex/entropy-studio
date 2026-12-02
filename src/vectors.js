@@ -51,10 +51,12 @@
   };
   const G='Geometria', F='Áramlás', S='Szerkezet', K='Káosz', N='Természet';
   const p=parameter;
+  // These distances accept subpixel animation even when the editor uses whole-unit steps.
+  const distanceParam=(...args)=>({...parameter(...args),continuous:true});
   register('silk','Selyemáram',F,'Egymásra hajló térbeli szalagok, külön kirajzolt selyemszálakkal.',[
     p('threads','Szálak',35,220,138,'A szalag keresztmetszetén végigfutó szálak száma.'),
     p('fold','Csavarodás',0.4,2.4,1.18,'A szalagok fordulatszáma.',0.01),
-    p('spread','Legyező',45,190,126,'A szalag szétterülése a hajlatokban.')
+    distanceParam('spread','Legyező',45,190,126,'A szalag szétterülése a hajlatokban.')
   ],(c,w,h,r,col,threads,fold,spread)=>{
     const phase=r()*TAU, lean=(r()-.5)*.24;
     c.rotate(-.16+lean);
@@ -115,7 +117,7 @@
     }
   });
   register('moire-plates','Interferencialemezek',G,'Két eltolódó koncentrikus vonalrács optikai interferenciája.',[
-    p('rings','Gyűrűszám',14,170,84,'Egy lemez gyűrűinek száma.'),p('offset','Tengelytáv',16,300,142,'A gyűrűközéppontok távolsága.')
+    p('rings','Gyűrűszám',14,170,84,'Egy lemez gyűrűinek száma.'),distanceParam('offset','Tengelytáv',16,300,142,'A gyűrűközéppontok távolsága.')
   ],(c,w,h,r,col,n,offset)=>{
     const a=r()*TAU,R=Math.hypot(w,h)*.7+offset;
     for(let k=0;k<2;k++){
@@ -134,7 +136,7 @@
     }
   });
   register('packing-discs','Körkolónia',S,'Véletlen mintavétellel illesztett, egymást érintő korongok.',[
-    p('attempts','Mintavételek',150,4500,2000,'A vizsgált korongközéppontok száma.'),p('cap','Legnagyobb sugár',14,100,62,'Az üres területen kialakuló legnagyobb korong mérete.')
+    p('attempts','Mintavételek',150,4500,2000,'A vizsgált korongközéppontok száma.'),distanceParam('cap','Legnagyobb sugár',14,100,62,'Az üres területen kialakuló legnagyobb korong mérete.')
   ],(c,w,h,r,col,n,cap)=>{
     const cells=new Map(),cell=cap*2,key=(x,y)=>x+','+y;
     for(let i=0;i<n;i++){
@@ -149,7 +151,7 @@
     }
   });
   register('division-print','Osztható tér',S,'Súlyozott síkfelosztás geometrikus, bemetszett színtömbökre.',[
-    p('levels','Osztási mélység',2,9,7,'Az egymásba ágyazott vágások maximális száma.'),p('gap','Fugaszélesség',1,18,6,'A blokkok közötti rés.')
+    p('levels','Osztási mélység',2,9,7,'Az egymásba ágyazott vágások maximális száma.'),distanceParam('gap','Fugaszélesség',1,18,6,'A blokkok közötti rés.')
   ],(c,w,h,r,col,level,gap)=>{
     function split(x,y,a,b,d){
       if(d>0&&Math.min(a,b)>gap*3&&(d>2||r()>.17)){
@@ -280,7 +282,7 @@
     }
   });
   register('contour-mesh','Domborzati háló',N,'Harmonikus magasságmező axonometrikus vonalhálón.',[
-    p('grid','Rácsfelbontás',9,89,48,'A két irányban mintavett térbeli rács felbontása.'),p('relief','Domborzat',10,170,91,'A felszín függőleges nagyítása.')
+    p('grid','Rácsfelbontás',9,89,48,'A két irányban mintavett térbeli rács felbontása.'),distanceParam('relief','Domborzat',10,170,91,'A felszín függőleges nagyítása.')
   ],(c,w,h,r,col,n,height)=>{
     const a=r()*TAU,b=r()*TAU,scale=Math.min(w/1040,h/720);
     function P(x,y){const z=height*(.45*cos(x*3.1+a)*sin(y*4.2+b)+.58*sin(x*2.1-y*2.6+a)+.2*cos(x*7+y*5+b));return [(x-y)*215*scale,(x+y)*91*scale-z];}
@@ -291,7 +293,7 @@
     }
   });
   register('aperture-weave','Szőttes',S,'Derékszögben találkozó, periodikusan egymást fedő lánc- és vetülékszálak.',[
-    p('spacing','Szálköz',11,58,27,'A szálak tengelytávolsága.'),p('repeat','Kötésritmus',2,9,4,'Az átbújás lépésköze a szövésben.')
+    distanceParam('spacing','Szálköz',11,58,27,'A szálak tengelytávolsága.'),p('repeat','Kötésritmus',2,9,4,'Az átbújás lépésköze a szövésben.')
   ],(c,w,h,r,col,gap,repeat)=>{
     const shift=floor(r()*repeat),cols=Math.ceil(w/gap/2),rows=Math.ceil(h/gap/2);
     const warp=Array.from({length:cols*2+1},()=>col[1+floor(r()*3)]);
@@ -315,7 +317,7 @@
     }
   });
   register('magnet-stream','Dipólustér',F,'Két ellentétes töltés normalizált erőterének integrált vonalai.',[
-    p('flux','Erővonalak',10,125,55,'A töltések közelében induló görbék száma.'),p('sep','Pólustáv',85,400,225,'A két ellentétes töltés távolsága.')
+    p('flux','Erővonalak',10,125,55,'A töltések közelében induló görbék száma.'),distanceParam('sep','Pólustáv',85,400,225,'A két ellentétes töltés távolsága.')
   ],(c,w,h,r,col,n,sep)=>{
     c.rotate((r()-.5)*.9);const phase=r()*TAU,a=-sep/2,b=sep/2;
     for(let i=0;i<n;i++){

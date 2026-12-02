@@ -1,5 +1,13 @@
 # Változások
 
+## 60 FPS-es animáció
+
+Az előnézet, a PNG-sorozat és a WebM-kódoló 6–60 FPS-t támogat. A folyamatos paraméterek a csúszka osztásai közötti értékeket is felveszik. A hurok utolsó 15%-ára lágy visszatérés választható. A korábbi animációfájlok eredeti időzítése és lépései megőrizhetők. A WebCodecs-kimenet minden képkockát külön kódol, a valós idejű tartalékút „Élő WebM” felirattal érhető el.
+
+## Synthwave / Outrun
+
+A Neon Sunset, Miami Grid és Midnight Highway preset három saját palettát és eltérő tájkompozíciót kapott. A hat paraméter, a seed és az egyes palettaszínek zárolhatók. A 68 világ, 204 preset és 115 paletta a kész offline HTML-ben érhető el. Az új tájkép 7680 × 4320-as PNG-exportját Chromiumban, több rendersávot átfogó pixel-összehasonlítással ellenőriztük.
+
 ## Katalógus, Színlabor és böngészős tesztelés
 
 Húsz új procedurális világ és hatvan új preset érhető el. A bővítés négy attraktort, három reakció-diffúziós rendszert, három kristálynövekedési mezőt, öt optikai világot és öt organikus struktúrát ad a műhelyhez. A raszteres előnézet, a csempés render és a sávos PNG megosztja a mezőket.

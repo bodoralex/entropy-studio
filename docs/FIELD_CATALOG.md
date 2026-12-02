@@ -1,6 +1,6 @@
 # Raszteres mezők
 
-Az előnézetek a tényleges alapbeállításokkal és a 310-es seeddel készültek. Minden mező a rövidebb képszélen normalizált globális koordinátákat használ. Eltérő képaránynál több látszik a kompozícióból a hosszabb tengely mentén. A képpontok függetlenek, ezért a mezők sávokban is számolhatók. A színmintavétel 1024 elemű sRGB színtáblát használ. Nagy frekvencián a kisméretű előnézetben aliasing jelentkezhet.
+Az előnézetek a tényleges alapbeállításokkal és a 310-es seeddel készültek. A skalármezők a rövidebb képszélen normalizált globális koordinátákat használnak. Eltérő képaránynál több látszik a kompozícióból a hosszabb tengely mentén. A képpontok függetlenek, ezért a mezők sávokban is számolhatók. A skalármezők 1024 elemű sRGB színtáblát használnak, az Outrun tájkép pedig öt külön szerepet rendel a színekhez. Nagy frekvencián a kisméretű előnézetben aliasing jelentkezhet.
 
 ## Márványerek
 
@@ -530,6 +530,23 @@ Család: Organikus. Pixelenkénti költség: rögzített számú aritmetikai és
 - **Torzítás** (0…1.8, alapérték 0.75). A belső eltérítés amplitúdója.
 
 A kamrák közös, ívelt tengelyen sorakoznak. A fény a kamrahatárt és a sávozott belsőt rajzolja ki.
+
+## Synthwave / Outrun
+
+![Synthwave / Outrun](field-previews/synthwave-outrun.png)
+
+Csíkos napkorong a hegygerincek fölött, izzó perspektívarács és pálmasziluettek.
+
+Család: Tájak. Pixelenkénti költség: két gerincprofil, napmaszk vagy talajvetület és soronként metszett pálmapoligonok.
+
+- **Horizont** (0.36…0.77, alapérték 0.62). A látóhatár helye a kép felső szélétől mérve.
+- **Napkorong** (0.085…0.33, alapérték 0.23). A nap sugara a rövidebb képszélhez arányítva.
+- **Fénylés** (0…1, alapérték 0.75). A légköri fényudvar és a neonvonalak ragyogása.
+- **Rácsosztás** (0.18…0.64, alapérték 0.36). A perspektívarács hosszirányú és keresztirányú osztása.
+- **Országút** (0…1, alapérték 0). A sötét útpálya szélessége. Nullánál a rács megszakítás nélkül fut.
+- **Pálmák** (0…1, alapérték 0). A sziluettek mérete. Nullánál a kép előtere nyitott.
+
+A nap és a horizont a képhez igazodik. Két zajprofil adja a hegygerinceket. A talajsík perspektivikus távolságából számolt vonalak a horizontnál elhalványulnak. A pálmák fogazott levélpoligonok, a teljes kompozíció globális koordinátákon, PNG-sávonként is kirajzolható.
 
 A Reakciókert 64 × 64-es periodikus rácson integrálja a Gray–Scott-egyenleteket. Az A és B koncentráció diffúziós együtthatója 0,16 és 0,08. Az AB² reakció az első anyagot fogyasztja, a másodikat termeli. Egy Euler-lépés időegysége 1. A reakcióarány a betáplálást 0,025–0,046 és a lebomlást 0,054–0,064 között összekapcsolva vezérli. A seed a kezdeti foltok helyét, méretét és koncentrációját választja ki. A rácsot egy rendereléshez egyszer számoljuk ki, majd az export minden sávja ugyanazt mintavételezi. A nagyítás megőrzi a mintát, a szimuláció részletességét a fix rács korlátozza.
 
