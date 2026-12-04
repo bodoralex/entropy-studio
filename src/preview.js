@@ -3,14 +3,14 @@ function checkGeneratorRegistry(entries) {
   const ids = new Set();
   for (const entry of entries) {
     if (!entry.id || ids.has(entry.id) || typeof entry.render !== 'function') {
-      throw new Error('Érvénytelen generátor: '+entry.id);
+      throw new Error('Invalid generator: '+entry.id);
     }
     ids.add(entry.id);
     const keys = new Set();
     for (const p of entry.params) {
       if (keys.has(p.key) || !p.key || ![p.min,p.max,p.step,p.value].every(Number.isFinite)
         || p.min >= p.max || p.step <= 0 || p.value < p.min || p.value > p.max) {
-        throw new Error('Érvénytelen paraméter: '+entry.id+'/'+p.key);
+        throw new Error('Invalid parameter: '+entry.id+'/'+p.key);
       }
       keys.add(p.key);
     }
@@ -22,10 +22,10 @@ function startPreviewWorker(entries) {
   self.onmessage = event => {
     const { generator, params, seed, colors, width, height } = event.data;
     const g = entries.find(entry=>entry.id===generator);
-    if (!g) throw Error('Ismeretlen generátor.');
+    if (!g) throw Error('Unknown generator.');
     const canvas = new OffscreenCanvas(width,height);
     const ctx = canvas.getContext('2d');
-    if (!ctx) throw Error('A Canvas 2D nem elérhető.');
+    if (!ctx) throw Error('Canvas 2D is unavailable.');
     g.render(ctx,width,height,params,seed,colors);
     const bitmap = canvas.transferToImageBitmap();
     self.postMessage(bitmap, {transfer:[bitmap]});

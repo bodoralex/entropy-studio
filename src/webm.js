@@ -58,7 +58,7 @@
     const encoder=new VideoEncoder({error:error=>{fault=error;},output:chunk=>{
       if(fault || signal.aborted) return;
       size+=chunk.byteLength;
-      if(size>192*1024*1024) {fault=new Error('A WebM túllépte a 192 MiB-os korlátot.');return;}
+      if(size>192*1024*1024) {fault=new Error('WebM exceeded the 192 MiB limit.');return;}
       const bytes=new Uint8Array(chunk.byteLength);
       chunk.copyTo(bytes);
       chunks.push({bytes,key:chunk.type==='key',timestamp:chunk.timestamp});
@@ -86,7 +86,7 @@
       signal.throwIfAborted();
       if(fault) throw fault;
       if(chunks.length!==frames.length || chunks.some((chunk,i)=>chunk.timestamp!==timestamp(i)))
-        throw new Error('A videokódoló eltérő számú vagy időzítésű képkockát adott.');
+        throw new Error('The video encoder returned frames with unexpected timing or count.');
       return mux(canvas.width,canvas.height,fps,chunks);
     } finally {if(encoder.state!=='closed') encoder.close();}
   }

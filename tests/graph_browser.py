@@ -19,8 +19,8 @@ with tempfile.TemporaryDirectory() as td, sync_playwright() as pw:
     p.evaluate('window.current=StudioModel.create();openStudioGraph(current,s=>window.current=s);void 0')
     def button(txt): return p.get_by_role('button',name=txt,exact=True)
     def add(t):
-        p.get_by_label('Csomópont típusa').select_option(t)
-        button('Csomópont hozzáadása').click()
+        p.get_by_label('Node type').select_option(t)
+        button('Add node').click()
     def data():
         return p.evaluate("JSON.parse(localStorage.getItem('entropy.studio.graph.v1'))")
     def fingerprint():
@@ -28,57 +28,57 @@ with tempfile.TemporaryDirectory() as td, sync_playwright() as pw:
     p.locator('.g-preview canvas').wait_for()
     fp=fingerprint()
     p.locator('button[data-id="2"]').click()
-    p.get_by_label('Fényerő',exact=True).fill('0.4');p.get_by_label('Fényerő',exact=True).press('Enter')
+    p.get_by_label('Brightness',exact=True).fill('0.4');p.get_by_label('Brightness',exact=True).press('Enter')
     p.wait_for_function('previous=>document.querySelector(".g-preview canvas").toDataURL()!==previous',arg=fp)
     add('source');p.get_by_label('Seed',exact=True).fill('2345');p.get_by_label('Seed',exact=True).press('Enter')
     add('blend')
-    button('Kapcsolás a kimenetre').click()
+    button('Connect to output').click()
     add('luminance');add('mask')
     g=data()
     assert len(g['nodes'])==7
     assert next(n for n in g['nodes'] if n['type']=='output')['inputs']==[7]
     assert p.locator('.g-board svg path').count()==7
     previewMask=fingerprint()
-    p.locator('button[data-id="6"]').click();p.get_by_label('Maszk megfordítása').check()
+    p.locator('button[data-id="6"]').click();p.get_by_label('Invert mask').check()
     p.wait_for_function('s=>document.querySelector(".g-preview canvas").toDataURL()!==s',arg=previewMask)
     p.locator('button[data-id="2"]').click()
     # Mask's luminance currently depends on node #5, whose second input is #1.
     # First connect blend's base to #2; then attempts to read #7 back into #2 must fail.
     p.locator('button[data-id="5"]').click()
-    p.get_by_label('Alap · kép').select_option('2')
+    p.get_by_label('Base · image').select_option('2')
     p.locator('button[data-id="2"]').click()
-    p.get_by_label('Forrás · kép').select_option('7')
-    assert 'körkörös' in p.locator('.g-error').inner_text()
+    p.get_by_label('Source · image').select_option('7')
+    assert 'cycle' in p.locator('.g-error').inner_text()
     assert next(n for n in data()['nodes'] if n['id']==2)['inputs']==[1]
     add('blur');assert len(data()['nodes'])==8
-    button('Visszavonás').click();assert len(data()['nodes'])==7
-    button('Újra').click();assert len(data()['nodes'])==8
+    button('Undo').click();assert len(data()['nodes'])==7
+    button('Redo').click();assert len(data()['nodes'])==8
     before=data()
     bad=dict(before);bad['nodes']=[dict(n) for n in before['nodes']];bad['nodes'][1]['inputs']=[999]
     p.locator('input[type=file]').set_input_files({'name':'test.json','mimeType':'application/json','buffer':json.dumps(bad).encode()})
-    p.wait_for_function('document.querySelector(".g-error").textContent.includes("Sikertelen import")')
+    p.wait_for_function('document.querySelector(".g-error").textContent.includes("Import failed")')
     assert data()==before
     p.locator('input[type=file]').set_input_files({'name':'ok.json','mimeType':'application/json','buffer':json.dumps(before).encode()})
     p.wait_for_function('!document.querySelector(".g-error").textContent')
-    p.get_by_label('PNG mérete').select_option('3840')
-    button('Kimenet exportálása PNG-be').click();button('Megszakítás').click()
-    assert 'megszakítva' in p.locator('.g-error').inner_text()
-    with p.expect_download(timeout=60000) as dl:button('Kimenet exportálása PNG-be').click()
+    p.get_by_label('PNG size').select_option('3840')
+    button('Export output as PNG').click();button('Cancel').click()
+    assert 'canceled' in p.locator('.g-error').inner_text()
+    with p.expect_download(timeout=60000) as dl:button('Export output as PNG').click()
     png=Path(dl.value.path()).read_bytes()
     assert png[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',png[16:24])==(3840,2160)
-    button('Bezárás').click();p.locator('dialog').wait_for(state='detached')
+    button('Close').click();p.locator('dialog').wait_for(state='detached')
     p.evaluate('openStudioGraph(current,s=>window.current=s);void 0')
     assert p.locator('.g-node').count()==8
     p.locator('.g-layers summary').click()
-    button('Műhely képe új rétegen').click()
+    button('Add studio artwork as a layer').click()
     top=p.locator('.g-layer-row').first
-    top.get_by_label('Rétegmód').select_option('multiply')
-    top.get_by_label('Fedettség (%)').fill('37')
-    top.get_by_label('Fedettség (%)').press('Tab')
-    top.get_by_label('Látható').uncheck()
+    top.get_by_label('Layer mode').select_option('multiply')
+    top.get_by_label('Opacity (%)').fill('37')
+    top.get_by_label('Opacity (%)').press('Tab')
+    top.get_by_label('Visible').uncheck()
     node=next(n for n in data()['nodes'] if n['id']==next(n for n in data()['nodes'] if n['type']=='output')['inputs'][0])
     assert node['mode']=='multiply' and node['opacity']==.37 and not node['enabled']
-    top.get_by_label('Réteg lejjebb').click()
+    top.get_by_label('Move layer down').click()
     assert data()['nodes']!=g['nodes']
     assert not errors,errors
     print('PASS graph typed ports/cycles, grade/mask pixel effects, generator editing, undo/redo, validation/round-trip, persisted reopening, cancel, 3840 × 2160 output.')

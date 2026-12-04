@@ -75,7 +75,7 @@ with sync_playwright() as pw:
         find("mode").select_option("once")
         find("sequence").click()
         find("stop").click()
-        page.wait_for_function("document.querySelector('[data-a=message]').textContent.includes('megszakítva')")
+        page.wait_for_function("document.querySelector('[data-a=message]').textContent.includes('canceled')")
         assert len(downloads)==3
         find("sequence").click()
         find("close").click()

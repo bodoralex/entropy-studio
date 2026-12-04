@@ -7,12 +7,12 @@
   const curves = ['linear','smooth','in','out','hold'];
   const rounded = value => Math.round(value*1e6)/1e6;
   function checked(value, low, high, name) {
-    if (!Number.isFinite(value) || value<low || value>high) throw new RangeError(name+' kívül esik a megengedett tartományon.');
+    if (!Number.isFinite(value) || value<low || value>high) throw new RangeError(name+' is outside the allowed range.');
     return value;
   }
   function wave(clip,key) {
     const p = genFor(clip.base).params.find(p=>p.key === key);
-    if (!p) throw new Error('Ismeretlen animációs sáv.');
+    if (!p) throw new Error('Unknown animation track.');
     const amplitude=(p.max-p.min)*0.28, center=clip.base.params[key];
     return [center, Math.min(p.max,center+amplitude), center, Math.max(p.min,center-amplitude)].map((value,i)=>({
       time:i/4, value:M().setParam(clip.base,key,value).params[key], ease:'smooth'
@@ -26,33 +26,33 @@
     return clip;
   }
   function validate(raw) {
-    if (!raw || raw.kind !== 'entropy-animation' || raw.version !== 1) throw new Error('Ismeretlen animációfájl.');
+    if (!raw || raw.kind !== 'entropy-animation' || raw.version !== 1) throw new Error('Unrecognized animation file.');
     const base=M().validate(raw.base);
-    const duration=checked(raw.duration,.5,30,'Az időtartam');
-    const fps=checked(raw.fps,6,60,'A képkockaszám');
-    if (!Number.isInteger(fps) || !modes.includes(raw.mode) || !raw.tracks || typeof raw.tracks!=='object' || Array.isArray(raw.tracks)) throw new Error('Hibás idővonal.');
+    const duration=checked(raw.duration,.5,30,'Duration');
+    const fps=checked(raw.fps,6,60,'Frame count');
+    if (!Number.isInteger(fps) || !modes.includes(raw.mode) || !raw.tracks || typeof raw.tracks!=='object' || Array.isArray(raw.tracks)) throw new Error('Invalid timeline.');
     const gen=genFor(base), tracks={};
     for (const [key,keys] of Object.entries(raw.tracks)) {
       const spec=gen.params.find(p=>p.key===key);
-      if (!spec || !Array.isArray(keys) || keys.length>128) throw new Error('Érvénytelen sáv vagy túl sok kulcskocka.');
+      if (!spec || !Array.isArray(keys) || keys.length>128) throw new Error('Invalid track or too many keyframes.');
       let last=-1;
       const clean=keys.map(frame=>{
-        if (!frame || typeof frame !== 'object') throw new Error('Hibás kulcskocka.');
-        const time=rounded(checked(frame.time,0,1,'A kulcskocka helye'));
-        if (time<=last || !curves.includes(frame.ease)) throw new Error('A kulcskockák sorrendje vagy görbéje hibás.');
+        if (!frame || typeof frame !== 'object') throw new Error('Invalid keyframe.');
+        const time=rounded(checked(frame.time,0,1,'Keyframe position'));
+        if (time<=last || !curves.includes(frame.ease)) throw new Error('Invalid keyframe order or easing curve.');
         last=time;
-        const value=checked(frame.value,spec.min,spec.max,'Az érték');
+        const value=checked(frame.value,spec.min,spec.max,'Value');
         return {time,value:M().setParam(base,key,value).params[key],ease:frame.ease};
       });
       if (clean.length) tracks[key]=clean;
     }
     const clip={kind:'entropy-animation',version:1,base,duration,fps,mode:raw.mode,tracks};
     if(raw.sampling!==undefined) {
-      if(!['continuous','stepped'].includes(raw.sampling)) throw new Error('Ismeretlen mintavételezés.');
+      if(!['continuous','stepped'].includes(raw.sampling)) throw new Error('Unknown sampling mode.');
       clip.sampling=raw.sampling;
     }
     if(raw.seam!==undefined) {
-      if(!['keys','smooth'].includes(raw.seam)) throw new Error('Ismeretlen hurokzárás.');
+      if(!['keys','smooth'].includes(raw.seam)) throw new Error('Unknown loop transition.');
       clip.seam=raw.seam;
     }
     return clip;
@@ -65,7 +65,7 @@
     return t;
   }
   function sample(clip,time) {
-    const t=checked(time,0,1,'Az időpont');
+    const t=checked(time,0,1,'Time');
     const params={...clip.base.params};
     const specs=genFor(clip.base).params;
     const closing=clip.mode==='loop' && clip.seam==='smooth' && t>.85
@@ -95,14 +95,14 @@
     return u%1;
   }
   function setFrame(clip,key,time,value,easing) {
-    const t=rounded(checked(time,0,1,'Az időpont'));
+    const t=rounded(checked(time,0,1,'Time'));
     const existing=clip.tracks[key] ?? [];
     const others=existing.filter(f=>f.time!==t);
     const frames=[...others,{time:t,value,ease:easing}].sort((a,b)=>a.time-b.time);
     return validate({...clip,tracks:{...clip.tracks,[key]:frames}});
   }
   function parse(text) {
-    if(typeof text!=='string' || text.length>1048576) throw new Error('Az animációfájl méretkorlátja 1 MiB.');
+    if(typeof text!=='string' || text.length>1048576) throw new Error('Animation files must be 1 MiB or smaller.');
     return validate(JSON.parse(text));
   }
   // Round a whole leg once. A ping-pong leg reaches its turning point exactly,
@@ -130,7 +130,7 @@
     const {Zip,getWorker,renderImage,checkSize} = globalThis.StudioExportTools;
     checkSize(width,height,plan.frames.length,false,3600);
     signal.throwIfAborted();
-    if (Math.max(width,height)/Math.min(width,height)>8) throw new RangeError('A képsorozat legnagyobb támogatott oldalaránya 8:1.');
+    if (Math.max(width,height)/Math.min(width,height)>8) throw new RangeError('The maximum aspect ratio for frame sequences is 8:1.');
     const zip = new Zip();
     const worker = getWorker();
     try {
@@ -200,24 +200,24 @@
       #animationDialog output{color:#d7c3b0;font-variant-numeric:tabular-nums} #animationDialog .sub{color:#b7b2ac;font-size:12px;margin:2px 0}
       @media(max-width:650px){#animationDialog .ab{grid-template-columns:1fr;padding:12px;gap:4px}}
       </style>
-      <div class="ah"><h2 id="anim-title">Animációs stúdió</h2><button data-a="close">Bezárás</button></div>
+      <div class="ah"><h2 id="anim-title">Animation studio</h2><button data-a="close">Close</button></div>
       <div class="ab"><section class="ac">
-        <canvas data-a="canvas" width="640" height="360" role="img" aria-label="Animációs előnézet"></canvas>
-        <div class="at"><button data-a="play">▶ Lejátszás</button><button data-a="prev" aria-label="Előző képkocka">◀</button><button data-a="next" aria-label="Következő képkocka">▶</button><output data-a="time"></output></div>
-        <label class="ay">Idővonal<input data-a="scrub" type="range" min="0" max="1" step="0.000001" value="0"></label>
-        <p class="sub">A kiválasztott sáv kulcskockái</p><div class="af" data-a="markers"></div>
-        <div class="at"><button data-a="apply">Képkocka a műhelybe</button></div>
+        <canvas data-a="canvas" width="640" height="360" role="img" aria-label="Animation preview"></canvas>
+        <div class="at"><button data-a="play">▶ Play</button><button data-a="prev" aria-label="Previous frame">◀</button><button data-a="next" aria-label="Next frame">▶</button><output data-a="time"></output></div>
+        <label class="ay">Timeline<input data-a="scrub" type="range" min="0" max="1" step="0.000001" value="0"></label>
+        <p class="sub">Keyframes on the selected track</p><div class="af" data-a="markers"></div>
+        <div class="at"><button data-a="apply">Apply frame to studio</button></div>
       </section><section>
-        <label class="ay">Paramétersáv<select data-a="track"></select></label>
-        <label class="ay">Kulcskocka értéke<input type="number" data-a="value"></label>
-        <label class="ay">Átmenet a következő kulcsig<select data-a="ease"><option value="smooth">Lágy (smoothstep)</option><option value="linear">Lineáris</option><option value="in">Gyorsuló</option><option value="out">Lassuló</option><option value="hold">Lépcsős</option></select></label>
-        <div class="at"><button data-a="add">Kulcs rögzítése</button><button data-a="remove">Kulcs törlése</button><button data-a="wave">Hullámpálya</button></div>
-        <label class="ay">Hossz (másodperc)<input type="number" min="0.5" max="30" step="0.1" data-a="duration"></label>
-        <label class="ay">Képkocka / másodperc<input type="number" min="6" max="60" step="1" data-a="fps" title="Az előnézet és az export célsebessége 6–60 FPS."></label>
-        <label class="ay">Lejátszási mód<select data-a="mode"><option value="loop">Ismétlés</option><option value="pingpong">Oda-vissza</option><option value="once">Egyszer</option></select></label>
-        <label class="ay">Köztes értékek<select data-a="sampling" title="A folytonos sáv a csúszka lépései között is kirajzolható. A darabszámok egész értéken maradnak."><option value="continuous">Folytonos</option><option value="stepped">A csúszka lépései</option></select></label>
-        <label class="ay">Hurok vége<select data-a="seam" title="Ismétléskor az utolsó 15% lágyan visszatér a kezdőértékhez."><option value="keys">A kulcsok szerint</option><option value="smooth">Lágy visszatérés (15%)</option></select></label>
-      </section></div><footer><div class="at"><button data-a="new" title="Az idővonal cseréje a műhelyben látható kép alapmozgására">Új animáció a műhely képéből</button><button data-a="save">Animáció mentése</button><button data-a="load">Megnyitás</button><input data-a="file" type="file" accept=".json,.entropy-anim" hidden><button data-a="record">WebM · 640 × 360</button><label class="ay">PNG-képkockák mérete<select data-a="size"><option value="320">320 × 180</option><option value="640" selected>640 × 360</option><option value="1280">1280 × 720</option><option value="1920">1920 × 1080</option></select></label><button data-a="sequence">PNG-sorozat ZIP</button><button data-a="stop" hidden>Export megszakítása</button></div><div class="an" data-a="message" role="status"></div></footer>`;
+        <label class="ay">Parameter track<select data-a="track"></select></label>
+        <label class="ay">Keyframe value<input type="number" data-a="value"></label>
+        <label class="ay">Transition to next keyframe<select data-a="ease"><option value="smooth">Smooth (smoothstep)</option><option value="linear">Linear</option><option value="in">Ease in</option><option value="out">Ease out</option><option value="hold">Hold</option></select></label>
+        <div class="at"><button data-a="add">Set keyframe</button><button data-a="remove">Delete keyframe</button><button data-a="wave">Wave motion</button></div>
+        <label class="ay">Duration (seconds)<input type="number" min="0.5" max="30" step="0.1" data-a="duration"></label>
+        <label class="ay">Frames per second<input type="number" min="6" max="60" step="1" data-a="fps" title="Target frame rate for preview and export, from 6 to 60 FPS."></label>
+        <label class="ay">Playback mode<select data-a="mode"><option value="loop">Loop</option><option value="pingpong">Ping-pong</option><option value="once">Play once</option></select></label>
+        <label class="ay">Intermediate values<select data-a="sampling" title="Continuous tracks can use values between slider steps. Counts stay at whole numbers."><option value="continuous">Continuous</option><option value="stepped">Slider steps</option></select></label>
+        <label class="ay">Loop ending<select data-a="seam" title="The last 15% of each loop eases back to the starting value."><option value="keys">Follow keyframes</option><option value="smooth">Smooth return (15%)</option></select></label>
+      </section></div><footer><div class="at"><button data-a="new" title="Replace the timeline with a new animation of the current artwork">New animation from studio artwork</button><button data-a="save">Save animation</button><button data-a="load">Open</button><input data-a="file" type="file" accept=".json,.entropy-anim" hidden><button data-a="record">WebM · 640 × 360</button><label class="ay">PNG frame size<select data-a="size"><option value="320">320 × 180</option><option value="640" selected>640 × 360</option><option value="1280">1280 × 720</option><option value="1920">1920 × 1080</option></select></label><button data-a="sequence">Export PNG sequence as ZIP</button><button data-a="stop" hidden>Cancel export</button></div><div class="an" data-a="message" role="status"></div></footer>`;
     document.body.append(dialog);
     const el=name=>dialog.querySelector('[data-a="'+name+'"]');
     const say=message=>{el('message').textContent=message;};
@@ -229,11 +229,11 @@
       const saved=await onEdit?.(clip);
       if (saved===true) return;
       if (saved===false) {
-        say('Az automentés sikertelen. Használd az Animáció mentése gombot.');
+        say('Autosave failed. Use Save animation.');
         return;
       }
       try {localStorage.setItem(key,JSON.stringify(clip));}
-      catch { say('A böngésző nem tudta menteni a piszkozatot. Használd az Animáció mentése gombot.'); }
+      catch { say('The browser could not save the draft. Use Save animation.'); }
     }
     function draw(position,context) {
       const s=sample(clip,position);
@@ -253,7 +253,7 @@
         b.setAttribute('aria-current',String(frame.time===rounded(t)));
         b.onclick=()=>{pause();backwards=false;t=frame.time;refresh();}; el('markers').append(b);
       }
-      if (!frames.length) el('markers').textContent='Üres sáv';
+      if (!frames.length) el('markers').textContent='Empty track';
     }
     function refresh() {
       el('seam').disabled=clip.mode!=='loop';
@@ -276,14 +276,14 @@
       refresh();
     }
     function pause() {
-      playing=false; cancelAnimationFrame(raf);raf=0;el('play').textContent='▶ Lejátszás';
+      playing=false; cancelAnimationFrame(raf);raf=0;el('play').textContent='▶ Play';
       if(canvas.width!==640) {canvas.width=640;canvas.height=360;}
     }
     function videoButton() {
       el('record').disabled=checkingVideo || (!exactVideo && !liveVideo);
-      el('record').textContent=exactVideo?'WebM · 640 × 360':'Élő WebM · 640 × 360';
-      el('record').title=exactVideo?'Képkockapontos VP8-export a megadott FPS-sel.':
-        liveVideo?'Valós idejű rögzítés a böngésző rajzolási sebességével.':'A böngésző nem támogatja a WebM-exportot.';
+      el('record').textContent=exactVideo?'WebM · 640 × 360':'Live WebM · 640 × 360';
+      el('record').title=exactVideo?'Frame-accurate VP8 export at the selected frame rate.':
+        liveVideo?'Record in real time at the browser’s rendering speed.':'This browser does not support WebM export.';
     }
     function busy(value) {
       for(const control of dialog.querySelectorAll('button,input,select')) if(!['close','stop'].includes(control.dataset.a)) control.disabled=value;
@@ -291,7 +291,7 @@
       if(!value) { videoButton();refresh(); }
     }
     function guarded(action) {
-      return async()=>{try{await action();}catch(e){if(!disposed)say(e.message || 'Az animációs művelet sikertelen.');}};
+      return async()=>{try{await action();}catch(e){if(!disposed)say(e.message || 'Animation operation failed.');}};
     }
     function edit(next,success) {
       pause();clip=validate(next);say(success);saveDraft();refresh();
@@ -307,7 +307,7 @@
       const leg=legSize(clip),start=performance.now();
       const entry=clip.mode==='once'?t*(leg-1):(backwards && clip.mode==='pingpong'?2-t:t)*leg;
       let last=-1,slow=0;
-      playing=true;el('play').textContent='Ⅱ Szünet';
+      playing=true;el('play').textContent='Ⅱ Pause';
       const advance=now=>{
         if(!playing || disposed) return;
         const index=Math.max(0,Math.floor(entry+Math.max(0,now-start)*clip.fps/1000+1e-6));
@@ -333,30 +333,30 @@
     el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1);
     el('scrub').oninput=()=>{pause();backwards=false;t=Number(el('scrub').value);refresh();};
     el('track').onchange=()=>{pause();activeKey=el('track').value;refresh();};
-    el('add').onclick=guarded(()=>edit(setFrame(clip,activeKey,t,el('value').valueAsNumber,el('ease').value),'Kulcskocka mentve.'));
+    el('add').onclick=guarded(()=>edit(setFrame(clip,activeKey,t,el('value').valueAsNumber,el('ease').value),'Keyframe saved.'));
     el('remove').onclick=guarded(()=>{
       const tracks={...clip.tracks,[activeKey]:(clip.tracks[activeKey]??[]).filter(f=>f.time!==rounded(t))};
-      edit({...clip,tracks},'Kulcskocka törölve.');
+      edit({...clip,tracks},'Keyframe deleted.');
     });
-    el('wave').onclick=guarded(()=>edit({...clip,tracks:{...clip.tracks,[activeKey]:wave(clip,activeKey)}},'A kijelölt sáv új hullámpályát kapott.'));
+    el('wave').onclick=guarded(()=>edit({...clip,tracks:{...clip.tracks,[activeKey]:wave(clip,activeKey)}},'Wave motion applied to the selected track.'));
     for (const field of ['duration','fps','mode','sampling','seam']) el(field).onchange=guarded(()=>{
       const v=field==='duration' || field==='fps'?el(field).valueAsNumber:el(field).value;
-      try{edit({...clip,[field]:v},'Idővonal frissítve.');}finally{el(field).value=clip[field];}
+      try{edit({...clip,[field]:v},'Timeline updated.');}finally{el(field).value=clip[field];}
     });
     el('apply').onclick=guarded(()=>{pause();apply(M().validate(sample(clip,t)));dialog.close();});
     el('new').onclick=guarded(()=>{
-      if (!confirm('A jelenlegi idővonal helyére új animáció kerüljön a műhely képéből?')) return;
-      pause();clip=create(artwork);key=storageKey(artwork);t=0;sync();say('Új animáció a műhely képéből.');saveDraft();
+      if (!confirm('Replace the current timeline with a new animation of the studio artwork?')) return;
+      pause();clip=create(artwork);key=storageKey(artwork);t=0;sync();say('Created an animation from the studio artwork.');saveDraft();
     });
     el('save').onclick=()=>download(new Blob([JSON.stringify(clip,null,2)],{type:'application/json'}),'entropy-'+clip.base.generator+'.entropy-anim.json');
     el('load').onclick=()=>el('file').click();
     el('file').onchange=guarded(async()=>{
       const file=el('file').files[0];el('file').value='';
       if(!file) return;
-      if(file.size>1048576) throw new Error('Az animációfájl méretkorlátja 1 MiB.');
+      if(file.size>1048576) throw new Error('Animation files must be 1 MiB or smaller.');
       const parsed=parse(await file.text());
       if(disposed || rec || sequenceController) return;
-      pause();clip=parsed;t=0;key=storageKey(clip.base);sync();say('Animáció megnyitva.');saveDraft();
+      pause();clip=parsed;t=0;key=storageKey(clip.base);sync();say('Animation opened.');saveDraft();
     });
     function stopRecord(cancel) {
       if(!session)return;
@@ -378,15 +378,15 @@
       busy(true);
       try {
         const archive=await sequenceZIP(clip,width,width*9/16,signal,(index,count)=>{
-          if(!disposed) say('PNG-képkocka számítása · '+(index+1)+' / '+count);
+          if(!disposed) say('Rendering PNG frame · '+(index+1)+' / '+count);
         });
         signal.throwIfAborted();
         if(!disposed) {
           download(archive,'entropy-'+clip.base.generator+'-'+clip.base.seed+'-frames.zip');
-          say('A PNG-sorozat letöltése elindult.');
+          say('PNG sequence download started.');
         }
       } catch(error) {
-        if(!disposed) say(signal.aborted?'Export megszakítva.':error.message || 'A képsorozat exportja sikertelen.');
+        if(!disposed) say(signal.aborted?'Export canceled.':error.message || 'Frame sequence export failed.');
       } finally {
         sequenceController=null;
         if(!disposed) busy(false);
@@ -403,18 +403,18 @@
         sequenceController=controller;busy(true);
         try {
           const result=await globalThis.StudioWebM.encode(target,clip.fps,sequencePlan(clip).frames,
-            position=>draw(position,context),controller.signal,(i,count)=>say('WebM-képkocka · '+i+' / '+count));
+            position=>draw(position,context),controller.signal,(i,count)=>say('WebM frame · '+i+' / '+count));
           controller.signal.throwIfAborted();
-          if(!disposed) {download(result,'entropy-'+clip.base.generator+'.webm');say('WebM letöltésre kész.');}
+          if(!disposed) {download(result,'entropy-'+clip.base.generator+'.webm');say('WebM ready to download.');}
         } catch(error) {
-          if(!disposed) say(controller.signal.aborted?'Export megszakítva.':error.message || 'A videóexport sikertelen.');
+          if(!disposed) say(controller.signal.aborted?'Export canceled.':error.message || 'Video export failed.');
         } finally {
           target.width=target.height=1;sequenceController=null;
           if(!disposed) busy(false);
         }
         return;
       }
-      const mime=getMime(); if(!mime || !canvas.captureStream)throw new Error('Ebben a böngészőben nem érhető el WebM-rögzítés.');
+      const mime=getMime(); if(!mime || !canvas.captureStream)throw new Error('This browser does not support WebM recording.');
       pause();const original=t; t=0;render();
       const stream=canvas.captureStream(clip.fps);
       try {rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2200000});}
@@ -427,11 +427,11 @@
         rec=null;session=null;
         if(disposed)return;
         t=original;busy(false);
-        if(job.error){say('A böngésző videokódolója hibát jelzett.');return;}
-        if(job.cancelled){say('Export megszakítva.');return;}
-        if(!job.chunks.length){say('A videokódoló üres állományt adott.');return;}
+        if(job.error){say('The browser’s video encoder reported an error.');return;}
+        if(job.cancelled){say('Export canceled.');return;}
+        if(!job.chunks.length){say('The video encoder returned an empty file.');return;}
         download(new Blob(job.chunks,{type:'video/webm'}),'entropy-'+clip.base.generator+'.webm');
-        say('WebM letöltésre kész.');
+        say('WebM ready to download.');
       };
       try{rec.start(250);}catch(e){rec=null;session=null;stream.getTracks().forEach(x=>x.stop());throw e;}
       busy(true);
@@ -444,7 +444,7 @@
         const index=Math.max(0,Math.min(plan.frames.length-1,Math.floor(seconds*clip.fps)));
         if(index!==last){
           t=plan.frames[index].position;
-          render();say('WebM rögzítése · '+Math.floor(seconds/plan.duration*100)+'%');last=index;
+          render();say('Recording WebM · '+Math.floor(seconds/plan.duration*100)+'%');last=index;
         }
         raf=requestAnimationFrame(advance);
       };
@@ -457,8 +457,8 @@
       exactVideo=Boolean(supported);checkingVideo=false;
       if(!disposed && !sequenceController && !rec) videoButton();
     });
-    if(restored)say('A helyi animációs piszkozat visszaállítva.');
-    if(brokenDraft)say('A helyi animációs piszkozat nem olvasható.');
+    if(restored)say('Local animation draft restored.');
+    if(brokenDraft)say('Could not read the local animation draft.');
     return dialog;
   }
   globalThis.openStudioAnimation=openStudioAnimation;

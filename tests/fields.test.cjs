@@ -28,7 +28,7 @@ test('Unique IDs and default raster compositions',()=>{
     ids.add(g.id);
     digests.add(crypto.createHash('sha256').update(pixels(g,Object.fromEntries(g.params.map(p=>[p.key,p.value])))).digest('hex'));
   }
-  assert.equal(ids.size,44);
+  assert.equal(ids.size,46);
   assert.equal(digests.size,ids.size);
 });
 for(const g of EntropyGenerators){
@@ -112,4 +112,69 @@ test('Outrun themes round-trip and scoped world randomization preserves the pale
     if(random.generator==='synthwave-outrun'){assert.equal(random.palette,base.palette);found=true;}
   }
   assert.ok(found);
+});
+
+test('Moiré Grid beat spacing follows the angle between the two grids', () => {
+  const grid = EntropyGenerators.find(entry => entry.id === 'moire-grid');
+  const width = 4096, height = 128, density = 12;
+  const span = 2 * width / height; // World-coordinate units across the panorama.
+  const pixelsPerUnit = width / span;
+
+  function measure(angle) {
+    const profile = new Float64Array(width);
+    const context = {
+      createImageData(w,h) {return {data:new Uint8ClampedArray(w*h*4)};},
+      putImageData({data}) {
+        // Averaging columns suppresses the near-vertical frequency component.
+        for (let y = 0; y < height; y++) {
+          for (let x = 0; x < width; x++) profile[x] += data[4*(y*width+x)] / height;
+        }
+      }
+    };
+    grid.render(context,width,height,{angle,density},310,['#000000','#ffffff']);
+    const mean = profile.reduce((sum,value) => sum + value, 0) / width;
+    for (let x = 0; x < width; x++) {
+      const window = .5 - .5*Math.cos(2*Math.PI*x/(width-1));
+      profile[x] = (profile[x]-mean)*window;
+    }
+    // Scan the broad bands, excluding DC and the 12-cycle/unit grid carrier.
+    let peakPower = 0, peakBin = 0;
+    for (let bin = Math.ceil(.6*span); bin <= 6*span; bin++) {
+      let real = 0, imaginary = 0;
+      for (let x = 0; x < width; x++) {
+        const phase = 2*Math.PI*bin*x/width;
+        real += profile[x]*Math.cos(phase);
+        imaginary += profile[x]*Math.sin(phase);
+      }
+      const power = real*real + imaginary*imaginary;
+      if (power > peakPower) {peakPower = power; peakBin = bin;}
+    }
+    return width/peakBin;
+  }
+
+  for (const angle of [6,12,20]) {
+    const measured = measure(angle);
+    const theoretical = pixelsPerUnit / (2*density*Math.sin(angle*Math.PI/360));
+    // The projected horizontal spacing is slightly longer than the normal wavelength.
+    assert.ok(Math.abs(measured/theoretical - 1) < .05,
+      angle+' degrees: '+measured.toFixed(2)+' px, expected within 5% of '+theoretical.toFixed(2));
+  }
+});
+
+test('Newton converges to the three different cube roots and handles its pole',()=>{
+  const {newtonBasin}=require('../src/fields.js');
+  const roots=[[1,0],[-.5,Math.sqrt(3)/2],[-.5,-Math.sqrt(3)/2]];
+  roots.forEach(([x,y],index)=>{
+    assert.equal(newtonBasin(x,y,1),index);
+    assert.equal(Math.floor(newtonBasin(x+.08,y-.04,1.2)),index);
+  });
+  assert.equal(newtonBasin(0,0,1),-1);
+});
+
+test('Burning Ship folds complex coordinates before each squaring',()=>{
+  const {burningShipOrbit}=require('../src/fields.js');
+  for(const [index,[x,y]] of [[-.5,-.5],[-.5,0],[-.25,-.5]].entries()){
+    const orbit=burningShipOrbit(-.5,-.5,index+1);
+    assert.deepEqual([orbit.x,orbit.y,orbit.steps],[x,y,index+1]);
+  }
 });

@@ -49,7 +49,7 @@ test('a failed backup or primary write preserves a readable current project', ()
 test('damaged saves are reported and storage access errors propagate', () => {
   const s = storage();
   s.setItem(backup,'{}');
-  assert.throws(()=>store.read(s),/olvashatók/);
+  assert.throws(()=>store.read(s),/Could not read/);
   assert.throws(()=>store.read({getItem(){throw Error('denied');}}),/denied/);
 });
 

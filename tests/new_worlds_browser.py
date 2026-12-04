@@ -1,4 +1,4 @@
-"""Render the 20 additions offline and exercise a simulation through the shipped UI."""
+"""Render the new worlds offline and exercise saved presets through the shipped UI."""
 import json
 import os
 from pathlib import Path
@@ -10,6 +10,7 @@ turing-activator brusselator-cells excitable-waves
 snowflake-front faceted-nucleation dendritic-front
 airy-aperture newton-film talbot-grating moire-zone polarized-stress
 mycelial-flow leaf-venation cell-membranes lichen-colonies siphonophore
+burning-ship newton-basins
 """.split()
 URL = (Path(__file__).resolve().parents[1] / 'Entropy-Studio.html').as_uri()
 
@@ -41,12 +42,12 @@ with sync_playwright() as pw:
         }""", WORLDS)
         assert len(set(digests)) == len(WORLDS)
         page.locator('#browsePresets').press('Enter')
-        dialog = page.get_by_role('dialog', name='Presetböngésző')
-        search = dialog.get_by_role('searchbox', name='Preset keresése')
-        search.fill('sejtosztodas brusszelator')
+        dialog = page.get_by_role('dialog', name='Preset browser')
+        search = dialog.get_by_role('searchbox', name='Search presets')
+        search.fill('cell division brusselator')
         expect(dialog.get_by_role('status')).to_have_text('1 preset')
         search.press('Enter')
-        expect(page.locator('#artName')).to_have_text('Brüsszelátor')
+        expect(page.locator('#artName')).to_have_text('Brusselator')
         expect(page.locator('#param-feed')).to_have_value('1.98')
         with page.expect_download() as downloaded:
             page.locator('#saveFile').click()
@@ -64,6 +65,23 @@ with sync_playwright() as pw:
             StudioAutosave.read(localStorage)?.project?.generator === 'brusselator-cells'
         """)
         page.reload()
-        expect(page.locator('#artName')).to_have_text('Brüsszelátor')
+        expect(page.locator('#artName')).to_have_text('Brusselator')
+        for world, preset, palette in [('Burning Ship','Signal Masts','glacier'), ('Newton Basins','Ember Archipelago','ember'), ('Apollonian Medallion','Glacial Seals','glacier')]:
+            page.locator('#browsePresets').press('Enter')
+            dialog.get_by_role('searchbox').fill(preset)
+            expect(dialog.get_by_role('status')).to_have_text('1 preset')
+            dialog.get_by_role('searchbox').press('Enter')
+            expect(page.locator('#artName')).to_have_text(world)
+            with page.expect_download() as downloaded:
+                page.locator('#saveFile').click()
+            state = json.loads(downloaded.value.path().read_bytes())['artwork']
+            assert state['generator'] == world.lower().replace(' ', '-') and state['palette'] == palette
+            page.wait_for_function("""state=>{
+                const art=document.getElementById('art'), ref=document.createElement('canvas');
+                ref.width=art.width; ref.height=art.height;
+                EntropyGenerators.find(g=>g.id===state.generator).render(ref.getContext('2d'),
+                    ref.width,ref.height,state.params,state.seed,StudioModel.colors(state));
+                return art.toDataURL()===ref.toDataURL();
+            }""",arg=state)
         assert not errors, errors
-        print('PASS 20 distinct offline Chromium renders, reaction-diffusion preset, preview and save')
+        print('PASS 22 distinct offline Chromium renders, reaction-diffusion and fractal presets, preview and save')

@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const parameter = (key, min=0, max=1, step=0.01) => ({key,min,max,step,value:(min+max)/2});
 globalThis.EntropyGenerators = [
-  {id:'silk',name:'Selyemáram',params:[parameter('width'), parameter('twist'),parameter('phase')]},
+  {id:'silk',name:'Silk Stream',params:[parameter('width'), parameter('twist'),parameter('phase')]},
   {id:'grid',name:'Rács',params:[parameter('width',0,2,0.25),parameter('height')]},
   {id:'spiral',name:'Spirál',params:[parameter('turns',1,21,1)]},
 ];
@@ -49,7 +49,7 @@ test('presets keep pinned controls and workspace history while changing unlocked
   assert.equal(M.selectGenerator(applied,'grid').params.height,0.71);
   assert.equal(M.serialize(state),original);
   assert.deepEqual(M.applyPreset(M.create('silk'),preset),preset);
-  assert.throws(()=>M.applyPreset(state,M.presets('grid')[0].state),/másik világhoz/);
+  assert.throws(()=>M.applyPreset(state,M.presets('grid')[0].state),/another world/);
 });
 test('switches preserve stored parameter banks across serialization',()=>{
   let state=M.toggleLock(M.setParam(M.create(),'twist',0.79),'twist');
@@ -147,4 +147,34 @@ test('five-slot locks preserve selected colors across palette changes, presets, 
   for(const key of m.colorLocks) if(!base.locks[key]) base=m.toggleLock(base,key);
   assert.equal(m.setCustomColors(base,custom),base);
   assert.deepEqual(m.colors(m.randomize(base,'colors',1,442)),original);
+});
+test('swatch names follow their colors through locks, file history and palette changes', () => {
+  const labels=['墨','Teal','Copper','Sun','Écru'];
+  const named=M.setColorNames(M.create(),labels);
+  const locked=M.toggleLock(named,'color-1');
+  const changed=M.setCustomColors(locked,Array(5).fill('#778899'),Array(5).fill('Slate'));
+  assert.deepEqual(changed.colorNames,['墨','Slate','Slate','Slate','Slate']);
+  assert.deepEqual(M.deserialize(M.serialize(changed)),changed);
+  const h=M.history(locked);
+  h.push(changed);
+  assert.deepEqual(h.undo(),locked);
+  const switched=M.setPalette(locked,'glacier');
+  assert.deepEqual(switched.colorNames,['墨','','','','']);
+  assert.equal(M.setPalette(named,'glacier').colorNames,undefined);
+  assert.throws(()=>M.setColorNames(named,['a','b','c','d','x'.repeat(81)]));
+  assert.deepEqual(named.colorNames,labels);
+});
+test('versioned model random streams match legacy reference words', () => {
+  const fixture=require('./fixtures/model-rng-v1.json');
+  for (const {seed,words} of fixture.samples) {
+    const draw=M.rng(seed,fixture.version);
+    assert.deepEqual(words.map(()=>draw()*2**32),words);
+  }
+  const legacy={...M.create()};
+  delete legacy.rngVersion;
+  assert.equal(M.validate(legacy).rngVersion,1);
+  assert.deepEqual(M.randomize(legacy).params,M.randomize(M.validate(legacy)).params);
+  assert.equal(M.deserialize(M.serialize(legacy)).rngVersion,1);
+  assert.throws(()=>M.validate({...legacy,rngVersion:2}),/random source version/);
+  assert.throws(()=>M.rng(0,2),/random source version/);
 });

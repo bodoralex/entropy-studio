@@ -2,16 +2,16 @@
 (() => {
   'use strict';
   const types = {
-    source:{name:'Generátor', ports:[], out:'image'},
-    blend:{name:'Keverés', ports:[['Alap','image'],['Felső','image']], out:'image'},
-    luminance:{name:'Fénysűrűség', ports:[['Forrás','image']], out:'mask'},
-    mask:{name:'Maszkolás', ports:[['Kép','image'],['Maszk','mask']], out:'image'},
-    grade:{name:'Tónus', ports:[['Forrás','image']], out:'image'},
-    blur:{name:'Elmosás', ports:[['Forrás','image']], out:'image'},
-    output:{name:'Kimenet', ports:[['Kép','image']], out:null}
+    source:{name:'Generator', ports:[], out:'image'},
+    blend:{name:'Blend', ports:[['Base','image'],['Top','image']], out:'image'},
+    luminance:{name:'Luminance', ports:[['Source','image']], out:'mask'},
+    mask:{name:'Masking', ports:[['Image','image'],['Mask','mask']], out:'image'},
+    grade:{name:'Tone', ports:[['Source','image']], out:'image'},
+    blur:{name:'Blur', ports:[['Source','image']], out:'image'},
+    output:{name:'Output', ports:[['Image','image']], out:null}
   };
   const blendModes = ['source-over','multiply','screen','overlay','difference','lighter','darken','lighten','soft-light','hard-light','exclusion','color-dodge','color-burn','hue','saturation','color','luminosity'];
-  const labels = ['Normál','Szorzás','Világosítás (Screen)','Átfedés','Különbség','Összeadás','Sötétebb','Világosabb','Lágy fény','Kemény fény','Kizárás','Színfakítás','Színégetés','Színezet','Telítettség','Szín','Fényesség'];
+  const labels = ['Normal','Multiply','Screen','Overlay','Difference','Add','Darken','Lighten','Soft light','Hard light','Exclusion','Color dodge','Color burn','Hue','Saturation','Color','Luminosity'];
   const storeKey='entropy.studio.graph.v1';
   const model=()=>globalThis.StudioModel;
   const byId=(g,id)=>g.nodes.find(n=>n.id===id);
@@ -29,40 +29,40 @@
     return {version:1,nodes:[makeNode('source',1,20,48,[],state),makeNode('grade',2,225,48,[1]),makeNode('output',3,430,48,[2])]};
   }
   function validate(raw) {
-    if (!raw || raw.version!==1 || !Array.isArray(raw.nodes) || !raw.nodes.length || raw.nodes.length>24) throw Error('A gráf legfeljebb 24 csomópontból állhat (v1).');
+    if (!raw || raw.version!==1 || !Array.isArray(raw.nodes) || !raw.nodes.length || raw.nodes.length>24) throw Error('A v1 graph supports up to 24 nodes.');
     const ids=new Set();
     const nodes=raw.nodes.map(rawNode=>{
       const n=rawNode;
-      if (!n || !Object.hasOwn(types,n.type) || !Number.isSafeInteger(n.id) || !number(n.id,1,1e8) || ids.has(n.id)) throw Error('Ismeretlen típus vagy hibás csomópontazonosító.');
+      if (!n || !Object.hasOwn(types,n.type) || !Number.isSafeInteger(n.id) || !number(n.id,1,1e8) || ids.has(n.id)) throw Error('Unknown type or invalid node ID.');
       ids.add(n.id);
-      if (!number(n.x,0,5000) || !number(n.y,0,5000) || !Array.isArray(n.inputs) || n.inputs.length!==types[n.type].ports.length) throw Error('Hibás elhelyezés vagy bemenet.');
+      if (!number(n.x,0,5000) || !number(n.y,0,5000) || !Array.isArray(n.inputs) || n.inputs.length!==types[n.type].ports.length) throw Error('Invalid position or input.');
       const out=makeNode(n.type,n.id,n.x,n.y,[...n.inputs],n.state);
       if (n.type==='blend') {
-        if (!blendModes.includes(n.mode)|| !number(n.opacity,0,1)) throw Error('Hibás keverési beállítás.');
-        if (n.enabled!==undefined && typeof n.enabled!=='boolean') throw Error('Hibás láthatósági állapot.');
+        if (!blendModes.includes(n.mode)|| !number(n.opacity,0,1)) throw Error('Invalid blend setting.');
+        if (n.enabled!==undefined && typeof n.enabled!=='boolean') throw Error('Invalid visibility setting.');
         Object.assign(out,{mode:n.mode,opacity:n.opacity,enabled:n.enabled!==false});
       }
       const ranges={grade:[['brightness',0,2],['contrast',0,3],['saturation',0,3]],luminance:[['threshold',0,1],['softness',0,1]],blur:[['radius',0,18]]};
       for (const [k,min,max] of ranges[n.type]||[]) {
-        if (!number(n[k],min,max)) throw Error('Érvénytelen node-paraméter.');
+        if (!number(n[k],min,max)) throw Error('Invalid node parameter.');
         out[k]=n[k];
       }
       if (n.type==='luminance') {
-        if (typeof n.invert!=='boolean') throw Error('Érvénytelen maszk.');
+        if (typeof n.invert!=='boolean') throw Error('Invalid mask.');
         out.invert=n.invert;
       }
       return out;
     });
     const graph={version:1,nodes};
-    if (nodes.filter(n=>n.type==='output').length!==1) throw Error('Pontosan egy kimenet szükséges.');
+    if (nodes.filter(n=>n.type==='output').length!==1) throw Error('Exactly one output is required.');
     const seen=new Set(), stack=new Set();
     function visit(n) {
       if (seen.has(n.id)) return;
-      if (stack.has(n.id)) throw Error('A kapcsolat körkörös függőséget okozna.');
+      if (stack.has(n.id)) throw Error('This connection would create a cycle.');
       stack.add(n.id);
       n.inputs.forEach((id,i)=>{
         const parent=byId(graph,id);
-        if (!parent || types[parent.type].out!==types[n.type].ports[i][1]) throw Error('Hiányzó vagy eltérő típusú bemenet.');
+        if (!parent || types[parent.type].out!==types[n.type].ports[i][1]) throw Error('Missing input or incompatible input type.');
         visit(parent);
       });
       stack.delete(n.id); seen.add(n.id);
@@ -86,10 +86,10 @@
       const inputs=n.inputs.map(id=>images.get(id));
       if (n.type==='output') return inputs[0];
       // Guard workspace memory before the next image allocation, including luma scratch.
-      if ((images.size+1+(n.type==='luminance'?1:0))*w*h*4>224*1024*1024) throw Error('Ez a gráf ezen a felbontáson túllépi a képmemória-keretet.');
+      if ((images.size+1+(n.type==='luminance'?1:0))*w*h*4>224*1024*1024) throw Error('This graph exceeds the image memory budget at this resolution.');
       const canvas=canvasFactory(w,h);
       const ctx=canvas.getContext('2d',{willReadFrequently:n.type==='luminance'});
-      if (!ctx) throw Error('A böngésző nem tudott vásznat létrehozni.');
+      if (!ctx) throw Error('The browser could not create a canvas.');
       if (n.type==='source') {
         const s=n.state;
         globalThis.EntropyGenerators.find(a=>a.id===s.generator).render(ctx,w,h,s.params,s.seed,globalThis.StudioModel.colors(s));
@@ -106,7 +106,7 @@
         ctx.putImageData(im,0,0);
       } else {
         if (n.type==='grade' || n.type==='blur') {
-          if (!('filter' in ctx)) throw Error('A böngésző Canvas2D-szűrője nem elérhető.');
+          if (!('filter' in ctx)) throw Error('Canvas 2D filters are unavailable in this browser.');
           ctx.filter=n.type==='grade' ? 'brightness('+n.brightness+') contrast('+n.contrast+') saturate('+n.saturation+')' : 'blur('+(n.radius*Math.min(w,h)/540)+'px)';
         }
         ctx.drawImage(inputs[0],0,0);
@@ -125,7 +125,7 @@
   }
   function factory(w,h) {const c=document.createElement('canvas'); c.width=w;c.height=h;return c;}
   function render(g,w,h) {
-    if (!Number.isInteger(w)||!Number.isInteger(h)||!number(w,1,4096)||!number(h,1,4096)||w*h>3840*2160) throw Error('A gráf képmérete túllépi a támogatott tartományt.');
+    if (!Number.isInteger(w)||!Number.isInteger(h)||!number(w,1,4096)||!number(h,1,4096)||w*h>3840*2160) throw Error('The graph image dimensions exceed the supported range.');
     return renderGraph(validate(g),w,h,factory);
   }
   function readDraft(storage,current) {
@@ -160,30 +160,30 @@
     let graph=create(current),selected=1,worker=null,workerURL='',renderToken=0;
     let storageError='';
     try {graph=draft ? validate(draft) : readDraft(localStorage,current);}
-    catch {storageError='A mentett gráf nem olvasható. A jelenlegi képből indult a szerkesztő.';}
+    catch {storageError='Could not read the saved graph. The editor opened with the current artwork.';}
     selected=graph.nodes[0].id;
     const undo=[],redo=[];
-    const dialog=el('dialog',undefined,'studio-graph');dialog.setAttribute('aria-label','Node-szerkesztő');
+    const dialog=el('dialog',undefined,'studio-graph');dialog.setAttribute('aria-label','Node editor');
     const heading=el('div',undefined,'g-head');
-    heading.append(el('h2','Node-szerkesztő'),btn('Bezárás',()=>dialog.close()));
+    heading.append(el('h2','Node editor'),btn('Close',()=>dialog.close()));
     const toolbar=el('div',undefined,'g-toolbar'),main=el('div',undefined,'g-main');
     const scroll=el('div',undefined,'g-scroll'),board=el('div',undefined,'g-board'),view=el('div',undefined,'g-preview');
     scroll.append(board);main.append(scroll,view);
     const inspector=el('div',undefined,'g-settings'),files=el('div',undefined,'g-files');
     const status=el('output',undefined,'g-error');status.setAttribute('aria-live','polite');
     const setStatus=msg=>{status.textContent=msg;};
-    const layers=el('details'); layers.className='g-layers';layers.append(el('summary','Rétegek'));
+    const layers=el('details'); layers.className='g-layers';layers.append(el('summary','Layers'));
     const layerList=el('div');layers.append(layerList);
     const copy=()=>JSON.parse(JSON.stringify(graph));
     async function save() {
       const saved=await onEdit?.(graph);
       if (saved===true) return;
       if (saved===false) {
-        setStatus('Az automentés sikertelen. A gráf JSON-fájlba menthető.');
+        setStatus('Autosave failed. Save the graph as a JSON file.');
         return;
       }
       try {localStorage.setItem(storeKey,JSON.stringify(graph));}
-      catch {setStatus('A helyi tárolás nem sikerült. A gráf JSON-fájlba menthető.');}
+      catch {setStatus('Local storage failed. Save the graph as a JSON file.');}
     }
     function edit(next,preferred,render=true) {
       try {
@@ -203,7 +203,7 @@
       const first=types[chosen.type].out==='image' ? chosen.id : out().inputs[0];
       const second=viable.find(n=>n.id!==first)?.id ?? first;
       const mask=next.nodes.find(n=>types[n.type].out==='mask');
-      if(type==='mask' && !mask){setStatus('Maszkoláshoz először adj hozzá egy Fénysűrűség node-ot.');return;}
+      if(type==='mask' && !mask){setStatus('Add a Luminance node before applying a mask.');return;}
       const inputs=types[type].ports.map((p,i)=>p[1]==='mask'?mask.id:i===0?first:second);
       const n=makeNode(type,id,20+((next.nodes.length%3)*205),48+Math.floor(next.nodes.length/3)*98,inputs,current);
       next.nodes.push(n);
@@ -217,8 +217,8 @@
       if(!byId(graph,selected))selected=graph.nodes[0].id;
       setStatus('');save();draw();
     }
-    const back=btn('Visszavonás',()=>travel(undo,redo)),forward=btn('Újra',()=>travel(redo,undo));
-    toolbar.append(field('Csomópont típusa',addType),btn('Csomópont hozzáadása',add),back,forward);
+    const back=btn('Undo',()=>travel(undo,redo)),forward=btn('Redo',()=>travel(redo,undo));
+    toolbar.append(field('Node type',addType),btn('Add node',add),back,forward);
     const generatorName=n=>n.type==='source' ? globalThis.EntropyGenerators.find(a=>a.id===n.state.generator).name : types[n.type].name;
     function sockets(b,n) {
       const socket=(out,type,y)=>{const s=el('i',undefined,'g-socket '+(out?'out ':'')+type);s.style.top=(y-3)+'px';b.append(s);};
@@ -270,38 +270,38 @@
         const options=graph.nodes.filter(q=>q.id!==n.id&&types[q.type].out===type).map(q=>[q.id,'#'+q.id+' '+generatorName(q)]);
         const pick=select(options,n.inputs[i]);
         pick.onchange=()=>{if(!change(s=>s.inputs[i]=Number(pick.value)))pick.value=n.inputs[i];};
-        inspector.append(field(label+' · '+(type==='image'?'kép':'maszk'),pick));
+        inspector.append(field(label+' · '+(type==='image'?'image':'mask'),pick));
       });
       function numeric(label,val,min,max,step,set) {
         const e=el('input');e.type='number';Object.assign(e,{min,max,step,value:val});
-        e.onchange=()=>{const v=e.valueAsNumber;if(!e.validity.valid||!Number.isFinite(v)){e.value=val;setStatus('Az érték megengedett tartománya: '+min+'–'+max);return;}change(s=>set(s,v));};
+        e.onchange=()=>{const v=e.valueAsNumber;if(!e.validity.valid||!Number.isFinite(v)){e.value=val;setStatus('Allowed range: '+min+'–'+max);return;}change(s=>set(s,v));};
         inspector.append(field(label,e));
       }
       if(n.type==='source') {
         const gs=globalThis.EntropyGenerators;
         const pick=select(gs.map(q=>[q.id,q.name]),n.state.generator);
         pick.onchange=()=>change(s=>s.state=model().selectGenerator(s.state,pick.value));
-        inspector.append(field('Algoritmus',pick));
+        inspector.append(field('Algorithm',pick));
         const opts=model().palettes.map(p=>[p.id,p.name]);
-        if(n.state.customColors)opts.push(['custom','Saját paletta']);
-        const pal=select(opts,n.state.palette);pal.onchange=()=>change(s=>s.state=model().setPalette(s.state,pal.value));inspector.append(field('Paletta',pal));
+        if(n.state.customColors)opts.push(['custom','Custom palette']);
+        const pal=select(opts,n.state.palette);pal.onchange=()=>change(s=>s.state=model().setPalette(s.state,pal.value));inspector.append(field('Palette',pal));
         numeric('Seed',n.state.seed,0,4294967295,1,(s,v)=>s.state=model().setSeed(s.state,v));
         for(const p of gs.find(g=>g.id===n.state.generator).params)numeric(p.label,n.state.params[p.key],p.min,p.max,p.step,(s,v)=>s.state=model().setParam(s.state,p.key,v));
-        inspector.append(btn('Forrás a műhelybe',()=>{apply(model().validate(n.state));dialog.close();}));
+        inspector.append(btn('Apply source to studio',()=>{apply(model().validate(n.state));dialog.close();}));
       }
       if(n.type==='blend'){
-        const s=select(blendModes.map((m,i)=>[m,labels[i]]),n.mode);s.onchange=()=>change(x=>x.mode=s.value);inspector.append(field('Keverési mód',s));
+        const s=select(blendModes.map((m,i)=>[m,labels[i]]),n.mode);s.onchange=()=>change(x=>x.mode=s.value);inspector.append(field('Blend mode',s));
       }
-      const ranges={blend:[['opacity','Fedettség',0,1,.01]],blur:[['radius','Sugár (540 px magasságnál)',0,18,.1]],grade:[['brightness','Fényerő',0,2,.01],['contrast','Kontraszt',0,3,.01],['saturation','Telítettség',0,3,.01]],luminance:[['threshold','Küszöb',0,1,.01],['softness','Lágyítás',0,1,.01]]};
+      const ranges={blend:[['opacity','Opacity',0,1,.01]],blur:[['radius','Radius (at 540 px height)',0,18,.1]],grade:[['brightness','Brightness',0,2,.01],['contrast','Contrast',0,3,.01],['saturation','Saturation',0,3,.01]],luminance:[['threshold','Threshold',0,1,.01],['softness','Feather',0,1,.01]]};
       for(const [k,l,min,max,step] of ranges[n.type]||[])numeric(l,n[k],min,max,step,(s,v)=>s[k]=v);
       if(n.type==='luminance'){
-        const b=el('input');b.type='checkbox';b.checked=n.invert;b.onchange=()=>change(s=>s.invert=b.checked);inspector.append(field('Maszk megfordítása',b));
+        const b=el('input');b.type='checkbox';b.checked=n.invert;b.onchange=()=>change(s=>s.invert=b.checked);inspector.append(field('Invert mask',b));
       }
       const row=el('div',undefined,'g-toolbar');
-      if(types[n.type].out==='image'&&out().inputs[0]!==n.id)row.append(btn('Kapcsolás a kimenetre',()=>{const next=copy();byId(next,out().id).inputs=[n.id];edit(next,n.id);}));
+      if(types[n.type].out==='image'&&out().inputs[0]!==n.id)row.append(btn('Connect to output',()=>{const next=copy();byId(next,out().id).inputs=[n.id];edit(next,n.id);}));
       if(n.type!=='output'){
-        const del=btn('Csomópont törlése',()=>{
-          if(graph.nodes.some(q=>q.inputs.includes(n.id))){setStatus('A node még használatban van. Kapcsold át a hozzá csatlakozó bemeneteket.');return;}
+        const del=btn('Delete node',()=>{
+          if(graph.nodes.some(q=>q.inputs.includes(n.id))){setStatus('This node is still in use. Reconnect its inputs before deleting it.');return;}
           const next=copy();next.nodes=next.nodes.filter(q=>q.id!==n.id);edit(next,out().id);
         });row.append(del);
       }
@@ -341,7 +341,7 @@
     }
     function listLayers(){
       const items=getLayers();
-      layerList.replaceChildren(btn('Műhely képe új rétegen',addLayer));
+      layerList.replaceChildren(btn('Add studio artwork as a layer',addLayer));
       function layerName(id) {
         let n=byId(graph,id);
         while(['mask','grade','blur'].includes(n.type)) n=byId(graph,n.inputs[0]);
@@ -350,7 +350,7 @@
       for(let i=items.length-1;i>=0;i--){
         const l=items[i],row=el('div',undefined,'g-layer-row'),title=el('strong',(i+1)+'. '+layerName(l.image));
         const up=btn('↑',()=>moveLayer(items,i,i+1)),down=btn('↓',()=>moveLayer(items,i,i-1));
-        up.setAttribute('aria-label','Réteg feljebb');down.setAttribute('aria-label','Réteg lejjebb');
+        up.setAttribute('aria-label','Move layer up');down.setAttribute('aria-label','Move layer down');
         up.disabled=i===items.length-1;down.disabled=i===0;
         row.append(title,up,down);
         if(l.blend){
@@ -360,9 +360,9 @@
           const mode=select(blendModes.map((m,k)=>[m,labels[k]]),l.mode);mode.onchange=()=>update({mode:mode.value});
           const opacity=el('input');Object.assign(opacity,{type:'number',min:0,max:100,step:1,value:Math.round(l.opacity*100)});
           opacity.onchange=()=>{if(!opacity.validity.valid||!Number.isFinite(opacity.valueAsNumber)){opacity.value=Math.round(l.opacity*100);return;}update({opacity:opacity.valueAsNumber/100});};
-          row.append(field('Látható',visible),field('Rétegmód',mode),field('Fedettség (%)',opacity));
-        }else row.append(el('small','Alapréteg'));
-        row.append(btn('Réteg szerkesztése',()=>{selected=l.image;draw(false);}));
+          row.append(field('Visible',visible),field('Layer mode',mode),field('Opacity (%)',opacity));
+        }else row.append(el('small','Base layer'));
+        row.append(btn('Edit layer',()=>{selected=l.image;draw(false);}));
         layerList.append(row);
       }
     }
@@ -372,7 +372,7 @@
       const token=++renderToken;
       requestAnimationFrame(()=>{
         if(token!==renderToken||!dialog.open)return;
-        try {const c=renderGraph(graph,480,270,factory);c.setAttribute('role','img');c.setAttribute('aria-label','Gráf kimeneti előnézete');view.replaceChildren(c);}
+        try {const c=renderGraph(graph,480,270,factory);c.setAttribute('role','img');c.setAttribute('aria-label','Graph output preview');view.replaceChildren(c);}
         catch(e){view.replaceChildren();setStatus(e.message);}
       });
     }
@@ -382,33 +382,33 @@
       exportBtn.disabled=false;cancel.disabled=true;
     }
     const size=select([[960,'960 × 540'],[1920,'1920 × 1080'],[3840,'3840 × 2160 · 4K']],1920);
-    const cancel=btn('Megszakítás',()=>{stopExport();setStatus('Az export megszakítva.');});cancel.disabled=true;
-    const exportBtn=btn('Kimenet exportálása PNG-be',async()=>{
+    const cancel=btn('Cancel',()=>{stopExport();setStatus('Export canceled.');});cancel.disabled=true;
+    const exportBtn=btn('Export output as PNG',async()=>{
       if(worker)return;
       const w=Number(size.value),h=w*9/16;
       try {
         const parts=['boot','fields','vectors','model'].map(id=>document.querySelector('script#'+id)?.textContent);
         if(parts.some(p=>!p)||typeof Worker!=='function'||typeof OffscreenCanvas!=='function'){
-          if(w>960)throw Error('Ebben a böngészőben a gráfexport 960 × 540 képpontig támogatott.');
+          if(w>960)throw Error('This browser supports graph exports up to 960 × 540 pixels.');
           const canvas=renderGraph(graph,w,h,factory);
-          canvas.toBlob(b=>{if(!dialog.open)return;if(b){download(b,'entropy-graf.png');setStatus('A PNG elkészült.');}else setStatus('Sikertelen PNG-kódolás.');},'image/png');return;
+          canvas.toBlob(b=>{if(!dialog.open)return;if(b){download(b,'entropy-graf.png');setStatus('PNG ready.');}else setStatus('PNG encoding failed.');},'image/png');return;
         }
         const code=parts.join('\n')+'\nconst render='+renderGraph.toString()+';\nonmessage=async({data:{g,w,h}})=>{try {const c=render(g,w,h,(w,h)=>new OffscreenCanvas(w,h)); postMessage({blob:await c.convertToBlob({type:"image/png"})});}catch(e){postMessage({error:e.message});}};';
         workerURL=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
         worker=new Worker(workerURL);
-        worker.onmessage=e=>{stopExport();if(e.data.error){setStatus(e.data.error);return;}download(e.data.blob,'entropy-graf.png');setStatus('A PNG elkészült.');};
-        worker.onerror=()=>{stopExport();setStatus('A háttérben végzett export hibát jelzett.');};
-        exportBtn.disabled=true;cancel.disabled=false;setStatus('A gráf renderelése folyamatban…');worker.postMessage({g:graph,w,h});
+        worker.onmessage=e=>{stopExport();if(e.data.error){setStatus(e.data.error);return;}download(e.data.blob,'entropy-graf.png');setStatus('PNG ready.');};
+        worker.onerror=()=>{stopExport();setStatus('Background export failed.');};
+        exportBtn.disabled=true;cancel.disabled=false;setStatus('Rendering graph…');worker.postMessage({g:graph,w,h});
       } catch(e){stopExport();setStatus(e.message);}
     });
     const file=el('input');file.type='file';file.accept='.json,application/json';file.hidden=true;
     file.onchange=async()=>{
       const f=file.files[0];file.value='';if(!f)return;
-      try {if(f.size>2*1024*1024)throw Error('A fájl meghaladja a 2 MiB-os korlátot.');
+      try {if(f.size>2*1024*1024)throw Error('The file exceeds the 2 MiB limit.');
         const g=validate(JSON.parse(await f.text()));if(dialog.open)edit(g,g.nodes[0].id);
-      } catch(e){setStatus('Sikertelen import. '+e.message);}
+      } catch(e){setStatus('Import failed. '+e.message);}
     };
-    files.append(btn('Új gráf az aktuális képből',()=>edit(create(current),1)),btn('Gráf mentése',()=>download(new Blob([JSON.stringify(graph,null,2)],{type:'application/json'}),'entropy-graf.json')),btn('Gráf megnyitása',()=>file.click()),file,field('PNG mérete',size),exportBtn,cancel);
+    files.append(btn('New graph from current artwork',()=>edit(create(current),1)),btn('Save graph',()=>download(new Blob([JSON.stringify(graph,null,2)],{type:'application/json'}),'entropy-graph.json')),btn('Open graph',()=>file.click()),file,field('PNG size',size),exportBtn,cancel);
     dialog.onclose=()=>{++renderToken;stopExport();dialog.remove();};
     dialog.append(heading,toolbar,main,layers,inspector,files,status);
     document.body.append(dialog);dialog.showModal();draw();if(storageError)setStatus(storageError);

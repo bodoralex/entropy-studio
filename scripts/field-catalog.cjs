@@ -41,7 +41,10 @@ Object.assign(costs,{
   'mycelial-flow':'mintavétel 256²-es nyomvonalrácsból',
   'cell-membranes':'kilenc sejtközéppont mezője',
 });
+Object.assign(costs,{'newton-basins':'legfeljebb 40 Newton-lépés','burning-ship':'legfeljebb 72 iteráció'});
 const limits={
+  'newton-basins':'A három köbgyök befogási tartománya. A pólus és a lépéshatáron belül nem konvergáló pont sötét.',
+  'burning-ship':'A komplex komponensek abszolútértéke utáni négyzetes iteráció. A lépéshatáron belül nem kilépő pontok sötétek.',
   'synthwave-outrun':'A nap és a horizont a képhez igazodik. Két zajprofil adja a hegygerinceket. A talajsík perspektivikus távolságából számolt vonalak a horizontnál elhalványulnak. A pálmák fogazott levélpoligonok, a teljes kompozíció globális koordinátákon, PNG-sávonként is kirajzolható.',
   'rossler-coil':'Euler-integrálás 0,035-ös időlépéssel, ferde síkvetület. Az első 800 állapot kimarad. A sűrűségi rács felbontása a részletesség felső határa.',
   'henon-fold':'42 000 diszkrét pályapont. A keresztirányú nagyítás kiemeli a hajtásokat. Az 1–12 cellás simítás a keskeny pálya rajzolata körül szétteríti az intenzitást.',

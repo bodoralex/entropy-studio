@@ -35,3 +35,39 @@ test('gallery orders by name or date with stable ties, legacy entries and option
   assert.deepEqual(entries.order(items, 'newest', true), [favorite, edited, tied, legacy]);
   assert.deepEqual(items, [edited, favorite, tied, legacy]);
 });
+
+test('gallery tags normalize for filtering while preserving the first accented label', () => {
+  const items = [
+    {id:'a',tags:['Éjszaka','Kék']},
+    {id:'b',tags:['ejSzAkA','Organikus']},
+    {id:'legacy'}
+  ];
+  assert.deepEqual(entries.tags(' Éjszaka, kék, EJSZAKA,  '),['Éjszaka','kék']);
+  assert.deepEqual(entries.tagOptions(items),[['ejszaka','Éjszaka'],['kek','Kék'],['organikus','Organikus']]);
+  assert.equal(entries.matchesTags(items[0],['ejszaka','kek']),true);
+  assert.equal(entries.matchesTags(items[1],['ejszaka','kek']),false);
+  assert.equal(entries.matchesTags(items[2],[]),true);
+  assert.throws(()=>entries.tags('x'.repeat(33)),/32/);
+  assert.throws(()=>entries.tags(Array.from({length:13},(_,i)=>'c'+i)),/12/);
+});
+
+test('gallery thumbnail validation accepts bounded local images only', () => {
+  assert.equal(entries.validThumbnail('data:image/webp;base64,AAAA'),true);
+  assert.equal(entries.validThumbnail('data:image/png;base64,abcd='),true);
+  assert.equal(entries.validThumbnail('https://example.test/preview.png'),false);
+  assert.equal(entries.validThumbnail('data:image/svg+xml;base64,AAAA'),false);
+  assert.equal(entries.validThumbnail('data:image/webp;base64,'+'A'.repeat(96*1024)),false);
+});
+
+test('gallery collections reference one artwork without duplicating it', () => {
+  assert.deepEqual(entries.collections(' Portfólió, Nyomtatásra, portfolio '),['Portfólió','Nyomtatásra']);
+  const item={id:'one',collections:['Portfólió','Nyomtatásra']};
+  assert.equal(entries.inCollection(item,'portfolio'),true);
+  assert.equal(entries.inCollection(item,'nyomtatasra'),true);
+  const changed={...item,collections:entries.collections('Nyomtatásra')};
+  assert.equal(changed.id,item.id);
+  assert.equal(entries.inCollection(changed,'portfolio'),false);
+  assert.equal(entries.inCollection(changed,'nyomtatasra'),true);
+  assert.throws(()=>entries.collections('x'.repeat(49)),/48/);
+  assert.throws(()=>entries.collections(Array.from({length:9},(_,i)=>'g'+i)),/8/);
+});

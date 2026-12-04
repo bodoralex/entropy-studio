@@ -2,532 +2,532 @@
 
 Az előnézetek a tényleges alapbeállításokkal és a 310-es seeddel készültek. A skalármezők a rövidebb képszélen normalizált globális koordinátákat használnak. Eltérő képaránynál több látszik a kompozícióból a hosszabb tengely mentén. A képpontok függetlenek, ezért a mezők sávokban is számolhatók. A skalármezők 1024 elemű sRGB színtáblát használnak, az Outrun tájkép pedig öt külön szerepet rendel a színekhez. Nagy frekvencián a kisméretű előnézetben aliasing jelentkezhet.
 
-## Márványerek
+## Marble Veins
 
-![Márványerek](field-previews/veined-marble.png)
+![Marble Veins](field-previews/veined-marble.png)
 
-Többléptékű zaj hajlítja el a kőzet vékony üledékrétegeit.
+Multiscale noise bends thin layers of sediment.
 
-Család: Ásvány. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
+Család: Mineral. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
 
-- **Lépték** (0.5…9, alapérték 2.4). A rövidebb képszélen elférő mintázat mérete.
-- **Torzítás** (0…1.8, alapérték 1.15). A belső eltérítés amplitúdója.
+- **Scale** (0.5…9, alapérték 2.4). Size of the pattern along the shorter image edge.
+- **Distortion** (0…1.8, alapérték 1.15). Amplitude of the internal displacement.
 
-## Szintvonalszigetek
+## Contour Islands
 
-![Szintvonalszigetek](field-previews/contour-islands.png)
+![Contour Islands](field-previews/contour-islands.png)
 
-Oktávokból épített magasságmező, sűrűn követett szintvonalakkal.
+Closely spaced contour lines trace a height field built from noise octaves.
 
-Család: Tájak. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
+Család: Landscapes. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
 
-- **Lépték** (0.5…9, alapérték 2.15). A rövidebb képszélen elférő mintázat mérete.
-- **Sűrűség** (2…18, alapérték 12). A visszatérő részletek száma.
+- **Scale** (0.5…9, alapérték 2.15). Size of the pattern along the shorter image edge.
+- **Density** (2…18, alapérték 12). Number of repeating details.
 
-## Évgyűrűk
+## Tree Rings
 
-![Évgyűrűk](field-previews/timber-rings.png)
+![Tree Rings](field-previews/timber-rings.png)
 
-Excentrikus körhéjak mentén keskeny, sötét késői pászták alakulnak ki.
+Narrow bands of dark latewood follow eccentric rings.
 
-Család: Ásvány. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
+Család: Mineral. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
 
-- **Sűrűség** (2…18, alapérték 10). A visszatérő részletek száma.
-- **Torzítás** (0…1.8, alapérték 0.38). A belső eltérítés amplitúdója.
+- **Density** (2…18, alapérték 10). Number of repeating details.
+- **Distortion** (0…1.8, alapérték 0.38). Amplitude of the internal displacement.
 
-## Dűnefény
+## Dune Light
 
-![Dűnefény](field-previews/dune-light.png)
+![Dune Light](field-previews/dune-light.png)
 
-Hullámzó dűnesorok tetejét a felület meredeksége világítja meg.
+Surface slopes catch the light along rolling dune crests.
 
-Család: Tájak. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
+Család: Landscapes. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
 
-- **Lépték** (0.5…9, alapérték 3). A rövidebb képszélen elférő mintázat mérete.
-- **Torzítás** (0…1.8, alapérték 0.7). A belső eltérítés amplitúdója.
+- **Scale** (0.5…9, alapérték 3). Size of the pattern along the shorter image edge.
+- **Distortion** (0…1.8, alapérték 0.7). Amplitude of the internal displacement.
 
-## Hajtogatott selyem
+## Folded Silk
 
-![Hajtogatott selyem](field-previews/folded-silk.png)
+![Folded Silk](field-previews/folded-silk.png)
 
-Egymásra hajló szinuszmezők árnyalt redőket rajzolnak.
+Overlapping sine fields create shaded folds.
 
-Család: Optika. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
+Család: Optics. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
 
-- **Lépték** (0.5…9, alapérték 2.7). A rövidebb képszélen elférő mintázat mérete.
-- **Torzítás** (0…1.8, alapérték 1.05). A belső eltérítés amplitúdója.
+- **Scale** (0.5…9, alapérték 2.7). Size of the pattern along the shorter image edge.
+- **Distortion** (0…1.8, alapérték 1.05). Amplitude of the internal displacement.
 
-## Diffrakciós medence
+## Diffraction Basin
 
-![Diffrakciós medence](field-previews/fresnel-basin.png)
+![Diffraction Basin](field-previews/fresnel-basin.png)
 
-Koherens pontforrások komplex hullámamplitúdóit összegezve sötét és világos interferenciacellák alakulnak ki.
+Waves from coherent point sources combine into bright and dark interference cells.
 
-Család: Optika. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
+Család: Optics. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
 
-- **Sűrűség** (3…21, alapérték 10). A visszatérő részletek száma.
-- **Forrástávolság** (0.18…1.3, alapérték 0.65). A kibocsátó pontok távolsága a középponttól.
+- **Density** (3…21, alapérték 10). Number of repeating details.
+- **Source distance** (0.18…1.3, alapérték 0.65). Distance from the emitters to the center.
 
-## Rezonáns lemez
+## Resonant Plate
 
-![Rezonáns lemez](field-previews/chladni-plate.png)
+![Resonant Plate](field-previews/chladni-plate.png)
 
-Négyszögletes lemez két sajátmódusának csomóvonalai.
+Nodal lines from two vibration modes of a rectangular plate.
 
-Család: Optika. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
+Család: Optics. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
 
-- **Sűrűség** (2…12, alapérték 5). A visszatérő részletek száma.
-- **Sávszélesség** (0.04…0.5, alapérték 0.12). A világos tartomány szélessége.
+- **Density** (2…12, alapérték 5). Number of repeating details.
+- **Band width** (0.04…0.5, alapérték 0.12). Width of the bright region.
 
-## Poláris csipke
+## Polar Lace
 
-![Poláris csipke](field-previews/polar-lace.png)
+![Polar Lace](field-previews/polar-lace.png)
 
-A sugaras harmonikusok logaritmikus spirálrácsot metszenek.
+Radial harmonics intersect a logarithmic spiral grid.
 
-Család: Geometria. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
+Család: Geometry. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
 
-- **Sűrűség** (3…18, alapérték 9). A visszatérő részletek száma.
-- **Csavarodás** (-4…4, alapérték 1.7). A szög logaritmikus eltolása.
+- **Density** (3…18, alapérték 9). Number of repeating details.
+- **Twist** (-4…4, alapérték 1.7). Logarithmic angular offset.
 
-## Összeolvadó lagúnák
+## Merging Lagoons
 
-![Összeolvadó lagúnák](field-previews/metaball-lagoon.png)
+![Merging Lagoons](field-previews/metaball-lagoon.png)
 
-Inverz négyzetes pontforrások összegének szintfelületein lágy szigetek születnek.
+Contours of overlapping inverse-square fields form soft islands.
 
-Család: Mezők. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
+Család: Fields. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
 
-- **Sűrűség** (3…14, alapérték 7). A visszatérő részletek száma.
-- **Forrássugár** (0.08…0.38, alapérték 0.2). A pontforrások relatív vonzástartománya.
+- **Density** (3…14, alapérték 7). Number of repeating details.
+- **Source radius** (0.08…0.38, alapérték 0.2). Relative reach of each point source.
 
-## Ólomüveg
+## Stained Glass
 
-![Ólomüveg](field-previews/glass-cells.png)
+![Stained Glass](field-previews/glass-cells.png)
 
-A Voronoi-cellák középpontja színt, két szomszéd távolságkülönbsége élt ad.
+Voronoi cell centers set the colors. Distance differences define the edges.
 
-Család: Geometria. Pixelenkénti költség: 9 szomszéd.
+Család: Geometry. Pixelenkénti költség: 9 szomszéd.
 
-- **Lépték** (0.5…9, alapérték 3.9). A rövidebb képszélen elférő mintázat mérete.
-- **Sávszélesség** (0.04…0.5, alapérték 0.12). A világos tartomány szélessége.
+- **Scale** (0.5…9, alapérték 3.9). Size of the pattern along the shorter image edge.
+- **Band width** (0.04…0.5, alapérték 0.12). Width of the bright region.
 
-## Pontszita
+## Halftone Screen
 
-![Pontszita](field-previews/halftone-screen.png)
+![Halftone Screen](field-previews/halftone-screen.png)
 
-Forgatott pontszitán a helyi zaj amplitúdója változtatja a pontméretet.
+Local noise sets dot size on a rotated screen.
 
-Család: Nyomat. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
+Család: Print. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
 
-- **Sűrűség** (4…32, alapérték 14). A visszatérő részletek száma.
-- **Lépték** (0.5…9, alapérték 2). A rövidebb képszélen elférő mintázat mérete.
+- **Density** (4…32, alapérték 14). Number of repeating details.
+- **Scale** (0.5…9, alapérték 2). Size of the pattern along the shorter image edge.
 
-## Fényháló
+## Caustic Network
 
-![Fényháló](field-previews/caustic-network.png)
+![Caustic Network](field-previews/caustic-network.png)
 
-Két interferáló hullámfelület közös szintvonalai fényhálót alkotnak.
+Two interfering wave surfaces share a network of bright contours.
 
-Család: Optika. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
+Család: Optics. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
 
-- **Lépték** (0.5…9, alapérték 3.8). A rövidebb képszélen elférő mintázat mérete.
-- **Sávszélesség** (0.04…0.5, alapérték 0.1). A világos tartomány szélessége.
+- **Scale** (0.5…9, alapérték 3.8). Size of the pattern along the shorter image edge.
+- **Band width** (0.04…0.5, alapérték 0.1). Width of the bright region.
 
-## Gábor-szövet
+## Gabor Weave
 
-![Gábor-szövet](field-previews/gabor-weave.png)
+![Gabor Weave](field-previews/gabor-weave.png)
 
-Lokális, Gauss-burkolójú síkhullámok átlapolt iránymezője.
+Overlapping plane waves with local Gaussian envelopes form a directional field.
 
-Család: Mezők. Pixelenkénti költség: 9 hullámmag.
+Család: Fields. Pixelenkénti költség: 9 hullámmag.
 
-- **Lépték** (0.5…9, alapérték 2.9). A rövidebb képszélen elférő mintázat mérete.
-- **Sűrűség** (1…10, alapérték 4). A visszatérő részletek száma.
+- **Scale** (0.5…9, alapérték 2.9). Size of the pattern along the shorter image edge.
+- **Density** (1…10, alapérték 4). Number of repeating details.
 
-## Nyeregfelület
+## Saddle Surface
 
-![Nyeregfelület](field-previews/saddle-grid.png)
+![Saddle Surface](field-previews/saddle-grid.png)
 
-Hiperbolikus szorzatmező és nyeregvonalak optikai rácsa.
+A hyperbolic product field and saddle contours form an optical grid.
 
-Család: Geometria. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
+Család: Geometry. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
 
-- **Lépték** (0.5…9, alapérték 4). A rövidebb képszélen elférő mintázat mérete.
-- **Sávszélesség** (0.04…0.5, alapérték 0.16). A világos tartomány szélessége.
+- **Scale** (0.5…9, alapérték 4). Size of the pattern along the shorter image edge.
+- **Band width** (0.04…0.5, alapérték 0.16). Width of the bright region.
 
-## Spirálgalaxis
+## Spiral Galaxy
 
-![Spirálgalaxis](field-previews/spiral-galaxy.png)
+![Spiral Galaxy](field-previews/spiral-galaxy.png)
 
-Logaritmikus spirálkarokban koncentrálódó csillagközi por, sűrű galaktikus maggal.
+Interstellar dust gathers in logarithmic arms around a dense core.
 
-Család: Kozmosz. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
+Család: Cosmos. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
 
-- **Sűrűség** (2…7, alapérték 3). A visszatérő részletek száma.
-- **Kartorzió** (1…7, alapérték 3.8). A spirálkarok szöge a galaktikus középpont körül.
+- **Density** (2…7, alapérték 3). Number of repeating details.
+- **Arm twist** (1…7, alapérték 3.8). Winding angle of the arms around the galactic center.
 
-## Dombormetszet
+## Relief Print
 
-![Dombormetszet](field-previews/egg-carton.png)
+![Relief Print](field-previews/egg-carton.png)
 
-Periodikus domborzat normálvektorának megvilágítása, kontúrbeütéssel.
+Light on a periodic relief surface brings out its contours.
 
-Család: Geometria. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
+Család: Geometry. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
 
-- **Lépték** (0.5…9, alapérték 2.1). A rövidebb képszélen elférő mintázat mérete.
-- **Domborítás** (0.2…5, alapérték 2.2). A normál meredekségének erősítése.
+- **Scale** (0.5…9, alapérték 2.1). Size of the pattern along the shorter image edge.
+- **Relief depth** (0.2…5, alapérték 2.2). Strength of the surface slope.
 
-## Kvázikristály
+## Quasicrystal
 
-![Kvázikristály](field-previews/quasicrystal.png)
+![Quasicrystal](field-previews/quasicrystal.png)
 
-Egyenletesen forgatott síkhullámok összege aperiodikus rozettákat épít.
+Evenly rotated plane waves build aperiodic rosettes.
 
-Család: Optika. Pixelenkénti költség: 3–11 hullám.
+Család: Optics. Pixelenkénti költség: 3–11 hullám.
 
-- **Sűrűség** (3…11, alapérték 5). A visszatérő részletek száma.
-- **Lépték** (0.5…9, alapérték 4.2). A rövidebb képszélen elférő mintázat mérete.
+- **Density** (3…11, alapérték 5). Number of repeating details.
+- **Scale** (0.5…9, alapérték 4.2). Size of the pattern along the shorter image edge.
 
-## Mandelbrot-partvidék
+## Mandelbrot Coast
 
-![Mandelbrot-partvidék](field-previews/mandelbrot-coast.png)
+![Mandelbrot Coast](field-previews/mandelbrot-coast.png)
 
-A z²+c leképezés szökésideje a fő kardioid peremén.
+Escape times of the z²+c map near the main cardioid.
 
-Család: Fraktál. Pixelenkénti költség: legfeljebb 58 iteráció.
+Család: Fractals. Pixelenkénti költség: legfeljebb 58 iteráció.
 
-- **Nagyítás** (0.65…7, alapérték 1.1). A komplex sík kivágásának nagyítása.
-- **Sávritmus** (0.05…0.48, alapérték 0.23). A szökésidő színskálájának periódusa.
+- **Zoom** (0.65…7, alapérték 1.1). Magnification of the complex-plane view.
+- **Band spacing** (0.05…0.48, alapérték 0.23). Period of the escape-time color scale.
 
-## Julia-szálak
+## Julia Filaments
 
-![Julia-szálak](field-previews/julia-filaments.png)
+![Julia Filaments](field-previews/julia-filaments.png)
 
-Rögzített komplex állandóhoz tartozó pályák szökésidejéből színezett filamentumok.
+Escape times for a fixed complex constant reveal colored filaments.
 
-Család: Fraktál. Pixelenkénti költség: legfeljebb 46 iteráció.
+Család: Fractals. Pixelenkénti költség: legfeljebb 46 iteráció.
 
-- **Valós komponens** (-0.92…-0.28, alapérték -0.73). A komplex állandó valós része.
-- **Képzetes komponens** (0.06…0.55, alapérték 0.19). A komplex állandó képzetes része.
+- **Real component** (-0.92…-0.28, alapérték -0.73). Real part of the complex constant.
+- **Imaginary component** (0.06…0.55, alapérték 0.19). Imaginary part of the complex constant.
 
-## Inverziókert
+## Inversion Garden
 
-![Inverziókert](field-previews/inversion-garden.png)
+![Inversion Garden](field-previews/inversion-garden.png)
 
-Hajtások és körinverzió ismétlése többszintű, virágszerű korongokat eredményez.
+Repeated folds and circle inversions build layered floral discs.
 
-Család: Fraktál. Pixelenkénti költség: 2–9 hajtás.
+Család: Fractals. Pixelenkénti költség: 2–9 hajtás.
 
-- **Sűrűség** (2…9, alapérték 5). A visszatérő részletek száma.
-- **Eltolás** (0.48…1.35, alapérték 0.86). A tükröző hajtás tengelye.
+- **Density** (2…9, alapérték 5). Number of repeating details.
+- **Offset** (0.48…1.35, alapérték 0.86). Axis of the mirror fold.
 
-## Reakciókert
+## Reaction Garden
 
-![Reakciókert](field-previews/gray-scott.png)
+![Reaction Garden](field-previews/gray-scott.png)
 
-Két diffundáló anyag reakciója foltokat, osztódó szigeteket és labirintusokat növeszt.
+Two reacting and diffusing substances grow spots, dividing islands and labyrinths.
 
-Család: Szimuláció. Pixelenkénti költség: négy koncentrációérték bilineáris interpolációja.
+Család: Simulation. Pixelenkénti költség: négy koncentrációérték bilineáris interpolációja.
 
-- **Reakcióarány** (0…1, alapérték 0.6). A betáplálás és a lebomlás együttes változtatása.
-- **Fejlődési idő** (80…960, alapérték 480). Az induló foltoktól számított szimulációs lépések száma.
-- **Lépték** (0.55…2, alapérték 1). A rövidebb képszélen elférő mintázat mérete.
+- **Reaction balance** (0…1, alapérték 0.6). Adjust feed and decay together.
+- **Growth time** (80…960, alapérték 480). Simulation steps since the initial spots.
+- **Scale** (0.55…2, alapérték 1). Size of the pattern along the shorter image edge.
 
-## Moiré-rács
+## Moiré Grid
 
-![Moiré-rács](field-previews/moire-grid.png)
+![Moiré Grid](field-previews/moire-grid.png)
 
-Két egymáson elforgatott négyzetrács finom vonalai széles interferenciasávokat rajzolnak.
+Two rotated square grids create broad interference bands from fine lines.
 
-Család: Optika. Pixelenkénti költség: hat koszinusz.
+Család: Optics. Pixelenkénti költség: hat koszinusz.
 
-- **Sűrűség** (6…24, alapérték 12). A visszatérő részletek száma.
-- **Szögkülönbség** (2…22, alapérték 8). A két négyzetrács tengelye közötti szög fokban.
+- **Density** (6…24, alapérték 12). Number of repeating details.
+- **Angle difference** (2…22, alapérték 8). Angle between the two grid axes in degrees.
 
 A két négyzetrács hullámvektorainak különbsége adja a nagyobb léptékű verést. Ha a rácsfrekvencia f és a szögkülönbség θ, a verés periódusa 1 / (2f sin(θ/2)) a mező koordinátaegységében. A seed a közös tájolást és a relatív fázist változtatja. A sűrű beállítások finom vonalai kis bélyegképen aliasolhatnak. A generátor raszteres PNG-sávokban exportálható.
 
-## Pályacsapda
+## Orbit Trap
 
-![Pályacsapda](field-previews/orbit-trap.png)
+![Orbit Trap](field-previews/orbit-trap.png)
 
-A komplex pályák körhöz vagy egyeneshez legközelebbi pontjai kirajzolják a fraktál szálait.
+Near passes of a complex orbit to a circle or line trace the fractal filaments.
 
-Család: Fraktál. Pixelenkénti költség: legfeljebb 36 komplex iteráció.
+Család: Fractals. Pixelenkénti költség: legfeljebb 36 komplex iteráció.
 
-- **Csapda helye** (0.12…0.9, alapérték 0.42). A kör sugara, illetve az egyenes függőleges távolsága a középponttól.
-- **Csapda alakja** (0…1, alapérték 0.28). Nullánál kör, egynél vízszintes egyenes, közben a két távolság keveréke.
-- **Nagyítás** (0.75…2.1, alapérték 1.15). A komplex sík kivágásának nagyítása.
+- **Trap position** (0.12…0.9, alapérték 0.42). Circle radius or vertical offset of the line from the center.
+- **Trap shape** (0…1, alapérték 0.28). Zero uses a circle, one uses a horizontal line. Intermediate values blend the distances.
+- **Zoom** (0.75…2.1, alapérték 1.15). Magnification of the complex-plane view.
 
 A z ← z² + c pálya kezdőpontja a képpont komplex koordinátája. A seed a c állandót és a kompozíció tájolását is módosítja. Az egyes lépésekben mért két távolság a körhöz ||z| − r|, az egyeneshez |Im(z) − r|. A választott keverék legkisebb értéke világosítja a pixelt, a késői találat visszafogottabb tónust kap. A számítás legfeljebb 36 lépésig vagy a 8 egységnyi szökési sugárig tart. Nagyításkor több látszik a véges iteráció apró részleteiből. A generátor raszteres PNG-sávokban exportálható.
 
-## Rössler-tekercs
+## Rössler Coil
 
-![Rössler-tekercs](field-previews/rossler-coil.png)
+![Rössler Coil](field-previews/rossler-coil.png)
 
-A Rössler-rendszer spirális pályájának ferde vetülete.
+Oblique projection of the spiral trajectory of the Rössler system.
 
-Család: Szimuláció. Pixelenkénti költség: mintavétel 256²-es pályasűrűségből.
+Család: Simulation. Pixelenkénti költség: mintavétel 256²-es pályasűrűségből.
 
-- **Nagyítás** (0.55…1.8, alapérték 0.81). A kiszámított pálya vagy rács nagyítása.
-- **Visszacsatolás** (4.8…6.2, alapérték 5.7). A harmadik állapot csillapítása.
-- **Pályapontok** (12000…100000, alapérték 48000). A tranziens elhagyása után kirajzolt pályapontok száma.
+- **Zoom** (0.55…1.8, alapérték 0.81). Magnification of the simulated orbit or grid.
+- **Feedback** (4.8…6.2, alapérték 5.7). Damping of the third state variable.
+- **Orbit points** (12000…100000, alapérték 48000). Number of orbit points plotted after the initial transient.
 
 Euler-integrálás 0,035-ös időlépéssel, ferde síkvetület. Az első 800 állapot kimarad. A sűrűségi rács felbontása a részletesség felső határa.
 
-## Hénon-hajtás
+## Hénon Fold
 
-![Hénon-hajtás](field-previews/henon-fold.png)
+![Hénon Fold](field-previews/henon-fold.png)
 
-Egy másodfokú diszkrét leképezés egymásba ágyazott pályaágai.
+A quadratic discrete map creates nested orbit branches.
 
-Család: Szimuláció. Pixelenkénti költség: mintavétel 256²-es simított pályasűrűségből.
+Család: Simulation. Pixelenkénti költség: mintavétel 256²-es simított pályasűrűségből.
 
-- **Nagyítás** (0.55…1.8, alapérték 0.77). A kiszámított pálya vagy rács nagyítása.
-- **Hajtás** (1.25…1.4, alapérték 1.4). A négyzetes tag együtthatója.
-- **Vonalvastagság** (1…12, alapérték 4). A sűrűségi rács simítási sugara.
+- **Zoom** (0.55…1.8, alapérték 0.77). Magnification of the simulated orbit or grid.
+- **Fold** (1.25…1.4, alapérték 1.4). Coefficient of the quadratic term.
+- **Line width** (1…12, alapérték 4). Smoothing radius of the density grid.
 
 42 000 diszkrét pályapont. A keresztirányú nagyítás kiemeli a hajtásokat. Az 1–12 cellás simítás a keskeny pálya rajzolata körül szétteríti az intenzitást.
 
-## Ikeda-csomó
+## Ikeda Knot
 
-![Ikeda-csomó](field-previews/ikeda-knot.png)
+![Ikeda Knot](field-previews/ikeda-knot.png)
 
-Intenzitásfüggő fázissal elfordított üregrezonátor-leképezés.
+An optical cavity map rotates the field by an intensity-dependent phase.
 
-Család: Szimuláció. Pixelenkénti költség: mintavétel 256²-es pályasűrűségből.
+Család: Simulation. Pixelenkénti költség: mintavétel 256²-es pályasűrűségből.
 
-- **Nagyítás** (0.55…1.8, alapérték 0.82). A kiszámított pálya vagy rács nagyítása.
-- **Visszacsatolás** (0.83…0.92, alapérték 0.89). A visszatérő mező amplitúdója.
-- **Pályapontok** (12000…100000, alapérték 48000). A tranziens elhagyása után kirajzolt pályapontok száma.
+- **Zoom** (0.55…1.8, alapérték 0.82). Magnification of the simulated orbit or grid.
+- **Feedback** (0.83…0.92, alapérték 0.89). Amplitude of the returning field.
+- **Orbit points** (12000…100000, alapérték 48000). Number of orbit points plotted after the initial transient.
 
 A távoli medencébe kilépő pálya a korlátos ághoz választott kezdőpontról folytatódik, így a távoli fixpont nem tölti ki a képet.
 
-## De Jong-füst
+## De Jong Smoke
 
-![De Jong-füst](field-previews/dejong-smoke.png)
+![De Jong Smoke](field-previews/dejong-smoke.png)
 
-Szinusz- és koszinuszleképezés sűrű pályafelhője.
+Sine and cosine maps build a dense cloud of orbit points.
 
-Család: Szimuláció. Pixelenkénti költség: mintavétel 256²-es pályasűrűségből.
+Család: Simulation. Pixelenkénti költség: mintavétel 256²-es pályasűrűségből.
 
-- **Nagyítás** (0.55…1.8, alapérték 0.92). A kiszámított pálya vagy rács nagyítása.
-- **Csavarás** (1.6…2.1, alapérték 1.83). Az egyik szinusz visszacsatolása.
-- **Pályapontok** (12000…100000, alapérték 48000). A tranziens elhagyása után kirajzolt pályapontok száma.
+- **Zoom** (0.55…1.8, alapérték 0.92). Magnification of the simulated orbit or grid.
+- **Torsion** (1.6…2.1, alapérték 1.83). Feedback of one sine term.
+- **Orbit points** (12000…100000, alapérték 48000). Number of orbit points plotted after the initial transient.
 
 A sűrű felhő kizárólag a periodikus leképezés látogatott pontjainak gyakoriságát mutatja.
 
-## Turing-bőr
+## Turing Skin
 
-![Turing-bőr](field-previews/turing-activator.png)
+![Turing Skin](field-previews/turing-activator.png)
 
-Köbös aktivátor és gyorsabban diffundáló inhibitor alakít ki csíkokat és foltokat.
+A cubic activator and faster-diffusing inhibitor produce stripes and spots.
 
-Család: Szimuláció. Pixelenkénti költség: mintavétel 64²-es szimulációrácsból.
+Család: Simulation. Pixelenkénti költség: mintavétel 64²-es szimulációrácsból.
 
-- **Nagyítás** (0.55…1.8, alapérték 1). A kiszámított pálya vagy rács nagyítása.
-- **Fejlődési idő** (10…600, alapérték 230). A diszkrét szimuláció lépéseinek száma.
-- **Aktiváció** (0.67…0.85, alapérték 0.77). Az aktivátor lineáris önvisszacsatolása.
+- **Zoom** (0.55…1.8, alapérték 1). Magnification of the simulated orbit or grid.
+- **Growth time** (10…600, alapérték 230). Number of discrete simulation steps.
+- **Activation** (0.67…0.85, alapérték 0.77). Linear self-feedback of the activator.
 
 Periodikus rács, lokális köbös aktiváció, öt szomszédpontos diffúzió. A képnagyítás interpolációt használ.
 
-## Brüsszelátor
+## Brusselator
 
-![Brüsszelátor](field-previews/brusselator-cells.png)
+![Brusselator](field-previews/brusselator-cells.png)
 
-Autokatalitikus A + U²V reakció által létrehozott diffúziós sejtminta.
+The autocatalytic A + U²V reaction produces a cellular diffusion pattern.
 
-Család: Szimuláció. Pixelenkénti költség: mintavétel 64²-es szimulációrácsból.
+Család: Simulation. Pixelenkénti költség: mintavétel 64²-es szimulációrácsból.
 
-- **Nagyítás** (0.55…1.8, alapérték 1.04). A kiszámított pálya vagy rács nagyítása.
-- **Fejlődési idő** (40…650, alapérték 420). A diszkrét szimuláció lépéseinek száma.
-- **Betáplálás** (1.74…2.04, alapérték 1.92). A Brüsszelátor B paramétere.
+- **Zoom** (0.55…1.8, alapérték 1.04). Magnification of the simulated orbit or grid.
+- **Growth time** (40…650, alapérték 420). Number of discrete simulation steps.
+- **Feed** (1.74…2.04, alapérték 1.92). The B parameter of the Brusselator.
 
 Periodikus rács, két eltérő diffúziós együttható és U²V autokatalízis. A koncentráció korlátozott tartományon belül marad.
 
-## Ingerülethullám
+## Excitable Waves
 
-![Ingerülethullám](field-previews/excitable-waves.png)
+![Excitable Waves](field-previews/excitable-waves.png)
 
-FitzHugh–Nagumo típusú ingerlékeny közeg rövid impulzusokból terjedő frontokkal.
+Brief pulses propagate through a FitzHugh–Nagumo excitable medium.
 
-Család: Szimuláció. Pixelenkénti költség: mintavétel 64²-es szimulációrácsból.
+Család: Simulation. Pixelenkénti költség: mintavétel 64²-es szimulációrácsból.
 
-- **Nagyítás** (0.55…1.8, alapérték 1). A kiszámított pálya vagy rács nagyítása.
-- **Fejlődési idő** (40…240, alapérték 80). A diszkrét szimuláció lépéseinek száma.
-- **Regeneráció** (0.18…0.47, alapérték 0.3). A lassú változó visszatérési üteme.
+- **Zoom** (0.55…1.8, alapérték 1). Magnification of the simulated orbit or grid.
+- **Growth time** (40…240, alapérték 80). Number of discrete simulation steps.
+- **Recovery** (0.18…0.47, alapérték 0.3). Return rate of the slow variable.
 
 Periodikus rács. A magokból kiinduló gyors gerjesztés mellett lassú regeneráció fut. A kiválasztott időpont statikus állapot.
 
-## Hókristályfront
+## Snowflake Front
 
-![Hókristályfront](field-previews/snowflake-front.png)
+![Snowflake Front](field-previews/snowflake-front.png)
 
-Hatirányú jégfront növekszik egy szomszédsági küszöbökkel szabályozott rácson.
+A six-directional ice front grows on a grid governed by neighborhood thresholds.
 
-Család: Ásvány. Pixelenkénti költség: mintavétel 128²-es hexagonális növekedési rácsból.
+Család: Mineral. Pixelenkénti költség: mintavétel 128²-es hexagonális növekedési rácsból.
 
-- **Nagyítás** (0.55…1.8, alapérték 0.96). A kiszámított pálya vagy rács nagyítása.
-- **Fejlődési idő** (40…80, alapérték 60). A diszkrét szimuláció lépéseinek száma.
-- **Elágazás** (0.25…0.84, alapérték 0.65). A magányos peremsejtek növekedési hajlama.
+- **Zoom** (0.55…1.8, alapérték 0.96). Magnification of the simulated orbit or grid.
+- **Growth time** (40…80, alapérték 60). Number of discrete simulation steps.
+- **Branching** (0.25…0.84, alapérték 0.65). Growth tendency of isolated edge cells.
 
 Rácsmodell hat szomszéddal, egy rögzített központi maggal. A maghoz kapcsolódó növekedést a 128²-es tábla széle és a maximális lépésszám határolja.
 
-## Kristályszemcsék
+## Crystal Grains
 
-![Kristályszemcsék](field-previews/faceted-nucleation.png)
+![Crystal Grains](field-previews/faceted-nucleation.png)
 
-Anizotrop növekedési frontok találkoznak súlyozott magok között.
+Anisotropic growth fronts meet between weighted seeds.
 
-Család: Ásvány. Pixelenkénti költség: kilenc szomszédos mag anizotrop távolsága.
+Család: Mineral. Pixelenkénti költség: kilenc szomszédos mag anizotrop távolsága.
 
-- **Lépték** (1.3…4.2, alapérték 2.4). A rövidebb képszélen elférő mintázat mérete.
-- **Kristályirányok** (4…12, alapérték 6). A sokszög irányainak száma.
+- **Scale** (1.3…4.2, alapérték 2.4). Size of the pattern along the shorter image edge.
+- **Crystal directions** (4…12, alapérték 6). Number of polygon directions.
 
 Súlyozott növekedési modell helyi magokkal. A használt távolság geometriai idealizáció.
 
-## Dendritlemez
+## Dendritic Plate
 
-![Dendritlemez](field-previews/dendritic-front.png)
+![Dendritic Plate](field-previews/dendritic-front.png)
 
-Szögletes frontból kinövő elágazó dendritek iterált sejtnövekedéssel.
+Iterated cell growth sends branching dendrites out from an angular front.
 
-Család: Ásvány. Pixelenkénti költség: mintavétel 128²-es négyirányú növekedési rácsból.
+Család: Mineral. Pixelenkénti költség: mintavétel 128²-es négyirányú növekedési rácsból.
 
-- **Nagyítás** (0.55…1.8, alapérték 1.12). A kiszámított pálya vagy rács nagyítása.
-- **Fejlődési idő** (40…90, alapérték 70). A diszkrét szimuláció lépéseinek száma.
-- **Irányultság** (0.22…0.85, alapérték 0.62). A tengelyirányú növekedés előnye.
+- **Zoom** (0.55…1.8, alapérték 1.12). Magnification of the simulated orbit or grid.
+- **Growth time** (40…90, alapérték 70). Number of discrete simulation steps.
+- **Directional bias** (0.22…0.85, alapérték 0.62). Growth advantage along the axes.
 
 Négy szomszédos cella és irányfüggő tapadási valószínűség. A front kifuthat a megengedett tartományból vagy kifogyhat a növekedési helyekből.
 
-## Airy-korong
+## Airy Disc
 
-![Airy-korong](field-previews/airy-aperture.png)
+![Airy Disc](field-previews/airy-aperture.png)
 
-Kör alakú nyílás és gyűrűs maszkolás távoli diffrakciós képe.
+Far-field diffraction from a circular aperture with a central mask.
 
-Család: Optika. Pixelenkénti költség: interpoláció 2048 tagú intenzitástáblából.
+Család: Optics. Pixelenkénti költség: interpoláció 2048 tagú intenzitástáblából.
 
-- **Sűrűség** (3…16, alapérték 9). A visszatérő részletek száma.
-- **Központi takarás** (0…0.78, alapérték 0.42). A belső korong sugara a teljes nyílás arányában.
+- **Density** (3…16, alapérték 9). Number of repeating details.
+- **Central obstruction** (0…0.78, alapérték 0.42). Inner disc radius relative to the aperture.
 
 A távoli diffrakció amplitúdóját 32 szögminta közelíti. A maszk gyűrűs, a táblán kívüli intenzitást nullának vesszük.
 
-## Newton-gyűrűk
+## Newton Rings
 
-![Newton-gyűrűk](field-previews/newton-film.png)
+![Newton Rings](field-previews/newton-film.png)
 
-A görbült vékonyréteg változó vastagsága két visszavert hullámot interferáltat.
+Two reflected waves interfere as a curved thin film changes thickness.
 
-Család: Optika. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
+Család: Optics. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
 
-- **Sűrűség** (4…22, alapérték 11). A visszatérő részletek száma.
-- **Ékesség** (0…0.85, alapérték 0.35). A lineáris vastagságváltozás a görbület mellett.
+- **Density** (4…22, alapérték 11). Number of repeating details.
+- **Wedge slope** (0…0.85, alapérték 0.35). Linear thickness gradient in addition to the curvature.
 
 A görbület és a lineáris dőlés a rétegvastagságot, két eltérő hullámfrekvencia az intenzitást adja. A sűrű gyűrűk kis bélyegképen aliasolhatnak.
 
-## Talbot-szőttes
+## Talbot Weave
 
-![Talbot-szőttes](field-previews/talbot-grating.png)
+![Talbot Weave](field-previews/talbot-grating.png)
 
-Térfrekvenciák összegzése periodikus rács önleképezési távolságán.
+Spatial frequencies combine at the self-imaging distance of a periodic grating.
 
-Család: Optika. Pixelenkénti költség: hat térfrekvencia.
+Család: Optics. Pixelenkénti költség: hat térfrekvencia.
 
-- **Sűrűség** (4…16, alapérték 9). A visszatérő részletek száma.
-- **Talbot-távolság** (0.12…1.25, alapérték 0.63). A terjedési távolság a rács önleképezési hosszában.
+- **Density** (4…16, alapérték 9). Number of repeating details.
+- **Talbot distance** (0.12…1.25, alapérték 0.63). Propagation distance in units of the self-imaging length.
 
 A négyszögszerű rács amplitúdójának hat felharmonikusa szerepel. A terjedési távolság a kép egyik tengelye mentén változik.
 
-## Zónalemez-verés
+## Zone Plate Beats
 
-![Zónalemez-verés](field-previews/moire-zone.png)
+![Zone Plate Beats](field-previews/moire-zone.png)
 
-Két négyzetes fázisú zónalemez szorzata hajlított verési sávokat rajzol.
+Two quadratic-phase zone plates produce curved beat bands.
 
-Család: Optika. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
+Család: Optics. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
 
-- **Sűrűség** (5…20, alapérték 12). A visszatérő részletek száma.
-- **Lemezeltolás** (0.06…0.7, alapérték 0.28). A két zónalemez középpontjának távolsága.
+- **Density** (5…20, alapérték 12). Number of repeating details.
+- **Plate offset** (0.06…0.7, alapérték 0.28). Distance between the centers of the zone plates.
 
 Az összegzett képen a különbségi fázis és az egyes zónalemezek finomabb struktúrája együtt látszik.
 
-## Feszültségoptika
+## Photoelastic Stress
 
-![Feszültségoptika](field-previews/polarized-stress.png)
+![Photoelastic Stress](field-previews/polarized-stress.png)
 
-Egy terhelt minta feszültségtengelyei és retardációja keresztezett polarizátorok között.
+Stress axes and retardation in a loaded sample viewed through crossed polarizers.
 
-Család: Optika. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
+Család: Optics. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
 
-- **Sűrűség** (3…17, alapérték 9). A visszatérő részletek száma.
-- **Terhelési távolság** (0.22…0.9, alapérték 0.57). A pozitív és negatív feszültségforrás közötti távolság fele.
+- **Density** (3…17, alapérték 9). Number of repeating details.
+- **Load spacing** (0.22…0.9, alapérték 0.57). Half the distance between the positive and negative stress sources.
 
 A két szabályozott mérőpont körüli mező optikai közelítés. A tónus a helyi szögből és a fáziskésleltetésből adódik.
 
-## Micéliumáram
+## Mycelium Flow
 
-![Micéliumáram](field-previews/mycelial-flow.png)
+![Mycelium Flow](field-previews/mycelial-flow.png)
 
-Keltetett részecskék divergenciamentes, zajból számolt mezőben hagynak szálakat.
+Particles leave threads in a divergence-free flow derived from noise.
 
-Család: Organikus. Pixelenkénti költség: mintavétel 256²-es nyomvonalrácsból.
+Család: Organic. Pixelenkénti költség: mintavétel 256²-es nyomvonalrácsból.
 
-- **Nagyítás** (0.55…1.8, alapérték 0.91). A kiszámított pálya vagy rács nagyítása.
-- **Áramlási lépték** (1.2…5.4, alapérték 2.8). A zajból származtatott sebességmező celláinak száma.
-- **Szálak** (400…2400, alapérték 1300). Egymástól független részecskenyomok száma.
+- **Zoom** (0.55…1.8, alapérték 0.91). Magnification of the simulated orbit or grid.
+- **Flow scale** (1.2…5.4, alapérték 2.8). Number of cells in the noise-derived velocity field.
+- **Threads** (400…2400, alapérték 1300). Number of independent particle trails.
 
 Az örvénylő sebesség zajmező véges differenciáiból készül. Minden részecske legfeljebb 52 lépést tesz.
 
-## Levélerezet
+## Leaf Veins
 
-![Levélerezet](field-previews/leaf-venation.png)
+![Leaf Veins](field-previews/leaf-venation.png)
 
-Hajlított főérből leágazó rekurzívan ritkuló oldalerek és levélszél.
+Successively finer veins branch from a curved midrib toward the leaf margin.
 
-Család: Organikus. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
+Család: Organic. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
 
-- **Sűrűség** (4…14, alapérték 8). A visszatérő részletek száma.
-- **Torzítás** (0…1.8, alapérték 0.55). A belső eltérítés amplitúdója.
+- **Density** (4…14, alapérték 8). Number of repeating details.
+- **Distortion** (0…1.8, alapérték 0.55). Amplitude of the internal displacement.
 
 A főér és oldalerek növényi geometriát közelítő analitikus mezők. A levél kontúrja lezárja a mezőt.
 
-## Sejthártyák
+## Cell Membranes
 
-![Sejthártyák](field-previews/cell-membranes.png)
+![Cell Membranes](field-previews/cell-membranes.png)
 
-Lágy minimumot közelítő sejtfalakba ágyazott magok és sejtközötti hártyák.
+Nuclei sit inside soft cell walls separated by thin membranes.
 
-Család: Organikus. Pixelenkénti költség: kilenc sejtközéppont mezője.
+Család: Organic. Pixelenkénti költség: kilenc sejtközéppont mezője.
 
-- **Lépték** (1.7…5.5, alapérték 3). A rövidebb képszélen elférő mintázat mérete.
-- **Torzítás** (0…1.8, alapérték 0.38). A belső eltérítés amplitúdója.
+- **Scale** (1.7…5.5, alapérték 3). Size of the pattern along the shorter image edge.
+- **Distortion** (0…1.8, alapérték 0.38). Amplitude of the internal displacement.
 
 A sejtközéppontok Gauss-mezői csak a környező kilenc cellából járulnak hozzá. A két összehasonlítható súlyú mag határán erősödik a hártya.
 
-## Zuzmótelepek
+## Lichen Colonies
 
-![Zuzmótelepek](field-previews/lichen-colonies.png)
+![Lichen Colonies](field-previews/lichen-colonies.png)
 
-Többléptékű zaj küszöbmezője szemcsés, körben növekvő telepszélekkel.
+Thresholded noise at several scales creates colonies with grainy circular margins.
 
-Család: Organikus. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
+Család: Organic. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
 
-- **Lépték** (1.5…7.5, alapérték 4.1). A rövidebb képszélen elférő mintázat mérete.
-- **Borítottság** (0.33…0.68, alapérték 0.5). Az alacsonyabb érték több telepet enged meg.
+- **Scale** (1.5…7.5, alapérték 4.1). Size of the pattern along the shorter image edge.
+- **Coverage** (0.33…0.68, alapérték 0.5). Lower values allow more colonies.
 
 Zajküszöbbel és peremvastagsággal leírt geometria. A legfinomabb szemcse kis előnézeten összemosódhat.
 
-## Szifonofóra
+## Siphonophore
 
-![Szifonofóra](field-previews/siphonophore.png)
+![Siphonophore](field-previews/siphonophore.png)
 
-Ívelt testtengelyre illesztett áttetsző, bordázott kamrák.
+Translucent ribbed chambers follow a curved body axis.
 
-Család: Organikus. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
+Család: Organic. Pixelenkénti költség: rögzített számú aritmetikai és mezőművelet.
 
-- **Sűrűség** (4…16, alapérték 10). A visszatérő részletek száma.
-- **Torzítás** (0…1.8, alapérték 0.75). A belső eltérítés amplitúdója.
+- **Density** (4…16, alapérték 10). Number of repeating details.
+- **Distortion** (0…1.8, alapérték 0.75). Amplitude of the internal displacement.
 
 A kamrák közös, ívelt tengelyen sorakoznak. A fény a kamrahatárt és a sávozott belsőt rajzolja ki.
 
@@ -535,18 +535,44 @@ A kamrák közös, ívelt tengelyen sorakoznak. A fény a kamrahatárt és a sá
 
 ![Synthwave / Outrun](field-previews/synthwave-outrun.png)
 
-Csíkos napkorong a hegygerincek fölött, izzó perspektívarács és pálmasziluettek.
+A striped sun above mountain ridges, a glowing perspective grid and palm silhouettes.
 
-Család: Tájak. Pixelenkénti költség: két gerincprofil, napmaszk vagy talajvetület és soronként metszett pálmapoligonok.
+Család: Landscapes. Pixelenkénti költség: két gerincprofil, napmaszk vagy talajvetület és soronként metszett pálmapoligonok.
 
-- **Horizont** (0.36…0.77, alapérték 0.62). A látóhatár helye a kép felső szélétől mérve.
-- **Napkorong** (0.085…0.33, alapérték 0.23). A nap sugara a rövidebb képszélhez arányítva.
-- **Fénylés** (0…1, alapérték 0.75). A légköri fényudvar és a neonvonalak ragyogása.
-- **Rácsosztás** (0.18…0.64, alapérték 0.36). A perspektívarács hosszirányú és keresztirányú osztása.
-- **Országút** (0…1, alapérték 0). A sötét útpálya szélessége. Nullánál a rács megszakítás nélkül fut.
-- **Pálmák** (0…1, alapérték 0). A sziluettek mérete. Nullánál a kép előtere nyitott.
+- **Horizon** (0.36…0.77, alapérték 0.62). Horizon position measured from the top of the image.
+- **Sun disc** (0.085…0.33, alapérték 0.23). Solar radius relative to the shorter image edge.
+- **Glow** (0…1, alapérték 0.75). Intensity of the atmospheric halo and neon lines.
+- **Grid spacing** (0.18…0.64, alapérték 0.36). Longitudinal and transverse divisions of the perspective grid.
+- **Highway** (0…1, alapérték 0). Width of the dark road. At zero the grid runs continuously.
+- **Palms** (0…1, alapérték 0). Silhouette size. At zero the foreground stays open.
 
 A nap és a horizont a képhez igazodik. Két zajprofil adja a hegygerinceket. A talajsík perspektivikus távolságából számolt vonalak a horizontnál elhalványulnak. A pálmák fogazott levélpoligonok, a teljes kompozíció globális koordinátákon, PNG-sávonként is kirajzolható.
+
+## Burning Ship
+
+![Burning Ship](field-previews/burning-ship.png)
+
+Folded complex orbits carve dark hulls and branching masts into escape-time contours.
+
+Család: Fractals. Pixelenkénti költség: legfeljebb 72 iteráció.
+
+- **Magnification** (0.65…7, alapérték 1.3). Move from the full hull into the antenna near its bow.
+- **Contour frequency** (0.08…0.75, alapérték 0.32). Set the spacing between escape-time contours.
+
+A komplex komponensek abszolútértéke utáni négyzetes iteráció. A lépéshatáron belül nem kilépő pontok sötétek.
+
+## Newton Basins
+
+![Newton Basins](field-previews/newton-basins.png)
+
+Three cubic roots divide the plane into basins with interlocking boundaries.
+
+Család: Fractals. Pixelenkénti költség: legfeljebb 40 Newton-lépés.
+
+- **Relaxation** (0.55…1.6, alapérték 1). Scale each Newton step to change the basin boundaries.
+- **Magnification** (0.55…4, alapérték 1.1). Magnify the boundary near the center of the three basins.
+
+A három köbgyök befogási tartománya. A pólus és a lépéshatáron belül nem konvergáló pont sötét.
 
 A Reakciókert 64 × 64-es periodikus rácson integrálja a Gray–Scott-egyenleteket. Az A és B koncentráció diffúziós együtthatója 0,16 és 0,08. Az AB² reakció az első anyagot fogyasztja, a másodikat termeli. Egy Euler-lépés időegysége 1. A reakcióarány a betáplálást 0,025–0,046 és a lebomlást 0,054–0,064 között összekapcsolva vezérli. A seed a kezdeti foltok helyét, méretét és koncentrációját választja ki. A rácsot egy rendereléshez egyszer számoljuk ki, majd az export minden sávja ugyanazt mintavételezi. A nagyítás megőrzi a mintát, a szimuláció részletességét a fix rács korlátozza.
 

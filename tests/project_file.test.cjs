@@ -68,3 +68,18 @@ test('UTF-8 byte limits apply to direct parsing and legacy artwork',()=>{
     assert.throws(()=>files.parse(JSON.stringify(raw)),/MiB/);
   }
 });
+
+test('every shipped world opens its versioned default artwork and reproduces its original preset', () => {
+  const fixture = require('./fixtures/catalog-artworks-v1.json');
+  assert.equal(fixture.version,1);
+  const shipped = Array.from(env.EntropyGenerators,g=>g.id).sort();
+  assert.deepEqual(Object.keys(fixture.artworks).sort(),shipped);
+  for (const [id,artwork] of Object.entries(fixture.artworks)) {
+    assert.equal(artwork.generator,id);
+    const opened = files.parse(JSON.stringify(artwork)).project;
+    assert.deepEqual(JSON.parse(model.serialize(opened)),artwork,id);
+    assert.deepEqual(JSON.parse(model.serialize(model.create(id))),artwork,id);
+    const original = model.presets(id)[0].state;
+    assert.deepEqual(JSON.parse(model.serialize(original)),artwork,id);
+  }
+});

@@ -13,19 +13,19 @@
   }
 
   async function readFile(file) {
-    if (file.size > maxBytes) throw Error('A projekt méretkorlátja 4 MiB.');
+    if (file.size > maxBytes) throw Error('Projects must be 4 MiB or smaller.');
     return parse(await file.text());
   }
 
   function parse(text) {
-    if (typeof text !== 'string' || !fitsUtf8(text, maxBytes)) throw Error('A projekt méretkorlátja 4 MiB.');
+    if (typeof text !== 'string' || !fitsUtf8(text, maxBytes)) throw Error('Projects must be 4 MiB or smaller.');
     const raw = JSON.parse(text);
     if (raw?.kind === undefined) {
       // Preserve the smaller legacy document limit without decoding the JSON twice.
-      if (!fitsUtf8(text, 1048576)) throw Error('A régi projekt méretkorlátja 1 MiB.');
+      if (!fitsUtf8(text, 1048576)) throw Error('Legacy projects must be 1 MiB or smaller.');
       return {project: StudioModel.validate(raw), workspaces: null};
     }
-    if (raw.kind !== 'entropy-studio' || raw.version !== 2) throw Error('Ismeretlen stúdióprojekt-verzió.');
+    if (raw.kind !== 'entropy-studio' || raw.version !== 2) throw Error('Unknown studio project version.');
     const project = StudioModel.validate(raw.artwork);
     const graph = StudioGraph.validate(raw.graph);
     const animation = StudioAnimation.validate(raw.animation);
@@ -36,7 +36,7 @@
     if (!workspaces) return StudioModel.serialize(project);
     const text = JSON.stringify({kind:'entropy-studio', version:2, artwork:StudioModel.validate(project),
       graph:StudioGraph.validate(workspaces.graph), animation:StudioAnimation.validate(workspaces.animation)});
-    if (!fitsUtf8(text, maxBytes)) throw Error('A projekt méretkorlátja 4 MiB.');
+    if (!fitsUtf8(text, maxBytes)) throw Error('Projects must be 4 MiB or smaller.');
     return text;
   }
 
@@ -53,7 +53,7 @@
       }
     }
     if (current !== null || storage.getItem(previousKey) !== null)
-      throw Error('A helyi projektmentések nem olvashatók.');
+      throw Error('Could not read the local project saves.');
     return null;
   }
 

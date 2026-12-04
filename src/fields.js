@@ -32,10 +32,10 @@
     return table;
   }
   function param(key,label,min,max,value,help,step=.01) {return {key,label,min,max,step,value,help};}
-  const scale=(value=3,min=.5,max=9)=>param("scale","Lépték",min,max,value,"A rövidebb képszélen elférő mintázat mérete.");
-  const density=(value=8,min=2,max=18)=>param("density","Sűrűség",min,max,value,"A visszatérő részletek száma.",1);
-  const warp=(value=.6)=>param("warp","Torzítás",0,1.8,value,"A belső eltérítés amplitúdója.");
-  const band=(value=.16)=>param("width","Sávszélesség",.04,.5,value,"A világos tartomány szélessége.");
+  const scale=(value=3,min=.5,max=9)=>param("scale","Scale",min,max,value,"Size of the pattern along the shorter image edge.");
+  const density=(value=8,min=2,max=18)=>param("density","Density",min,max,value,"Number of repeating details.",1);
+  const warp=(value=.6)=>param("warp","Distortion",0,1.8,value,"Amplitude of the internal displacement.");
+  const band=(value=.16)=>param("width","Band width",.04,.5,value,"Width of the bright region.");
   const entries=[];
   function register(id,name,category,description,params,factory) {
     function prepare(p,seed,colors) {
@@ -61,30 +61,30 @@
     entries.push({id,name,category,description,params,prepareRaster:prepare,
       render(ctx,w,h,p,seed,colors){prepare(p,seed,colors)(ctx,w,h);}});
   }
-  register("veined-marble","Márványerek","Ásvány", "Többléptékű zaj hajlítja el a kőzet vékony üledékrétegeit.",[scale(2.4),warp(1.15)],(p,s,t)=>(x,y)=>{
+  register("veined-marble","Marble Veins","Mineral", "Multiscale noise bends thin layers of sediment.",[scale(2.4),warp(1.15)],(p,s,t)=>(x,y)=>{
     const v=fbm(1.5*x,1.5*y,s), u=p.scale*(x*.6+y*.26+p.warp*v)+t;
     return .12+.46*v+.4*pow(wave(u),12)-.12*pow(wave(u+.13),20);
   });
-  register("contour-islands","Szintvonalszigetek","Tájak","Oktávokból épített magasságmező, sűrűn követett szintvonalakkal.",[scale(2.15),density(12)],(p,s)=>(x,y)=>{
+  register("contour-islands","Contour Islands","Landscapes","Closely spaced contour lines trace a height field built from noise octaves.",[scale(2.15),density(12)],(p,s)=>(x,y)=>{
     const z=fbm(x*p.scale,y*p.scale,s), line=abs(fract(z*p.density)-.5);
     return .07+.64*z+.28*exp(-240*line*line);
   });
-  register("timber-rings","Évgyűrűk","Ásvány","Excentrikus körhéjak mentén keskeny, sötét késői pászták alakulnak ki.",[density(10),warp(.38)],(p,s,t)=>(x,y)=>{
+  register("timber-rings","Tree Rings","Mineral","Narrow bands of dark latewood follow eccentric rings.",[density(10),warp(.38)],(p,s,t)=>(x,y)=>{
     const n=noise(x*2,y*2,s), r=length(x+.4*cos(t),1.25*y+.4*sin(t));
     const u=p.density*(r+p.warp*(n-.5));
     return .21+.57*fract(u)+.14*noise(x*32,y*6,s);
   });
-  register("dune-light","Dűnefény","Tájak","Hullámzó dűnesorok tetejét a felület meredeksége világítja meg.",[scale(3),warp(.7)],(p,s,t)=>(x,y)=>{
+  register("dune-light","Dune Light","Landscapes","Surface slopes catch the light along rolling dune crests.",[scale(3),warp(.7)],(p,s,t)=>(x,y)=>{
     const u=(y+.34*x)*p.scale+p.warp*sin(2.7*x+t)+.22*sin(4.9*x-1.6*y);
     return .16+.25*wave(u)+.47*pow(.5+.5*sin(u*tau),3)+.09*noise(x*110,y*110,s);
   });
-  register("folded-silk","Hajtogatott selyem","Optika","Egymásra hajló szinuszmezők árnyalt redőket rajzolnak.",[scale(2.7),warp(1.05)],(p,s,t)=>(x,y)=>{
+  register("folded-silk","Folded Silk","Optics","Overlapping sine fields create shaded folds.",[scale(2.7),warp(1.05)],(p,s,t)=>(x,y)=>{
     let a=x*p.scale+t, b=y*p.scale-t;
     for(let i=0;i<4;i++){a+=p.warp*sin(b+i);b+=p.warp*cos(a*.93-i);}
     const ridge=.5+.5*sin(a+b);
     return .1+.64*ridge+.25*pow(ridge,10);
   });
-  register("fresnel-basin","Diffrakciós medence","Optika","Koherens pontforrások komplex hullámamplitúdóit összegezve sötét és világos interferenciacellák alakulnak ki.",[density(10,3,21),param("distance","Forrástávolság",.18,1.3,.65,"A kibocsátó pontok távolsága a középponttól.")],(p,s,t)=>{
+  register("fresnel-basin","Diffraction Basin","Optics","Waves from coherent point sources combine into bright and dark interference cells.",[density(10,3,21),param("distance","Source distance",.18,1.3,.65,"Distance from the emitters to the center.")],(p,s,t)=>{
     const sources=Array.from({length:3},(_,i)=>{
       const theta=t+i*tau/3, radius=p.distance*(.8+.4*hash(i,28,s));
       return [cos(theta)*radius,sin(theta)*radius];
@@ -98,16 +98,16 @@
       return .07+.88*(1-exp(-.22*(re*re+im*im)));
     };
   });
-  register("chladni-plate","Rezonáns lemez","Optika","Négyszögletes lemez két sajátmódusának csomóvonalai.",[density(5,2,12),band(.12)],(p,s,t)=>(x,y)=>{
+  register("chladni-plate","Resonant Plate","Optics","Nodal lines from two vibration modes of a rectangular plate.",[density(5,2,12),band(.12)],(p,s,t)=>(x,y)=>{
     const m=p.density,n=m+1, a=(x+.1*cos(t))*2,b=(y+.1*sin(t))*2;
     const z=sin(m*a)*sin(n*b)-sin(n*a)*sin(m*b);
     return .1+.75*exp(-abs(z)/p.width)+.14*abs(z)/2;
   });
-  register("polar-lace","Poláris csipke","Geometria","A sugaras harmonikusok logaritmikus spirálrácsot metszenek.",[density(9,3,18),param("twist","Csavarodás",-4,4,1.7,"A szög logaritmikus eltolása.")],(p,s,t)=>(x,y)=>{
+  register("polar-lace","Polar Lace","Geometry","Radial harmonics intersect a logarithmic spiral grid.",[density(9,3,18),param("twist","Twist",-4,4,1.7,"Logarithmic angular offset.")],(p,s,t)=>(x,y)=>{
     const r=length(x,y)+.015, a=atan2(y,x), u=p.density*a/tau+p.twist*log(r)+t;
     return .1+.47*pow(wave(u),4)+.39*pow(wave(log(r)*3-.22*cos(u*tau)),8);
   });
-  register("metaball-lagoon","Összeolvadó lagúnák","Mezők","Inverz négyzetes pontforrások összegének szintfelületein lágy szigetek születnek.",[density(7,3,14),param("radius","Forrássugár",.08,.38,.2,"A pontforrások relatív vonzástartománya.")],(p,s)=>{
+  register("metaball-lagoon","Merging Lagoons","Fields","Contours of overlapping inverse-square fields form soft islands.",[density(7,3,14),param("radius","Source radius",.08,.38,.2,"Relative reach of each point source.")],(p,s)=>{
     const blobs=Array.from({length:p.density},(_,i)=>({
       x:2.5*hash(i,29,s)-1.25,y:1.75*hash(i,41,s)-.875,
       mass:(.45+hash(i,71,s))*p.radius*p.radius
@@ -122,7 +122,7 @@
       return .06+.6*level+.26*exp(-abs(level-.56)*31)+.07*wave(level*4);
     };
   });
-  register("glass-cells","Ólomüveg","Geometria","A Voronoi-cellák középpontja színt, két szomszéd távolságkülönbsége élt ad.",[scale(3.9),band(.12)],(p,s)=>(x,y)=>{
+  register("glass-cells","Stained Glass","Geometry","Voronoi cell centers set the colors. Distance differences define the edges.",[scale(3.9),band(.12)],(p,s)=>(x,y)=>{
     const u=x*p.scale,v=y*p.scale,i=floor(u),j=floor(v);let first=Infinity,second=Infinity,tone=0;
     for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
       const a=i+dx,b=j+dy,ex=a+.13+.74*hash(a,b,s)-u,ey=b+.13+.74*hash(a,b,s+1)-v;
@@ -131,52 +131,52 @@
     }
     return .04+smooth(clamp((sqrt(second)-sqrt(first))/p.width))*(.22+.58*tone+.12*sqrt(first));
   });
-  register("halftone-screen","Pontszita","Nyomat","Forgatott pontszitán a helyi zaj amplitúdója változtatja a pontméretet.",[density(14,4,32),scale(2)],(p,s)=>(x,y)=>{
+  register("halftone-screen","Halftone Screen","Print","Local noise sets dot size on a rotated screen.",[density(14,4,32),scale(2)],(p,s)=>(x,y)=>{
     const weight=fbm(x*p.scale,y*p.scale,s),dx=fract(x*p.density)-.5,dy=fract(y*p.density)-.5;
     return .08+(.48+.42*weight)*smooth(clamp((.14+.43*weight-length(dx,dy))*22+.5));
   });
-  register("caustic-network","Fényháló","Optika","Két interferáló hullámfelület közös szintvonalai fényhálót alkotnak.",[scale(3.8),band(.1)],(p,s,t)=>(x,y)=>{
+  register("caustic-network","Caustic Network","Optics","Two interfering wave surfaces share a network of bright contours.",[scale(3.8),band(.1)],(p,s,t)=>(x,y)=>{
     const a=x*p.scale,b=y*p.scale,v=sin(2.2*a+t+sin(b*1.6))+cos(2*b-t+sin(a*1.7));
     return .08+.66*exp(-abs(v)/p.width)+.21*exp(-abs(v)/(.5+p.width));
   });
-  register("gabor-weave","Gábor-szövet","Mezők","Lokális, Gauss-burkolójú síkhullámok átlapolt iránymezője.",[scale(2.9),density(4,1,10)],(p,s)=>(x,y)=>{
+  register("gabor-weave","Gabor Weave","Fields","Overlapping plane waves with local Gaussian envelopes form a directional field.",[scale(2.9),density(4,1,10)],(p,s)=>(x,y)=>{
     const u=x*p.scale,v=y*p.scale,ix=floor(u),iy=floor(v);let z=0;
     for(let j=iy-1;j<=iy+1;j++)for(let i=ix-1;i<=ix+1;i++){
       const dx=u-i-.5,dy=v-j-.5,a=hash(i,j,s)*tau;
       z+=exp(-3.1*(dx*dx+dy*dy))*cos(p.density*(dx*cos(a)+dy*sin(a))*tau);
     }return .5+.48*z;
   });
-  register("saddle-grid","Nyeregfelület","Geometria","Hiperbolikus szorzatmező és nyeregvonalak optikai rácsa.",[scale(4),band(.16)],(p,s,t)=>(x,y)=>{
+  register("saddle-grid","Saddle Surface","Geometry","A hyperbolic product field and saddle contours form an optical grid.",[scale(4),band(.16)],(p,s,t)=>(x,y)=>{
     const u=(x+.18*cos(t))*(y+.17*sin(t))*p.scale*2, d=abs(fract(u)-.5);
     return .13+.56*exp(-d*d/(p.width*p.width))+.24*wave(x*x-y*y+t);
   });
-  register("spiral-galaxy","Spirálgalaxis","Kozmosz","Logaritmikus spirálkarokban koncentrálódó csillagközi por, sűrű galaktikus maggal.",[density(3,2,7),param("twist","Kartorzió",1,7,3.8,"A spirálkarok szöge a galaktikus középpont körül.")],(p,s,t)=>(x,y)=>{
+  register("spiral-galaxy","Spiral Galaxy","Cosmos","Interstellar dust gathers in logarithmic arms around a dense core.",[density(3,2,7),param("twist","Arm twist",1,7,3.8,"Winding angle of the arms around the galactic center.")],(p,s,t)=>(x,y)=>{
     const r=length(x,y*1.4)+.015,theta=atan2(y*1.4,x), dust=fbm(6*x,6*y,s);
     const arm=pow(wave((theta*p.density-p.twist*log(r)*2+t)/tau+.23*dust),3);
     return .04+.69*exp(-1.6*r)*arm*(.4+dust)+.68*exp(-8*r)+.18*pow(noise(x*270,y*270,s),12);
   });
-  register("egg-carton","Dombormetszet","Geometria","Periodikus domborzat normálvektorának megvilágítása, kontúrbeütéssel.",[scale(2.1),param("height","Domborítás",.2,5,2.2,"A normál meredekségének erősítése.")],(p,s,t)=>(x,y)=>{
+  register("egg-carton","Relief Print","Geometry","Light on a periodic relief surface brings out its contours.",[scale(2.1),param("height","Relief depth",.2,5,2.2,"Strength of the surface slope.")],(p,s,t)=>(x,y)=>{
     const a=x*p.scale*Math.PI,b=y*p.scale*Math.PI,dx=p.height*cos(a)*sin(b),dy=p.height*sin(a)*cos(b);
     const lit=(.8+dx*cos(t)+dy*sin(t))/sqrt(1+dx*dx+dy*dy);
     return .31+.43*lit+.15*pow(.5+.5*sin(a)*sin(b),5);
   });
-  register("quasicrystal","Kvázikristály","Optika","Egyenletesen forgatott síkhullámok összege aperiodikus rozettákat épít.",[density(5,3,11),scale(4.2)],(p,s,t)=>{
+  register("quasicrystal","Quasicrystal","Optics","Evenly rotated plane waves build aperiodic rosettes.",[density(5,3,11),scale(4.2)],(p,s,t)=>{
     const axes=Array.from({length:p.density},(_,i)=>[cos(i*Math.PI/p.density),sin(i*Math.PI/p.density)]);
     return(x,y)=>{let z=0;for(const [a,b] of axes)z+=cos((a*x+b*y)*p.scale*tau+t);
       return .5+.45*sin(z*.95);};
   });
-  register("mandelbrot-coast","Mandelbrot-partvidék","Fraktál","A z²+c leképezés szökésideje a fő kardioid peremén.",[param("zoom","Nagyítás",.65,7,1.1,"A komplex sík kivágásának nagyítása."),param("bands","Sávritmus",.05,.48,.23,"A szökésidő színskálájának periódusa.")],(p,s,t)=>(x,y)=>{
+  register("mandelbrot-coast","Mandelbrot Coast","Fractals","Escape times of the z²+c map near the main cardioid.",[param("zoom","Zoom",.65,7,1.1,"Magnification of the complex-plane view."),param("bands","Band spacing",.05,.48,.23,"Period of the escape-time color scale.")],(p,s,t)=>(x,y)=>{
     const cx=-.58+x*1.12/p.zoom+.05*cos(t),cy=y*1.12/p.zoom+.05*sin(t);
     let a=0,b=0,r=0,i=0;
     while(i<58&&r<64){const aa=a*a-b*b+cx;b=2*a*b+cy;a=aa;r=a*a+b*b;i++;}
     return i===58?.045:.2+.76*wave(log(i+2-log(log(r))/Math.LN2)*p.bands*2.7);
   });
-  register("julia-filaments","Julia-szálak","Fraktál","Rögzített komplex állandóhoz tartozó pályák szökésidejéből színezett filamentumok.",[param("real","Valós komponens",-.92,-.28,-.73,"A komplex állandó valós része."),param("imag","Képzetes komponens",.06,.55,.19,"A komplex állandó képzetes része.")],(p,s,t)=>(x,y)=>{
+  register("julia-filaments","Julia Filaments","Fractals","Escape times for a fixed complex constant reveal colored filaments.",[param("real","Real component",-.92,-.28,-.73,"Real part of the complex constant."),param("imag","Imaginary component",.06,.55,.19,"Imaginary part of the complex constant.")],(p,s,t)=>(x,y)=>{
     let a=x*1.22,b=y*1.22,r=0,i=0,trap=3;
     while(i<46&&r<36){const aa=a*a-b*b+p.real;b=2*a*b+p.imag;a=aa;r=a*a+b*b;trap=Math.min(trap,abs(b));i++;}
     return i===46?.08+.3*exp(-15*trap):.19+.7*wave(log(i+2-log(log(r))/2)*.57+t*.1);
   });
-  register("inversion-garden","Inverziókert","Fraktál","Hajtások és körinverzió ismétlése többszintű, virágszerű korongokat eredményez.",[density(5,2,9),param("offset","Eltolás",.48,1.35,.86,"A tükröző hajtás tengelye.")],(p,s,t)=>(x,y)=>{
+  register("inversion-garden","Inversion Garden","Fractals","Repeated folds and circle inversions build layered floral discs.",[density(5,2,9),param("offset","Offset",.48,1.35,.86,"Axis of the mirror fold.")],(p,s,t)=>(x,y)=>{
     let trap=1;
     for(let i=0;i<p.density;i++){
       const r=Math.max(.07,x*x+y*y),a=abs(x)/r-p.offset,b=abs(y)/r-.66;
@@ -200,10 +200,10 @@
     }
   }
 
-  register("gray-scott","Reakciókert","Szimuláció",
-    "Két diffundáló anyag reakciója foltokat, osztódó szigeteket és labirintusokat növeszt.",
-    [param("morphology","Reakcióarány",0,1,.6,"A betáplálás és a lebomlás együttes változtatása."),
-     param("steps","Fejlődési idő",80,960,480,"Az induló foltoktól számított szimulációs lépések száma.",10),
+  register("gray-scott","Reaction Garden","Simulation",
+    "Two reacting and diffusing substances grow spots, dividing islands and labyrinths.",
+    [param("morphology","Reaction balance",0,1,.6,"Adjust feed and decay together."),
+     param("steps","Growth time",80,960,480,"Simulation steps since the initial spots.",10),
      scale(1,.55,2)], (p,seed)=>{
       const size=64, mask=size-1;
       let u=new Float32Array(size*size).fill(1), v=new Float32Array(size*size);
@@ -234,10 +234,10 @@
         return .035+.91*smooth(clamp(b*2.35));
       };
     });
-  register("moire-grid","Moiré-rács","Optika",
-    "Két egymáson elforgatott négyzetrács finom vonalai széles interferenciasávokat rajzolnak.",
+  register("moire-grid","Moiré Grid","Optics",
+    "Two rotated square grids create broad interference bands from fine lines.",
     [density(12,6,24),
-     param("angle","Szögkülönbség",2,22,8,"A két négyzetrács tengelye közötti szög fokban.",.5)],
+     param("angle","Angle difference",2,22,8,"Angle between the two grid axes in degrees.",.5)],
     (p,seed,phase)=>{
       const angle=p.angle*tau/360, frequency=p.density*tau;
       const u=frequency*cos(angle), v=frequency*sin(angle);
@@ -253,11 +253,11 @@
   function orbitTrapDistance(x,y,radius,straightness) {
     return mix(abs(length(x,y)-radius),abs(y-radius),straightness);
   }
-  register("orbit-trap","Pályacsapda","Fraktál",
-    "A komplex pályák körhöz vagy egyeneshez legközelebbi pontjai kirajzolják a fraktál szálait.",
-    [param("radius","Csapda helye",.12,.9,.42,"A kör sugara, illetve az egyenes függőleges távolsága a középponttól."),
-     param("straightness","Csapda alakja",0,1,.28,"Nullánál kör, egynél vízszintes egyenes, közben a két távolság keveréke."),
-     param("zoom","Nagyítás",.75,2.1,1.15,"A komplex sík kivágásának nagyítása.")],(p,seed,phase)=>{
+  register("orbit-trap","Orbit Trap","Fractals",
+    "Near passes of a complex orbit to a circle or line trace the fractal filaments.",
+    [param("radius","Trap position",.12,.9,.42,"Circle radius or vertical offset of the line from the center."),
+     param("straightness","Trap shape",0,1,.28,"Zero uses a circle, one uses a horizontal line. Intermediate values blend the distances."),
+     param("zoom","Zoom",.75,2.1,1.15,"Magnification of the complex-plane view.")],(p,seed,phase)=>{
       const real=-.76+.06*cos(phase), imag=.14+.055*sin(phase), unit=1.28/p.zoom;
       return (x,y)=>{
         let a=x*unit, b=y*unit, nearest=Infinity, hitStep=0;
@@ -281,8 +281,8 @@
     return mix(mix(grid[top+left],grid[top+right],fract(x)),
       mix(grid[bottom+left],grid[bottom+right],fract(x)),fract(y));
   }
-  const spread=(value=.85)=>param('zoom','Nagyítás',.55,1.8,value,'A kiszámított pálya vagy rács nagyítása.');
-  const iterations=param('samples','Pályapontok',12000,100000,48000,'A tranziens elhagyása után kirajzolt pályapontok száma.',1000);
+  const spread=(value=.85)=>param('zoom','Zoom',.55,1.8,value,'Magnification of the simulated orbit or grid.');
+  const iterations=param('samples','Orbit points',12000,100000,48000,'Number of orbit points plotted after the initial transient.',1000);
   function orbitDensity(p,seed,advance,project,kick=0) {
     const size=256, counts=new Float32Array(size*size);
     let point=[.08+.07*hash(1,7,seed),.05+.06*hash(2,7,seed),.09];
@@ -318,22 +318,22 @@
     }
     return (x,y)=>.025+.94*(1-exp(-1.16*sqrt(Math.max(0,gain*sampleGrid(counts,size,128+120*x,128+120*y,false)))));
   }
-  register('rossler-coil','Rössler-tekercs','Szimuláció','A Rössler-rendszer spirális pályájának ferde vetülete.',[spread(.81),param('drive','Visszacsatolás',4.8,6.2,5.7,'A harmadik állapot csillapítása.'),iterations],(p,s)=>orbitDensity(p,s,
+  register('rossler-coil','Rössler Coil','Simulation','Oblique projection of the spiral trajectory of the Rössler system.',[spread(.81),param('drive','Feedback',4.8,6.2,5.7,'Damping of the third state variable.'),iterations],(p,s)=>orbitDensity(p,s,
     (x,y,z)=>[x+.035*(-y-z),y+.035*(x+.2*y),z+.035*(.2+z*(x-p.drive))],
     (x,y,z)=>[(x+.15*z)/10,(y-.35*z)/12],1));
-  register('henon-fold','Hénon-hajtás','Szimuláció','Egy másodfokú diszkrét leképezés egymásba ágyazott pályaágai.',[spread(.77),param('fold','Hajtás',1.25,1.4,1.4,'A négyzetes tag együtthatója.'),param('ink','Vonalvastagság',1,12,4,'A sűrűségi rács simítási sugara.',1)],(p,s)=>orbitDensity({...p,samples:42000},s,
+  register('henon-fold','Hénon Fold','Simulation','A quadratic discrete map creates nested orbit branches.',[spread(.77),param('fold','Fold',1.25,1.4,1.4,'Coefficient of the quadratic term.'),param('ink','Line width',1,12,4,'Smoothing radius of the density grid.',1)],(p,s)=>orbitDensity({...p,samples:42000},s,
     (x,y)=>[1-p.fold*x*x+y,.3*x],(x,y)=>[x*.74,-y*2.35+.23*x],1.7));
-  register('ikeda-knot','Ikeda-csomó','Szimuláció','Intenzitásfüggő fázissal elfordított üregrezonátor-leképezés.',[spread(.82),param('drive','Visszacsatolás',.83,.92,.89,'A visszatérő mező amplitúdója.'),iterations],(p,s)=>orbitDensity(p,s,
+  register('ikeda-knot','Ikeda Knot','Simulation','An optical cavity map rotates the field by an intensity-dependent phase.',[spread(.82),param('drive','Feedback',.83,.92,.89,'Amplitude of the returning field.'),iterations],(p,s)=>orbitDensity(p,s,
     (x,y)=>{
       if(x*x+y*y>9) return [.12,.07,0];
       const a=.4-6/(1+x*x+y*y);
       return [1+p.drive*(x*cos(a)-y*sin(a)),p.drive*(x*sin(a)+y*cos(a)),0];
     },
     (x,y)=>[(x-.53)*.94,(y+.31)*.86],1.4));
-  register('dejong-smoke','De Jong-füst','Szimuláció','Szinusz- és koszinuszleképezés sűrű pályafelhője.',[spread(.92),param('twist','Csavarás',1.6,2.1,1.83,'Az egyik szinusz visszacsatolása.'),iterations],(p,s)=>orbitDensity(p,s,
+  register('dejong-smoke','De Jong Smoke','Simulation','Sine and cosine maps build a dense cloud of orbit points.',[spread(.92),param('twist','Torsion',1.6,2.1,1.83,'Feedback of one sine term.'),iterations],(p,s)=>orbitDensity(p,s,
     (x,y)=>[sin(p.twist*y)-cos(-1.91*x),sin(1.47*x)-cos(1.64*y),0],(x,y)=>[x*.5,y*.5],1));
 
-  const age=(value=180,max=360)=>param('steps','Fejlődési idő',40,max,value,'A diszkrét szimuláció lépéseinek száma.',10);
+  const age=(value=180,max=360)=>param('steps','Growth time',40,max,value,'Number of discrete simulation steps.',10);
   function reactionGrid(p,seed,model) {
     const size=64, mask=size-1, length=size*size;
     let u=new Float32Array(length), v=new Float32Array(length);
@@ -357,24 +357,24 @@
     return (x,y)=>sampleGrid(u,size,x*22/p.zoom+32,y*22/p.zoom+32,true);
   }
   const signed=x=>Math.max(-2,Math.min(2,x));
-  register('turing-activator','Turing-bőr','Szimuláció','Köbös aktivátor és gyorsabban diffundáló inhibitor alakít ki csíkokat és foltokat.',[spread(1),param('steps','Fejlődési idő',10,600,230,'A diszkrét szimuláció lépéseinek száma.',10),param('gain','Aktiváció',.67,.85,.77,'Az aktivátor lineáris önvisszacsatolása.')],(p,s)=>reactionGrid(p,s,{
+  register('turing-activator','Turing Skin','Simulation','A cubic activator and faster-diffusing inhibitor produce stripes and spots.',[spread(1),param('steps','Growth time',10,600,230,'Number of discrete simulation steps.',10),param('gain','Activation',.67,.85,.77,'Linear self-feedback of the activator.')],(p,s)=>reactionGrid(p,s,{
     start:(n,g)=>[.14*n+.23*g,.08*g],du:.023,dv:.185,limit:signed,
     activate:(a,b)=>.45*(p.gain*a-b-a*a*a+.025),inhibit:(a,b)=>.45*(.55*a-.62*b),
     light:(a)=>.09+.84*smooth(clamp(.5+a*1.6))
   }));
-  register('brusselator-cells','Brüsszelátor','Szimuláció','Autokatalitikus A + U²V reakció által létrehozott diffúziós sejtminta.',[spread(1.04),age(420,650),param('feed','Betáplálás',1.74,2.04,1.92,'A Brüsszelátor B paramétere.')],(p,s)=>reactionGrid(p,s,{
+  register('brusselator-cells','Brusselator','Simulation','The autocatalytic A + U²V reaction produces a cellular diffusion pattern.',[spread(1.04),age(420,650),param('feed','Feed',1.74,2.04,1.92,'The B parameter of the Brusselator.')],(p,s)=>reactionGrid(p,s,{
     start:(n,g)=>[1+.23*n+.25*g,p.feed-.13*n],du:.017,dv:.22,limit:x=>Math.max(0,Math.min(5,x)),
     activate:(a,b)=>.2*(1-(p.feed+1)*a+a*a*b),inhibit:(a,b)=>.2*(p.feed*a-a*a*b),
     light:(a)=>.065+.88*smooth(clamp((a-.55)*1.12))
   }));
-  register('excitable-waves','Ingerülethullám','Szimuláció','FitzHugh–Nagumo típusú ingerlékeny közeg rövid impulzusokból terjedő frontokkal.',[spread(1),age(80,240),param('recovery','Regeneráció',.18,.47,.3,'A lassú változó visszatérési üteme.')],(p,s)=>reactionGrid(p,s,{
+  register('excitable-waves','Excitable Waves','Simulation','Brief pulses propagate through a FitzHugh–Nagumo excitable medium.',[spread(1),age(80,240),param('recovery','Recovery',.18,.47,.3,'Return rate of the slow variable.')],(p,s)=>reactionGrid(p,s,{
     start:(n,g,x,y,seed)=>[n>.24+.09*sin(y*.3) ? 1.15 : -.98, -.49+.52*(noise(x*.085,y*.085,seed+7)-.5)],
     du:.18,dv:.012,limit:signed,
     activate:(a,b)=>.25*(a-a*a*a/3-b+.17),inhibit:(a,b)=>.105*(a+.58-p.recovery*b),
     light:(a,b)=>.07+.62*smooth(clamp((a+1)*.52))+.28*wave(b*.6+.15)
   }));
 
-  register('snowflake-front','Hókristályfront','Ásvány','Hatirányú jégfront növekszik egy szomszédsági küszöbökkel szabályozott rácson.',[spread(.96),age(60,80),param('branch','Elágazás',.25,.84,.65,'A magányos peremsejtek növekedési hajlama.')],(p,s)=>{
+  register('snowflake-front','Snowflake Front','Mineral','A six-directional ice front grows on a grid governed by neighborhood thresholds.',[spread(.96),age(60,80),param('branch','Branching',.25,.84,.65,'Growth tendency of isolated edge cells.')],(p,s)=>{
     const size=128, grid=new Float32Array(size*size), next=new Float32Array(size*size);
     const dirs=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]];
     grid[64*size+64]=1;
@@ -402,8 +402,8 @@
       return .035+.93*sampleGrid(grid,size,q+64,r+64,false);
     };
   });
-  const facets=(value=8)=>param('facets','Kristályirányok',4,12,value,'A sokszög irányainak száma.',1);
-  register('faceted-nucleation','Kristályszemcsék','Ásvány','Anizotrop növekedési frontok találkoznak súlyozott magok között.',[scale(2.4,1.3,4.2),facets(6)],(p,s)=>{
+  const facets=(value=8)=>param('facets','Crystal directions',4,12,value,'Number of polygon directions.',1);
+  register('faceted-nucleation','Crystal Grains','Mineral','Anisotropic growth fronts meet between weighted seeds.',[scale(2.4,1.3,4.2),facets(6)],(p,s)=>{
     const grain=(dx,dy,a)=>{const t=atan2(dy,dx)-a;return length(dx,dy)*cos((fract(t*p.facets/tau+.5)-.5)*tau/p.facets);};
     return (x,y)=>{
       x*=p.scale;y*=p.scale;
@@ -416,7 +416,7 @@
       return .09+.59*(1-exp(-12*(second-first)))+.29*wave(4*first+.15*sin(angle));
     };
   });
-  register('dendritic-front','Dendritlemez','Ásvány','Szögletes frontból kinövő elágazó dendritek iterált sejtnövekedéssel.',[spread(1.12),age(70,90),param('bias','Irányultság',.22,.85,.62,'A tengelyirányú növekedés előnye.')],(p,s)=>{
+  register('dendritic-front','Dendritic Plate','Mineral','Iterated cell growth sends branching dendrites out from an angular front.',[spread(1.12),age(70,90),param('bias','Directional bias',.22,.85,.62,'Growth advantage along the axes.')],(p,s)=>{
     const size=128, grid=new Float32Array(size*size);let frontier=[64*size+64];grid[frontier[0]]=1;
     for(let t=1;t<=p.steps && frontier.length;t++){
       const grown=[];
@@ -433,7 +433,7 @@
     return (x,y)=>.025+.95*sampleGrid(grid,size,64+x*55/p.zoom,64+y*55/p.zoom,false);
   });
 
-  register('airy-aperture','Airy-korong','Optika','Kör alakú nyílás és gyűrűs maszkolás távoli diffrakciós képe.',[density(9,3,16),param('obstruction','Központi takarás',0,.78,.42,'A belső korong sugara a teljes nyílás arányában.')],(p,s,t)=>{
+  register('airy-aperture','Airy Disc','Optics','Far-field diffraction from a circular aperture with a central mask.',[density(9,3,16),param('obstruction','Central obstruction',0,.78,.42,'Inner disc radius relative to the aperture.')],(p,s,t)=>{
     function aperture(v) {
       // Angular quadrature of the circular aperture's Fourier transform.
       if(abs(v)<.0001)return 1;
@@ -450,11 +450,11 @@
       return .035+.94*(i>=2047?0:mix(table[i],table[i+1],q-i));
     };
   });
-  register('newton-film','Newton-gyűrűk','Optika','A görbült vékonyréteg változó vastagsága két visszavert hullámot interferáltat.',[density(11,4,22),param('tilt','Ékesség',0,.85,.35,'A lineáris vastagságváltozás a görbület mellett.')],(p,s,t)=>(x,y)=>{
+  register('newton-film','Newton Rings','Optics','Two reflected waves interfere as a curved thin film changes thickness.',[density(11,4,22),param('tilt','Wedge slope',0,.85,.35,'Linear thickness gradient in addition to the curvature.')],(p,s,t)=>(x,y)=>{
     const h=.68*x*x+1.12*y*y+p.tilt*(x*cos(t)+y*sin(t));
     return .09+.88*(.7*wave(p.density*h)+.3*wave(p.density*h*.82+.13));
   });
-  register('talbot-grating','Talbot-szőttes','Optika','Térfrekvenciák összegzése periodikus rács önleképezési távolságán.',[density(9,4,16),param('distance','Talbot-távolság',.12,1.25,.63,'A terjedési távolság a rács önleképezési hosszában.')],(p,s,t)=>{
+  register('talbot-grating','Talbot Weave','Optics','Spatial frequencies combine at the self-imaging distance of a periodic grating.',[density(9,4,16),param('distance','Talbot distance',.12,1.25,.63,'Propagation distance in units of the self-imaging length.')],(p,s,t)=>{
     const phases=Array.from({length:7},(_,i)=>-Math.PI*i*i*p.distance);
     return (x,y)=>{
       let a=.34,b=0;
@@ -466,18 +466,18 @@
       return .055+.9*(1-exp(-1.35*(a*a+b*b)));
     };
   });
-  register('moire-zone','Zónalemez-verés','Optika','Két négyzetes fázisú zónalemez szorzata hajlított verési sávokat rajzol.',[density(12,5,20),param('offset','Lemezeltolás',.06,.7,.28,'A két zónalemez középpontjának távolsága.')],(p,s,t)=>(x,y)=>{
+  register('moire-zone','Zone Plate Beats','Optics','Two quadratic-phase zone plates produce curved beat bands.',[density(12,5,20),param('offset','Plate offset',.06,.7,.28,'Distance between the centers of the zone plates.')],(p,s,t)=>(x,y)=>{
     const dx=p.offset*cos(t),dy=p.offset*sin(t);
     const a=p.density*(x*x+y*y), b=p.density*(.82*(x-dx)**2+1.2*(y-dy)**2);
     return .06+.66*wave(a-b)+.22*wave(a)*wave(b);
   });
-  register('polarized-stress','Feszültségoptika','Optika','Egy terhelt minta feszültségtengelyei és retardációja keresztezett polarizátorok között.',[density(9,3,17),param('load','Terhelési távolság',.22,.9,.57,'A pozitív és negatív feszültségforrás közötti távolság fele.')],(p,s,t)=>(x,y)=>{
+  register('polarized-stress','Photoelastic Stress','Optics','Stress axes and retardation in a loaded sample viewed through crossed polarizers.',[density(9,3,17),param('load','Load spacing',.22,.9,.57,'Half the distance between the positive and negative stress sources.')],(p,s,t)=>(x,y)=>{
     const ax=x-p.load, bx=x+p.load, a=1/(.045+ax*ax+y*y), b=1/(.045+bx*bx+y*y);
     const u=ax*a-bx*b,v=y*(a-b), direction=sin(2*atan2(v,u)+t);
     return .05+.9*direction*direction*wave(p.density*.095*length(u,v));
   });
 
-  register('mycelial-flow','Micéliumáram','Organikus','Keltetett részecskék divergenciamentes, zajból számolt mezőben hagynak szálakat.',[spread(.91),param('flow','Áramlási lépték',1.2,5.4,2.8,'A zajból származtatott sebességmező celláinak száma.'),param('trails','Szálak',400,2400,1300,'Egymástól független részecskenyomok száma.',100)],(p,s)=>{
+  register('mycelial-flow','Mycelium Flow','Organic','Particles leave threads in a divergence-free flow derived from noise.',[spread(.91),param('flow','Flow scale',1.2,5.4,2.8,'Number of cells in the noise-derived velocity field.'),param('trails','Threads',400,2400,1300,'Number of independent particle trails.',100)],(p,s)=>{
     const size=256, grid=new Float32Array(size*size);
     for(let i=0;i<p.trails;i++){
       let x=2.2*(hash(i,1,s)-.5), y=2.2*(hash(i,2,s)-.5);
@@ -493,7 +493,7 @@
     }
     return (x,y)=>.035+.92*(1-exp(-1.1*sampleGrid(grid,size,128+115*x/p.zoom,128+115*y/p.zoom,false)));
   });
-  register('leaf-venation','Levélerezet','Organikus','Hajlított főérből leágazó rekurzívan ritkuló oldalerek és levélszél.',[density(8,4,14),warp(.55)],(p,s,t)=>(x,y)=>{
+  register('leaf-venation','Leaf Veins','Organic','Successively finer veins branch from a curved midrib toward the leaf margin.',[density(8,4,14),warp(.55)],(p,s,t)=>(x,y)=>{
     const yy=y+.12, xx=x+.12*sin(2.4*yy+t), edge=.76*sin(Math.PI*clamp((yy+1)*.49));
     const a=abs(xx), b=yy+.72*a+.19*p.warp*sin(9*a+t);
     const side=abs(fract(b*p.density*.48)-.5);
@@ -502,7 +502,7 @@
     const inside=smooth(clamp(36*(edge-a)));
     return .035+inside*(.20+.49*veins+.13*mesh+.09*noise(x*32,y*32,s))+.13*exp(-1450*(edge-a)**2);
   });
-  register('cell-membranes','Sejthártyák','Organikus','Lágy minimumot közelítő sejtfalakba ágyazott magok és sejtközötti hártyák.',[scale(3,1.7,5.5),warp(.38)],(p,s)=>(x,y)=>{
+  register('cell-membranes','Cell Membranes','Organic','Nuclei sit inside soft cell walls separated by thin membranes.',[scale(3,1.7,5.5),warp(.38)],(p,s)=>(x,y)=>{
     const u=x*p.scale+p.warp*(noise(x*2.1,y*2.1,s)-.5),v=y*p.scale+p.warp*(noise(x*2.1,y*2.1,s+1)-.5);
     const ix=floor(u),iy=floor(v);let total=0,strongest=0;
     for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
@@ -512,19 +512,19 @@
     const membrane=clamp(2.5*(1-strongest/(total||1)));
     return .065+.59*membrane*membrane+.29*pow(strongest,4);
   });
-  register('lichen-colonies','Zuzmótelepek','Organikus','Többléptékű zaj küszöbmezője szemcsés, körben növekvő telepszélekkel.',[scale(4.1,1.5,7.5),param('coverage','Borítottság',.33,.68,.5,'Az alacsonyabb érték több telepet enged meg.')],(p,s)=>(x,y)=>{
+  register('lichen-colonies','Lichen Colonies','Organic','Thresholded noise at several scales creates colonies with grainy circular margins.',[scale(4.1,1.5,7.5),param('coverage','Coverage',.33,.68,.5,'Lower values allow more colonies.')],(p,s)=>(x,y)=>{
     const z=fbm(x*p.scale,y*p.scale,s), age=z-p.coverage+.085*(noise(x*24,y*24,s+8)-.5);
     const cover=smooth(clamp(age*25));
     return .07+.51*cover+.34*exp(-1600*(age-.025)**2)+.07*noise(x*75,y*75,s);
   });
-  register('siphonophore','Szifonofóra','Organikus','Ívelt testtengelyre illesztett áttetsző, bordázott kamrák.',[density(10,4,16),warp(.75)],(p,s,t)=>(x,y)=>{
+  register('siphonophore','Siphonophore','Organic','Translucent ribbed chambers follow a curved body axis.',[density(10,4,16),warp(.75)],(p,s,t)=>(x,y)=>{
     const yy=y+.07*cos(t), axis=.26*p.warp*sin(4*yy+t), a=x-axis;
     const q=(yy+.94)*p.density*.53, i=floor(q), dx=a-.10*sin(i*.9+t);
     const outline=(.34+.16*sin(i*.55+t))*Math.max(.18,1-abs(yy*.95));
     const r=length(dx/outline,2.16*(fract(q)-.5)), skin=exp(-95*(r-.76)**2);
     return .04+exp(-pow(yy/.98,10))*(.5*skin+.36*exp(-2.8*r*r)*wave(6*r+.36*i)+.3*exp(-115*a*a));
   });
-  if (typeof module!=="undefined" && module.exports) module.exports={stepGrayScott,orbitTrapDistance};
+  if (typeof module!=="undefined" && module.exports) module.exports={stepGrayScott,orbitTrapDistance,burningShipOrbit,newtonBasin};
   // Scan-convert the foreground leaves in image space so the CPU preview and PNG
   // strips use identical geometry, including the edges of a partially drawn leaf.
   function palmSilhouette(x, y, height, lean, seed) {
@@ -683,18 +683,66 @@
       ctx.putImageData(image,x0,y0);
     };
   }
-  entries.push({id:'synthwave-outrun',name:'Synthwave / Outrun',category:'Tájak',
+  entries.push({id:'synthwave-outrun',name:'Synthwave / Outrun',category:'Landscapes',
     defaultPalette:'outrun-sunset',defaultPresetName:'Neon Sunset',
-    description:'Csíkos napkorong a hegygerincek fölött, izzó perspektívarács és pálmasziluettek.',
+    description:'A striped sun above mountain ridges, a glowing perspective grid and palm silhouettes.',
     params:[
-      param('horizon','Horizont',.36,.77,.62,'A látóhatár helye a kép felső szélétől mérve.'),
-      param('sun','Napkorong',.085,.33,.23,'A nap sugara a rövidebb képszélhez arányítva.',.005),
-      param('glow','Fénylés',0,1,.75,'A légköri fényudvar és a neonvonalak ragyogása.'),
-      param('grid','Rácsosztás',.18,.64,.36,'A perspektívarács hosszirányú és keresztirányú osztása.'),
-      param('road','Országút',0,1,.0,'A sötét útpálya szélessége. Nullánál a rács megszakítás nélkül fut.'),
-      param('palms','Pálmák',0,1,0,'A sziluettek mérete. Nullánál a kép előtere nyitott.')
+      param('horizon','Horizon',.36,.77,.62,'Horizon position measured from the top of the image.'),
+      param('sun','Sun disc',.085,.33,.23,'Solar radius relative to the shorter image edge.',.005),
+      param('glow','Glow',0,1,.75,'Intensity of the atmospheric halo and neon lines.'),
+      param('grid','Grid spacing',.18,.64,.36,'Longitudinal and transverse divisions of the perspective grid.'),
+      param('road','Highway',0,1,.0,'Width of the dark road. At zero the grid runs continuously.'),
+      param('palms','Palms',0,1,0,'Silhouette size. At zero the foreground stays open.')
     ],prepareRaster:prepareOutrun,
     render(ctx,w,h,p,seed,colors){prepareOutrun(p,seed,colors)(ctx,w,h);}
   });
+  function burningShipOrbit(cx,cy,limit) {
+    let x=0, y=0, radiusSquared=0, steps=0;
+    while (steps<limit && radiusSquared<=16) {
+      const nextX=x*x-y*y+cx;
+      y=2*abs(x*y)+cy;
+      x=nextX;
+      radiusSquared=x*x+y*y;
+      steps++;
+    }
+    return {x,y,radiusSquared,steps};
+  }
+  register('burning-ship','Burning Ship','Fractals',
+    'Folded complex orbits carve dark hulls and branching masts into escape-time contours.',
+    [param('zoom','Magnification',.65,7,1.3,'Move from the full hull into the antenna near its bow.'),
+     param('bands','Contour frequency',.08,.75,.32,'Set the spacing between escape-time contours.')],
+    p=>(x,y)=>{
+      const cx=-1.73+(x+.4)/p.zoom, cy=-.045+(y-.34)/p.zoom;
+      const orbit=burningShipOrbit(cx,cy,72);
+      if (orbit.radiusSquared<=16) return .028;
+      const escape=orbit.steps+1-Math.log2(.5*log(orbit.radiusSquared));
+      return .12+.58*(1-exp(-escape*.14))+.26*wave(escape*p.bands);
+    });
+
+  // One unit interval per cube root; the fraction shades convergence speed.
+  function newtonBasin(x,y,relaxation) {
+    const third=relaxation/3;
+    for (let step=0;step<40;step++) {
+      const root=x>abs(y)/Math.sqrt(3) ? 0 : y>=0 ? 1 : 2;
+      const dx=x-(root===0 ? 1 : -.5);
+      const dy=y-(root===0 ? 0 : root===1 ? Math.sqrt(3)/2 : -Math.sqrt(3)/2);
+      if (dx*dx+dy*dy<1e-8) return root+1-exp(-step*.12);
+      const squared=x*x+y*y;
+      if (squared<1e-16) break;
+      const inverse=third/(squared*squared);
+      const nextX=(1-third)*x+inverse*(x*x-y*y);
+      y=(1-third)*y-inverse*2*x*y;
+      x=nextX;
+    }
+    return -1;
+  }
+  register('newton-basins','Newton Basins','Fractals',
+    'Three cubic roots divide the plane into basins with interlocking boundaries.',
+    [param('relaxation','Relaxation',.55,1.6,1,'Scale each Newton step to change the basin boundaries.'),
+     param('zoom','Magnification',.55,4,1.1,'Magnify the boundary near the center of the three basins.')],
+    p=>(x,y)=>{
+      const value=newtonBasin(.055+1.55*x/p.zoom,-.018+1.55*y/p.zoom,p.relaxation);
+      return value<0 ? .015 : .05+.31*value;
+    });
   globalThis.EntropyGenerators.push(...entries);
 })();

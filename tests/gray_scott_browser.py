@@ -8,11 +8,11 @@ with sync_playwright() as pw:
         page = browser.new_page()
         page.goto((Path(__file__).resolve().parents[1] / "Entropy-Studio.html").as_uri())
         page.wait_for_function("document.getElementById('dimensions').textContent.length > 0")
-        page.locator("#search").fill("Reakciókert")
+        page.locator("#search").fill("Reaction Garden")
         page.locator('[data-gen="gray-scott"]').click()
-        expect(page.locator("#artName")).to_have_text("Reakciókert")
+        expect(page.locator("#artName")).to_have_text("Reaction Garden")
         expect(page.locator("#presets button")).to_have_count(3)
-        page.locator("#presets button").filter(has_text="Koralltelep").click()
+        page.locator("#presets button").filter(has_text="Coral Colony").click()
         expected = page.evaluate("""() => {
             const {state} = StudioModel.presets('gray-scott')[1];
             const g = EntropyGenerators.find(entry => entry.id === state.generator);

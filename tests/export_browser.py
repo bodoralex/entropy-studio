@@ -39,7 +39,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         assert download.value.failure() is None
         return path.read_bytes()
     def close():
-        page.get_by_role('button',name='Bezárás').click()
+        page.get_by_role('button',name='Close').click()
     show()
     assert page.locator('[name=width]').input_value() == '1920'
     assert page.locator('[name=height]').input_value() == '1280'
@@ -73,7 +73,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     page.locator('[name=count]').fill('1000')
     page.locator('button[type=submit]').click()
     page.locator('[data-stop]').click()
-    page.locator('output').get_by_text('Az export megszakítva.').wait_for()
+    page.locator('output').get_by_text('Export canceled.').wait_for()
     assert not aborted_downloads
     page.remove_listener('download', record_download)
     vector_zip = image('svg',160,100,3)
@@ -95,7 +95,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     page.locator('[name=aspect]').select_option('1.7777777777777777')
     page.locator('button[type=submit]').click()
     page.locator('[data-stop]').click()
-    page.locator('output').get_by_text('Az export megszakítva.').wait_for()
+    page.locator('output').get_by_text('Export canceled.').wait_for()
     # Long, shallow raster triggers streamed PNG while keeping the pixel count small.
     streamed=Image.open(io.BytesIO(image('png',9000,13))).convert('RGBA')
     snapshot=page.evaluate("""() => {

@@ -14,14 +14,14 @@ with sync_playwright() as pw:
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto((root/'Entropy-Studio.html').as_uri())
-        page.get_by_label('Vizuális világ', exact=True).select_option('synthwave-outrun')
-        palette = page.get_by_label('Színpaletta', exact=True)
+        page.get_by_label('Visual world', exact=True).select_option('synthwave-outrun')
+        palette = page.get_by_label('Color palette', exact=True)
         expect(palette).to_have_value('outrun-sunset')
         def choose(name):
             page.locator('#browsePresets').press('Enter')
-            dialog = page.get_by_role('dialog', name='Presetböngésző')
+            dialog = page.get_by_role('dialog', name='Preset browser')
             dialog.get_by_role('searchbox').fill('synthwave outrun')
-            expect(dialog.get_by_role('status')).to_have_text('3 preset')
+            expect(dialog.get_by_role('status')).to_have_text('3 presets')
             dialog.get_by_role('button', name=name, exact=False).press('Enter')
             expect(page.locator('#artName')).to_have_text('Synthwave / Outrun')
 
@@ -42,7 +42,7 @@ with sync_playwright() as pw:
                 return c.toDataURL()===art.toDataURL();
             }""",arg=state)
 
-        for label in ['Horizont zárolása','Seed zárolása','Szín 2 zárolása']:
+        for label in ['Horizon lock','Seed lock','Color 2 lock']:
             page.get_by_label(label,exact=True).press('Space')
         choose('Midnight Highway')
         frozen = artwork()

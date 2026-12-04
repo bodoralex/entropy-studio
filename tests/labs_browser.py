@@ -23,40 +23,51 @@ with tempfile.TemporaryDirectory() as temporary, sync_playwright() as pw:
     def btn(name):
         return page.get_by_role('button',name=name,exact=True)
     lab('gallery')
-    page.get_by_label('Mű címe').fill('Tanulmány')
-    btn('Mentés a galériába').click()
-    assert page.get_by_text('Tanulmány',exact=True).count()==1
-    page.get_by_label('Keresés a galériában').fill('zzz')
-    assert page.get_by_text('Nincs találat.',exact=True).count()==1
-    page.get_by_label('Keresés a galériában').fill('')
-    btn('Törlés').click()
-    btn('Törlés visszavonása').click()
-    btn('Megnyitás').click()
+    page.get_by_label('Artwork title').fill('Tanulmány')
+    btn('Save to gallery').click()
+    assert page.locator('article').get_by_text('Tanulmány',exact=True).count()==1
+    page.get_by_label('Search gallery').fill('zzz')
+    assert page.get_by_text('No matches.',exact=True).count()==1
+    page.get_by_label('Search gallery').fill('')
+    btn('Delete').click()
+    btn('Undo deletion').click()
+    btn('Open').click()
     page.locator('dialog').wait_for(state='detached')
     lab('color')
-    page.get_by_text('Paletta szerkesztése és fájlműveletek').click()
+    page.get_by_text('Edit, import or export a palette').click()
     page.locator('input[type=color]').first.fill('#324455')
-    btn('Paletta alkalmazása').click()
+    btn('Apply palette').click()
     assert page.evaluate('StudioModel.colors(current)[0]')=='#324455'
     lab('color')
-    page.get_by_label('Paletta keresése').fill('zzz')
-    assert page.get_by_text('Nincs találat.',exact=True).count()==1
-    btn('Bezárás').click()
+    page.get_by_label('Search palettes').fill('zzz')
+    assert page.get_by_text('No matches.',exact=True).count()==1
+    btn('Close').click()
     page.evaluate("window.lockKey = Object.keys(current.params)[0]; current=StudioModel.toggleLock(StudioModel.toggleLock(current,'palette'), lockKey)")
     locked = page.evaluate('current.params[lockKey]')
     lab('evolution')
     assert page.locator('.lab-card').count()==6
-    btn('Szülő').nth(1).click()
-    page.get_by_label('Populáció').select_option('4')
-    btn('Következő generáció').click()
+    btn('Parent').nth(1).click()
+    page.get_by_label('Population').select_option('4')
+    btn('Next generation').click()
     assert page.locator('.lab-card').count()==4
-    btn('Automatikus szelekció').click()
-    assert page.get_by_role('heading',name='Generáció 03').count()==1
-    page.get_by_text('Generációk és leszármazás').click()
+    btn('Automatic selection').click()
+    assert page.get_by_role('heading',name='Generation 03').count()==1
+    btn('Close').click()
+    page.evaluate("""() => {
+        const key='entropy.studio.evolution.v1';
+        const entries=JSON.parse(localStorage.getItem(key));
+        const legacy=JSON.parse(entries[0].origin);
+        delete legacy.rngVersion;
+        entries[0].origin=JSON.stringify(legacy,null,2);
+        localStorage.setItem(key,JSON.stringify(entries));
+    }""")
+    lab('evolution')
+    assert page.get_by_role('heading',name='Generation 03').count()==1
+    page.get_by_text('Generations and ancestry').click()
     btn('G01').click()
-    btn('Következő generáció').click()
+    btn('Next generation').click()
     assert '← G01' in page.locator('.lab-links button').last.inner_text()
-    btn('Alkalmazás').nth(1).click()
+    btn('Apply').nth(1).click()
     assert page.evaluate('current.params[lockKey]')==locked
     assert page.evaluate('StudioModel.colors(current)[0]')=='#324455'
     lab('evolution')

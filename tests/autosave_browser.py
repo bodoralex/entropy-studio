@@ -32,7 +32,7 @@ def check_competing_tabs(browser):
         set_seed(primary, 202)
         wait_for_seed(primary, 202)
         set_seed(competing, 303)
-        expect(competing.locator('#storageStatus')).to_contain_text('külön automentésbe')
+        expect(competing.locator('#storageStatus')).to_contain_text('separate autosave')
         set_seed(primary, 404)
         wait_for_seed(primary, 404)
         set_seed(primary, 505)
@@ -44,7 +44,7 @@ def check_competing_tabs(browser):
         primary.reload()
         expect(primary.get_by_role('spinbutton', name='Seed', exact=True)).to_have_value('505')
         primary.locator('#recoverAutosaves').press('Enter')
-        dialog = primary.get_by_role('dialog', name='Külön automentések')
+        dialog = primary.get_by_role('dialog', name='Separate autosaves')
         with primary.expect_download() as downloaded:
             dialog.get_by_role('button', name='Seed 303').press('Enter')
         recovered = json.loads(downloaded.value.path().read_bytes())
@@ -68,7 +68,7 @@ with sync_playwright() as pw:
     assert page.evaluate('key=>localStorage.getItem(key+".previous")',key) == first
     page.evaluate('key=>localStorage.setItem(key,"{")',key)
     page.reload()
-    expect(page.locator('#notice')).to_contain_text('előző érvényes')
+    expect(page.locator('#notice')).to_contain_text('previous valid')
     with page.expect_download() as download:
         page.locator('#saveFile').click()
     assert json.loads(Path(download.value.path()).read_text())['artwork'] == json.loads(first)

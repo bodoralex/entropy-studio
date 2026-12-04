@@ -46,12 +46,12 @@
     }
     async add(name, blob, signal) {
       const filename = new TextEncoder().encode(name);
-      if (!filename.length || filename.length > 0xffff) throw new Error('Érvénytelen ZIP-fájlnév.');
+      if (!filename.length || filename.length > 0xffff) throw new Error('Invalid ZIP filename.');
       const localBytes = zipLocalSize + filename.length + blob.size;
       const centralBytes = zipCentralSize + filename.length;
       const checkCapacity = () => {
         if (this.central.length / 2 >= 0xffff || this.offset + localBytes + this.centralBytes + centralBytes + zipEndSize > archiveLimit)
-          throw new Error('A ZIP elérte a 192 MiB-os vagy a fájldarabszám-korlátját. Válassz kevesebb képet vagy kisebb méretet.');
+          throw new Error('ZIP size or file count limit reached (192 MiB maximum). Reduce the image count or dimensions.');
       };
       checkCapacity();
       const crc = await crc32(blob, signal);
@@ -121,7 +121,7 @@
         encodedBytes+=value.length+12;
         if (encodedBytes>192*1024*1024) {
           await reader.cancel();
-          throw new Error('A tömörített PNG meghaladta a 192 MiB-os korlátot. Válassz alacsonyabb felbontást.');
+          throw new Error('The compressed PNG exceeds 192 MiB. Choose a lower resolution.');
         }
         pngChunk('IDAT',value);
       }
@@ -142,13 +142,13 @@
       const generator = globalThis.EntropyGenerators.find(g => g.id === id);
       if (width*height>7680*4320 || width>8192 || height>8192) {
         if (!generator?.prepareRaster || mime !== 'image/png' || typeof CompressionStream === 'undefined')
-          throw new Error('8K felett csak a sávosan számítható mezőgenerátorok PNG-képe exportálható.');
+          throw new Error('Above 8K, PNG export requires a field generator that supports strip rendering.');
         self.postMessage({blob:await streamRasterPNG(generator,width,height,params,seed,colors,fraction=>self.postMessage({fraction}))});
         return;
       }
       canvas = new OffscreenCanvas(width, height);
       const ctx = canvas.getContext('2d');
-      if (!ctx) throw new Error('A böngésző nem tudott vásznat foglalni.');
+      if (!ctx) throw new Error('The browser could not allocate a canvas.');
       if (generator.prepareRaster) {
         const paint=generator.prepareRaster(params,seed,colors);
         for (let y=0;y<height;y+=64) {
@@ -158,7 +158,7 @@
       } else generator.render(ctx, width, height, params, seed, colors,{transparent});
       self.postMessage({phase:'encode'});
       const blob = await canvas.convertToBlob({type:mime, quality:0.94});
-      if (!blob.size || blob.type !== mime) throw new Error('Ez a képformátum itt nem kódolható.');
+      if (!blob.size || blob.type !== mime) throw new Error('This image format cannot be encoded here.');
       self.postMessage({blob});
     } catch (e) { self.postMessage({error: String(e.message || e)}); }
     finally { if (canvas) canvas.width = canvas.height = 1; }
@@ -177,7 +177,7 @@
   async function renderImage(worker, project, width, height, mime, transparent, signal, encoding) {
     signal.throwIfAborted();
     const colors = globalThis.StudioModel.colors(project);
-    if (!colors) throw new Error('A paletta nem érhető el.');
+    if (!colors) throw new Error('Palette unavailable.');
     if (worker) return new Promise((resolve,reject) => {
       const cleanup = () => {
         worker.onmessage = worker.onerror = worker.onmessageerror = null;
@@ -190,15 +190,15 @@
         if (data.phase) {encoding(); return;}
         cleanup();
         if (data.blob) resolve(data.blob);
-        else reject(new Error(data.error || 'A renderelés sikertelen.'));
+        else reject(new Error(data.error || 'Rendering failed.'));
       };
       worker.onerror = worker.onmessageerror = () => {
-        cleanup(); reject(new Error('A renderelő szál megszakadt. Próbálj kisebb képméretet.'));
+        cleanup(); reject(new Error('The render worker stopped. Try a smaller image.'));
       };
       worker.postMessage({id:project.generator,width,height,params:project.params,seed:project.seed,colors,mime,project:mime==='image/svg+xml' ? project : undefined,transparent});
     });
     if (mime==='image/svg+xml') return globalThis.renderStudioSVG(project,width,height,{transparent});
-    if (width * height > 2560 * 1440) throw new Error('Háttérszál nélkül legfeljebb 3,69 megapixel exportálható.');
+    if (width * height > 2560 * 1440) throw new Error('Without a render worker, the export limit is 3.69 megapixels.');
     // Allow the dialog and cancellation event to paint before synchronous fallback.
     await new Promise(resolve=>setTimeout(resolve,30));
     signal.throwIfAborted();
@@ -206,12 +206,12 @@
     canvas.width = width; canvas.height = height;
     try {
       const ctx = canvas.getContext('2d');
-      if (!ctx) throw new Error('A böngésző nem tudott vásznat foglalni.');
+      if (!ctx) throw new Error('The browser could not allocate a canvas.');
       const generator = globalThis.EntropyGenerators.find(g=>g.id === project.generator);
       generator.render(ctx,width,height,project.params,project.seed,colors,{transparent});
       encoding();
       const blob = await new Promise(resolve=>canvas.toBlob(resolve,mime,0.94));
-      if (!blob?.size || blob.type !== mime) throw new Error('A választott formátum kódolása sikertelen.');
+      if (!blob?.size || blob.type !== mime) throw new Error('Could not encode the selected format.');
       return blob;
     } finally { canvas.width = canvas.height = 1; }
   }
@@ -239,9 +239,9 @@
     const sideLimit = largeOutput ? 15360 : 8192;
     const areaLimit = largeOutput ? 15360*8640 : maxPixels;
     if (![width,height,count].every(Number.isSafeInteger) || width<1 || height<1 || width>sideLimit || height>sideLimit || width*height>areaLimit)
-      throw new Error(largeOutput ? 'Ennél a kimenetnél a határ 15 360 px oldalanként és 132,71 megapixel.' : 'A kiválasztott formátum és generátor esetén a határ 8192 px oldalanként és 33,18 megapixel.');
+      throw new Error(largeOutput ? 'This output supports up to 15,360 pixels per side and 132.71 megapixels.' : 'This format and generator support up to 8,192 pixels per side and 33.18 megapixels.');
     if (count < 1 || count > countLimit || width*height*count > 300_000_000)
-      throw new Error('Egy sorozat legfeljebb '+countLimit+' képet és összesen 300 megapixelt tartalmazhat.');
+      throw new Error('A sequence supports up to '+countLimit+' images and 300 megapixels in total.');
   }
 
   const style = `
@@ -273,17 +273,17 @@
     dialog.id = 'entropy-export';
     dialog.setAttribute('aria-labelledby','entropy-export-title');
     dialog.innerHTML = `<style>${style}</style>
-      <div class="ex-head"><h2 id="entropy-export-title">Képexport</h2><button class="ex-close" type="button" aria-label="Bezárás">×</button></div>
-      <form><fieldset><div class="ex-row"><label>Felbontás<select name="size">
-        <option value="1920">Full HD</option><option value="2560">1440p</option><option value="3840">4K</option><option value="5120">5K</option><option value="7680">8K</option><option value="15360">16K</option><option value="custom">Egyéni</option>
-      </select></label><label>Képarány<select name="aspect"><option value="preview">Vászon</option><option value="1.7777777777777777">16∶9</option><option value="1.5">3∶2</option><option value="1">1∶1</option><option value=".8">4∶5</option><option value=".5625">9∶16</option></select></label></div>
-      <div class="ex-row"><label>Szélesség (px)<input name="width" type="number" min="1" max="15360" required></label><label>Magasság (px)<input name="height" type="number" min="1" max="15360" required></label></div>
-      <div class="ex-row"><label>Formátum<select name="format"><option value="png">PNG</option><option value="jpg">JPEG</option><option value="webp">WebP</option><option value="svg">SVG · vektor</option></select></label><label>Képek száma<input name="count" type="number" min="1" max="1000" required value="1"></label></div>
-      <label data-alpha hidden>Háttér<select name="background"><option value="solid">A generátor háttere</option><option value="alpha">Átlátszó</option></select></label>
-      <label>Fájlnévsablon<input name="template" type="text" maxlength="80" value="{index}-entropy-{generator}-{seed}" required></label>
-      <label data-strength hidden>Variáció erőssége (%)<input name="strength" type="number" min="0" max="100" value="55" required></label>
-      <small>Több kép esetén az első a jelenlegi alkotás. A ZIP tartalmazza a változatokat és a képek projektadatait.</small></fieldset>
-      <output aria-live="polite"></output><progress hidden></progress><div class="ex-actions"><button type="button" data-stop hidden>Megszakítás</button><button type="submit">Exportálás</button></div></form>`;
+      <div class="ex-head"><h2 id="entropy-export-title">Export image</h2><button class="ex-close" type="button" aria-label="Close">×</button></div>
+      <form><fieldset><div class="ex-row"><label>Resolution<select name="size">
+        <option value="1920">Full HD</option><option value="2560">1440p</option><option value="3840">4K</option><option value="5120">5K</option><option value="7680">8K</option><option value="15360">16K</option><option value="custom">Custom</option>
+      </select></label><label>Aspect ratio<select name="aspect"><option value="preview">Canvas</option><option value="1.7777777777777777">16∶9</option><option value="1.5">3∶2</option><option value="1">1∶1</option><option value=".8">4∶5</option><option value=".5625">9∶16</option></select></label></div>
+      <div class="ex-row"><label>Width (px)<input name="width" type="number" min="1" max="15360" required></label><label>Height (px)<input name="height" type="number" min="1" max="15360" required></label></div>
+      <div class="ex-row"><label>Format<select name="format"><option value="png">PNG</option><option value="jpg">JPEG</option><option value="webp">WebP</option><option value="svg">SVG · vector</option></select></label><label>Image count<input name="count" type="number" min="1" max="1000" required value="1"></label></div>
+      <label data-alpha hidden>Background<select name="background"><option value="solid">Generator background</option><option value="alpha">Transparent</option></select></label>
+      <label>Filename template<input name="template" type="text" maxlength="80" value="{index}-entropy-{generator}-{seed}" required></label>
+      <label data-strength hidden>Variation strength (%)<input name="strength" type="number" min="0" max="100" value="55" required></label>
+      <small>In a batch, the first image is the current artwork. The ZIP includes the variations and their project data.</small></fieldset>
+      <output aria-live="polite"></output><progress hidden></progress><div class="ex-actions"><button type="button" data-stop hidden>Cancel</button><button type="submit">Export</button></div></form>`;
     document.body.append(dialog);
     const form = dialog.querySelector('form');
     const field = name=>form.elements.namedItem(name);
@@ -317,7 +317,7 @@
       const available=(supportsStrips && field('format').value==='png') || (supportsSvg && field('format').value==='svg');
       field('size').querySelector('[value="15360"]').disabled=!available;
       if (!available && field('size').value==='15360') {field('size').value='7680';sizeFromPreset();}
-      field('size').title=available ? 'A 16K méret ennél a formátumnál elérhető.' : '16K-hoz mezőgenerátor esetén PNG, vektorgenerátor esetén SVG szükséges.';
+      field('size').title=available ? '16K is available for this format.' : 'For 16K, use PNG for field generators or SVG for vector generators.';
     }
     field('format').addEventListener('change',updateMax);
     updateMax();
@@ -338,7 +338,7 @@
       const {signal} = controller;
       try {
         if (supportsSvg && Math.max(width,height)/Math.min(width,height)>8)
-          throw new Error('Vektoros generátor esetén a legnagyobb támogatott oldalarány 8:1.');
+          throw new Error('The maximum aspect ratio for vector generators is 8:1.');
         checkSize(width,height,count,(supportsStrips && extension==='png') || (supportsSvg && extension==='svg'));
         worker = getWorker(extension==='svg');
         signal.addEventListener('abort',()=>worker?.terminate(),{once:true});
@@ -350,14 +350,14 @@
         for (let i=0;i<count;i++) {
           const variation = i === 0 ? project : globalThis.StudioModel.randomize(project,'variation',strength,(project.seed+i)>>>0);
           const basename = fileStem(template,i,variation,count)+'.'+extension;
-          output.textContent = (i+1)+' / '+count+' · Kép számítása…';
+          output.textContent = (i+1)+' / '+count+' · Rendering image…';
           const blob = await renderImage(worker,variation,width,height,formats[extension],transparent,signal,(fraction)=>{
             if (fraction !== undefined) {
               progress.value=2*i+fraction;
-              output.textContent=(i+1)+' / '+count+' · Kép számítása '+Math.round(100*fraction)+'%';
+              output.textContent=(i+1)+' / '+count+' · Rendering image '+Math.round(100*fraction)+'%';
               return;
             }
-            progress.value=2*i+1; output.textContent=(i+1)+' / '+count+' · Kép kódolása…';
+            progress.value=2*i+1; output.textContent=(i+1)+' / '+count+' · Encoding image…';
           });
           signal.throwIfAborted();
           if (zip) {
@@ -372,9 +372,9 @@
           signal.throwIfAborted();
           download(zip.finish(),'entropy-'+project.seed+'.zip');
         }
-        output.textContent = 'A letöltés elindult.';
+        output.textContent = 'Download started.';
       } catch (e) {
-        output.textContent = signal.aborted ? 'Az export megszakítva.' : String(e.message || e);
+        output.textContent = signal.aborted ? 'Export canceled.' : String(e.message || e);
       } finally {
         worker?.terminate(); controller=null;
         form.querySelector('fieldset').disabled=form.querySelector('[type=submit]').disabled=false;

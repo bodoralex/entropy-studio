@@ -274,3 +274,17 @@ Változó szélességű, megszakított gyűrűszegmensekből összerakott korong
 Lorenz, E. N. (1963). *Deterministic Nonperiodic Flow*. Journal of the Atmospheric Sciences 20, 130–141. [Kiadói oldal](https://journals.ametsoc.org/view/journals/atsc/20/2/1520-0469_1963_020_0130_dnf_2_0_co_2.xml)
 
 A tests/vector-browser.py minden generátort ismételten kirajzol, megvizsgálja a seedváltás és a paraméterek mindkét végértékének pixelhatását, és ellenőrzi a látható rajzolatot. Ehhez Python Playwright és Chromium szükséges. A CHROMIUM_PATH környezeti változóval kiválasztható a bináris.
+
+## Apollonian Medallion
+
+![Apollonian Medallion](vector-previews/apollonian-medallion.webp)
+
+Two circles span the diameter of a unit disk. A third touches both and the enclosing rim. Descartes reflections fill the remaining gaps in breadth-first order. Increasing depth retains the earlier circles and their colors. The seed rotates the medallion and selects its inks.
+
+| Control | Range | Default |
+|---|---:|---:|
+| Circle balance | 0.24–0.76 | 0.42 |
+| Packing depth | 1–5 | 3 |
+| Engraved rings | 1–7 | 3 |
+
+At depth 5 the packing contains 487 inner circles. The smallest engravings can merge on a thumbnail. SVG export preserves the circle geometry.

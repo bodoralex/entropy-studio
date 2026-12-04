@@ -22,7 +22,7 @@ def check_storage_failure(browser, project):
         page.goto(url)
         previous = download(page)
         upload(page, previous)
-        expect(page.locator('#notice')).to_have_text('Projekt megnyitva.')
+        expect(page.locator('#notice')).to_have_text('Project opened.')
         page.evaluate("""() => {
             window.originalSetItem = Storage.prototype.setItem;
             Storage.prototype.setItem = function () {
@@ -31,16 +31,16 @@ def check_storage_failure(browser, project):
         }""")
         upload(page, project)
         warning = page.locator('#storageStatus')
-        expect(warning).to_contain_text('Az automentés sikertelen')
+        expect(warning).to_contain_text('Autosave failed')
         assert download(page) == project
         upload(page, {**project, 'version': 3})
-        expect(page.locator('#notice')).to_contain_text('megnyitása sikertelen')
+        expect(page.locator('#notice')).to_contain_text('Could not open project')
         assert download(page) == project
         page.locator('#animationButton').click()
         duration = page.locator('[data-a="duration"]')
         duration.fill('8.5')
         duration.press('Tab')
-        expect(page.locator('[data-a="message"]')).to_contain_text('Az automentés sikertelen')
+        expect(page.locator('[data-a="message"]')).to_contain_text('Autosave failed')
         page.keyboard.press('Escape')
         assert download(page)['animation']['duration'] == 8.5
         saved = page.evaluate("JSON.parse(localStorage.getItem('entropy.studio.project.v1'))")
@@ -86,7 +86,7 @@ def check_edit_during_import(page, project):
     seed.fill('987')
     seed.press('Tab')
     page.evaluate('() => { window.finishFirstImport(); return window.firstImport; }')
-    expect(page.locator('#notice')).to_contain_text('közben módosítottad')
+    expect(page.locator('#notice')).to_contain_text('project changed')
     assert download(page)['artwork']['seed'] == 987
     page.reload()
     expect(page.get_by_role('spinbutton', name='Seed', exact=True)).to_have_value('987')
@@ -98,7 +98,7 @@ with sync_playwright() as pw:
         source.goto(url)
         source.locator('#graphButton').click()
         source.locator('.g-node[data-id="2"]').click()
-        brightness=source.get_by_label('Fényerő',exact=True)
+        brightness=source.get_by_label('Brightness',exact=True)
         previous=source.locator('.g-preview canvas').evaluate('c=>c.toDataURL()')
         brightness.fill('0.4')
         brightness.press('Enter')
@@ -117,19 +117,19 @@ with sync_playwright() as pw:
         target=fresh.new_page()
         target.goto(url)
         upload(target,project)
-        expect(target.locator('#notice')).to_have_text('Projekt megnyitva.')
+        expect(target.locator('#notice')).to_have_text('Project opened.')
         target.reload()
         target.locator('#animationButton').click()
         expect(target.locator('[data-a="duration"]')).to_have_value('7.5')
         target.keyboard.press('Escape')
         target.locator('#graphButton').click()
         target.locator('.g-node[data-id="2"]').click()
-        assert float(target.get_by_label('Fényerő',exact=True).input_value())==.4
+        assert float(target.get_by_label('Brightness',exact=True).input_value())==.4
         assert target.locator('.g-preview canvas').evaluate('c=>c.toDataURL()')==preview
         target.keyboard.press('Escape')
         assert download(target)==project
         upload(target,{**project,'animation':{'version':9}})
-        expect(target.locator('#notice')).to_contain_text('sikertelen')
+        expect(target.locator('#notice')).to_contain_text('Could not')
         assert download(target)==project
         target.locator('#file').set_input_files({
             'name':'large.entropy', 'mimeType':'application/json', 'buffer':b' ' * (4 * 1024 * 1024 + 1)
@@ -140,3 +140,14 @@ with sync_playwright() as pw:
         check_edit_during_import(target, project)
         check_storage_failure(browser, project)
         print('PASS: studio project round trip, invalid and oversized imports, import order, edits during import and quota recovery')
+        clean = fresh.new_page()
+        clean.goto(url)
+        fixture = Path(__file__).with_name('fixtures') / 'catalog-artworks-v1.json'
+        artworks = json.loads(fixture.read_text())['artworks']
+        for generator, artwork in artworks.items():
+            upload(clean, artwork, generator + '.entropy')
+            clean.wait_for_function("""id => StudioAutosave.read(localStorage)?.project.generator === id""",
+                                    arg=generator)
+            assert clean.evaluate('StudioAutosave.read(localStorage).project') == artwork, generator
+        assert download(clean)['artwork'] == artwork
+        print(f'PASS {len(artworks)} versioned catalog artworks through offline file import and autosave')

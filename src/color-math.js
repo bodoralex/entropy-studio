@@ -13,16 +13,76 @@
       1.9779984951*l - 2.428592205*m + 0.4505937099*s,
       0.0259040371*l + 0.7827717662*m - 0.808675766*s];
   }
-  function labToLinear([light,a,b]) {
-    const l = (light + 0.3963377774*a + 0.2158037573*b) ** 3;
-    const m = (light - 0.1055613458*a - 0.0638541728*b) ** 3;
-    const s = (light - 0.0894841775*a - 1.291485548*b) ** 3;
+  function labToLms(light,a,b) {
+    return [light+.3963377774*a+.2158037573*b, light-.1055613458*a-.0638541728*b,
+      light-.0894841775*a-1.291485548*b];
+  }
+  function lmsToLinear(l,m,s) {
     return [4.0767416621*l - 3.3077115913*m + 0.2309699292*s,
       -1.2684380046*l + 2.6097574011*m - 0.3413193965*s,
       -0.0041960863*l - 0.7034186147*m + 1.707614701*s];
   }
+  function labToLinear([light,a,b]) {
+    const [l,m,s]=labToLms(light,a,b);
+    return lmsToLinear(l**3,m**3,s**3);
+  }
+  // On a fixed-lightness, fixed-hue ray, each linear RGB channel is cubic in
+  // chroma. Split it at its turning points to find every crossing of a cube face.
+  // Near saturated blue the red channel can leave the cube and then re-enter.
+  function outerChroma(light,a,b) {
+    const direction=labToLms(0,a,b);
+    const linear=lmsToLinear(...direction.map(v=>3*light*light*v));
+    const quadratic=lmsToLinear(...direction.map(v=>3*light*v*v));
+    const cubic=lmsToLinear(...direction.map(v=>v*v*v));
+    const constant=lmsToLinear(light**3,light**3,light**3);
+    const channel=(i,c)=>((cubic[i]*c+quadratic[i])*c+linear[i])*c+constant[i];
+    let outer=0;
+    for(let i=0;i<3;i++){
+      const cuts=[0,1]; // Unit chroma exceeds the extent of the sRGB cube in OKLab.
+      const A=3*cubic[i], B=2*quadratic[i], C=linear[i];
+      const addCut=c=>{if(c>0 && c<1) cuts.push(c);};
+      if(Math.abs(A)<1e-12) {
+        if(Math.abs(B)>1e-12) addCut(-C/B);
+      } else {
+        const discriminant=B*B-4*A*C;
+        if(discriminant>=0) {
+          const root=Math.sqrt(discriminant);
+          addCut((-B-root)/(2*A));
+          addCut((-B+root)/(2*A));
+        }
+      }
+      cuts.sort((x,y)=>x-y);
+      for(let j=1;j<cuts.length;j++){
+        const start=cuts[j-1], end=cuts[j], first=channel(i,start), last=channel(i,end);
+        for(const face of [0,1]){
+          if(face<Math.min(first,last) || face>Math.max(first,last)) continue;
+          let lo=start,hi=end;
+          for(let step=0;step<28;step++){
+            const mid=(lo+hi)/2;
+            const value=channel(i,mid);
+            if(first<last ? value<face : value>face) lo=mid;
+            else hi=mid;
+          }
+          const c=(lo+hi)/2;
+          if(c>outer && [0,1,2].every(k=>channel(k,c)>=-1e-7 && channel(k,c)<=1+1e-7)) outer=c;
+        }
+      }
+    }
+    return outer;
+  }
   function toHex(lab) {
-    return '#' + labToLinear(lab).map(c => {
+    const [light,a,b]=lab;
+    if (light<=0) return '#000000';
+    if (light>=1) return '#ffffff';
+    const displayable=rgb=>rgb.every(c=>c>=-1e-7 && c<=1+1e-7);
+    let rgb=labToLinear(lab);
+    if (!displayable(rgb)) {
+      const requested=Math.hypot(a,b);
+      const maximum=outerChroma(light,a/requested,b/requested);
+      const scale=Math.min(1,maximum/requested);
+      rgb=labToLinear([light,a*scale,b*scale]);
+    }
+    return '#' + rgb.map(c => {
       const value = c <= 0.0031308 ? 12.92*c : 1.055*c**(1/2.4)-0.055;
       return Math.round(255*Math.max(0,Math.min(1,value))).toString(16).padStart(2,'0');
     }).join('');
@@ -32,28 +92,25 @@
     const end = toLab(last);
     return Array.from({length:5}, (_,i) => toHex(start.map((v,k) => v+(end[k]-v)*i/4)));
   }
-  function inGamut(light,chroma,hue) {
-    const a=Math.cos(hue), b=Math.sin(hue);
-    let lo=0, hi=chroma;
-    for(let i=0;i<15;i++) {
-      const c=(lo+hi)/2, channels=labToLinear([light,a*c,b*c]);
-      if(channels.every(value=>value>=0 && value<=1)) lo=c;
-      else hi=c;
-    }
-    return toHex([light,a*lo,b*lo]);
-  }
   const harmonies=Object.freeze({
     analogous:[-.43,-.23,0,.24,.53],
     complementary:[-.15,0,.24,Math.PI,Math.PI+.35],
     triadic:[-.21,0,2*Math.PI/3,4*Math.PI/3,4*Math.PI/3+.26],
+    tetradic:[0,Math.PI/2,Math.PI,3*Math.PI/2,0],
     monochrome:[0,0,0,0,0],
   });
-  function generate(random, harmony) {
-    const offsets=harmonies[harmony];
-    if (!Object.hasOwn(harmonies,harmony)) throw new RangeError('Ismeretlen színharmónia.');
-    const hue=random()*2*Math.PI;
-    return [ .17,.32,.50,.68,.86 ].map((light,i)=>
-      inGamut(light+(random()-.5)*.11,.055+.155*random(),hue+offsets[i]));
+  function harmonyAngles(harmony,baseDegrees) {
+    if (!Object.hasOwn(harmonies,harmony)) throw new RangeError('Unknown color harmony.');
+    if (!Number.isFinite(baseDegrees)) throw new RangeError('Invalid base hue.');
+    return harmonies[harmony].map(offset=>((baseDegrees+offset*180/Math.PI)%360+360)%360);
+  }
+  function generate(random,harmony,baseDegrees) {
+    const angles=harmonyAngles(harmony,baseDegrees ?? random()*360);
+    return [.17,.32,.50,.68,.86].map((light,i)=>{
+      const level=light+(random()-.5)*.11, chroma=.055+.155*random();
+      const angle=angles[i]*Math.PI/180;
+      return toHex([level,chroma*Math.cos(angle),chroma*Math.sin(angle)]);
+    });
   }
   function extract(rgba) {
     // A compact weighted histogram limits clustering cost and excludes transparent pixels.
@@ -66,7 +123,7 @@
       bin[0]+=r*w; bin[1]+=g*w; bin[2]+=b*w; bin[3]+=w;
       bins.set(key,bin);
     }
-    if(!bins.size) throw new RangeError('A kép nem tartalmaz látható színeket.');
+    if(!bins.size) throw new RangeError('The image has no visible colors.');
     const rgbHex=channels=>'#'+channels.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
     const points=Array.from(bins.values(), ([r,g,b,w])=>({w,lab:toLab(rgbHex([r/w,g/w,b/w]))}));
     const distance=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;
@@ -100,5 +157,19 @@
       return toHex(a.map((value,k)=>value+(b[k]-value)*(t%1)));
     });
   }
-  globalThis.StudioColor = Object.freeze({gradient,toLab,toHex,generate,extract});
+  const linearBytes=Array.from({length:256},(_,i)=>linear(i/255));
+  function toneReport(rgba) {
+    const bins=Array(32).fill(0);
+    let min=1, max=0, sum=0, weight=0;
+    for(let i=0;i<rgba.length;i+=4) {
+      const alpha=rgba[i+3]/255;
+      if (!alpha) continue;
+      const luminance=.2126*linearBytes[rgba[i]]+.7152*linearBytes[rgba[i+1]]+.0722*linearBytes[rgba[i+2]];
+      min=Math.min(min,luminance); max=Math.max(max,luminance);
+      bins[Math.min(31,Math.floor(luminance*32))]+=alpha;
+      sum+=alpha*luminance; weight+=alpha;
+    }
+    return weight ? {bins,min,max,mean:sum/weight} : null;
+  }
+  globalThis.StudioColor = Object.freeze({gradient,toLab,toHex,harmonyAngles,generate,extract,toneReport});
 })();

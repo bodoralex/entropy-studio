@@ -6,13 +6,13 @@
   const number = value => String(Math.round(value*1e5)/1e5);
   const coords = (...values) => values.map(number).join(' ');
   function hex(value) {
-    if (!/^#[a-f\d]{6}$/i.test(value)) throw Error('Az SVG-hez hatjegyű hex szín szükséges.');
+    if (!/^#[a-f\d]{6}$/i.test(value)) throw Error('SVG requires six-digit hex colors.');
     return value;
   }
   class Brush {
     constructor(id,tag,attributes) {this.id=id;this.tag=tag;this.attributes=attributes;this.stops=[];}
     addColorStop(offset,color) {
-      if(!Number.isFinite(offset)||offset<0||offset>1)throw Error('Érvénytelen gradienspozíció.');
+      if(!Number.isFinite(offset)||offset<0||offset>1)throw Error('Invalid gradient position.');
       this.stops.push([offset,hex(color)]);
     }
     markup() {
@@ -93,9 +93,9 @@
   globalThis.supportsStudioSVG = project => globalThis.EntropyGenerators.some(g=>g.id===project?.generator && g.supportsSVG===true);
   globalThis.renderStudioSVG = (project,width,height,options={}) => {
     const state=StudioModel.validate(project);
-    if(!supportsStudioSVG(state))throw new Error('Ez a generátor raszteres kimenetet készít.');
+    if(!supportsStudioSVG(state))throw new Error('This generator produces raster output.');
     if(![width,height].every(x=>Number.isSafeInteger(x)&&x>=1&&x<=32768)||Math.max(width,height)/Math.min(width,height)>8)
-      throw new RangeError('Az SVG mérete 1–32768 képpont, maximális oldalaránya 8:1.');
+      throw new RangeError('SVG dimensions must be 1–32768 pixels with a maximum aspect ratio of 8:1.');
     const gen=globalThis.EntropyGenerators.find(g=>g.id===state.generator);
     const recorder=new VectorRecorder();
     gen.render(recorder,width,height,state.params,state.seed,StudioModel.colors(state),options);

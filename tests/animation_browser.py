@@ -19,7 +19,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
                 page.evaluate("openStudioAnimation(StudioModel.create('silk'),s=>window.appliedFrame=s) && true")
         else:
             def open_workspace():
-                page.get_by_role("button", name="Animáció", exact=True).click()
+                page.get_by_role("button", name="Animation", exact=True).click()
         open_workspace()
         def find(control):
             return page.locator('#animationDialog [data-a="'+control+'"]')
@@ -46,9 +46,9 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
         clip = json.loads(saved.read_text())
         assert len(clip["tracks"]) == 2 and clip["duration"] == .6
         find("file").set_input_files({"name":"broken.json","mimeType":"application/json","buffer":b'{"version":190}'})
-        page.wait_for_function("document.querySelector('[data-a=message]').textContent.includes('Ismeretlen')")
+        page.wait_for_function("document.querySelector('[data-a=message]').textContent.includes('Unrecognized')")
         find("file").set_input_files(saved)
-        page.wait_for_function("document.querySelector('[data-a=message]').textContent.includes('megnyitva')")
+        page.wait_for_function("document.querySelector('[data-a=message]').textContent.includes('opened')")
         assert find("fps").get_attribute("max")=="60"
         find("fps").fill("60")
         find("fps").press("Tab")
@@ -79,7 +79,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
                 print("Verified WebM", stream, len(data), "bytes")
             find("record").click()
             find("stop").click()
-            page.wait_for_function("document.querySelector('[data-a=message]').textContent.includes('megszakítva')")
+            page.wait_for_function("document.querySelector('[data-a=message]').textContent.includes('canceled')")
         else:
             print("WebM codec unavailable in this browser.")
         find("close").click()
@@ -92,7 +92,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
         print("PASS: animation preview, tracks, scrub/play/step, JSON import/export, recovery, cancellation, frame application")
 
         # A light vector scene makes it practical to inspect every editor step.
-        page.get_by_label('Vizuális világ',exact=True).select_option('moire-plates')
+        page.get_by_label('Visual world',exact=True).select_option('moire-plates')
         open_workspace()
         for fps in [24,30,60]:
             find('duration').fill('10')
@@ -138,7 +138,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
         legacy.locator('#animationButton').click()
         record = legacy.locator('[data-a=record]')
         if legacy.evaluate("typeof MediaRecorder!=='undefined' && !!HTMLCanvasElement.prototype.captureStream"):
-            assert record.inner_text()=='Élő WebM · 640 × 360'
+            assert record.inner_text()=='Live WebM · 640 × 360'
             duration = legacy.locator('[data-a=duration]')
             duration.fill('0.5')
             duration.press('Tab')

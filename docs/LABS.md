@@ -6,7 +6,11 @@ Nyiss meg egy palettát az előnézeten, majd az alkalmazás gombbal fogadd el. 
 
 ## Galéria
 
-Adj címet a kompozíciódnak, majd mentsd el. A keresés a címre, a generátornévre és a palettanévre is működik. A megnyitás a mentett seedet, paramétereket és lakatokat is visszaállítja. Az utoljára törölt kép ugyanazon a panelen visszahozható. A böngésző a projektkonfigurációkat tárolja, az előnézeteket újraszámítja. Tartós, másik gépen is megnyitható másolathoz használd a főablak projektmentését. A böngésző tárhelyének törlésével a helyi gyűjtemény is törlődik.
+Adj címet, vesszővel elválasztott címkéket és gyűjteményeket a kompozíciódnak, majd mentsd el. Egy műhöz legfeljebb tizenkét, egyenként 32 karakteres címke és nyolc, egyenként 48 karakteres gyűjteménynév tartozhat. A kártyán később is átírhatod őket. Az ékezetben vagy kis- és nagybetűben eltérő azonos címkék és gyűjtemények közös szűrő alatt jelennek meg.
+
+A keresés a címre, a generátornévre, a palettanévre, a címkékre és a gyűjteményekre is működik. A Jelölés mezővel csak a kedvenceket vagy csak a nem kedvenceket mutathatod. A Gyűjtemény mező egy tagságra szűkít; egy mű több gyűjteményben is szerepelhet a projekt vagy a bélyegkép másolása nélkül. A Címkeszűrőben több értéket is kijelölhetsz; ekkor csak azok a művek maradnak láthatók, amelyek mindegyik kiválasztott címkét viselik. A megnyitás a mentett seedet, paramétereket és lakatokat is visszaállítja. Az utoljára törölt kép ugyanazon a panelen visszahozható.
+
+A böngésző a projektkonfiguráció mellett 160 × 90-es WebP-bélyegképet tárol, így a galéria újranyitásakor nem kell minden generátort ismét lefuttatnia. A korábbi, bélyegkép nélküli mű egyszer újrarajzolódik, majd megkapja a gyorsítótárazott előnézetet. Ha a tárhely nem engedi a pótlást, a mű és a projektadat megmarad, az előnézet a következő megnyitáskor ismét kiszámolható. Tartós, másik gépen is megnyitható másolathoz használd a főablak projektmentését. A böngésző tárhelyének törlésével a helyi gyűjtemény is törlődik.
 
 ## Evolúciós műhely
 
@@ -18,6 +22,6 @@ A leszármazási listában régi generációra kattintva onnan ágaztathatod el 
 
 ## Ellenőrzés
 
-A `tests/labs_browser.py` a tényleges generátorokkal és projektmodellel ellenőrzi a három párbeszédablak felhasználói műveleteit. A teszt Python Playwrightot és helyi Chromiumot használ. Egyedi futtatható fájl adható meg a `CHROMIUM_PATH` környezeti változóval.
+A `tests/labs_browser.py` a tényleges generátorokkal és projektmodellel ellenőrzi a három párbeszédablak felhasználói műveleteit. A `tests/gallery_recovery_browser.py` külön ellenőrzi a több gyűjteménybe sorolást, az egyik tagság törlése utáni megmaradást, az ékezetes címkék összevonását, a többes címke- és kedvencszűrést, a címkeszerkesztést, az újratöltést, valamint a törlés visszavonását. Száz gyorsítótárazott mű megnyitásakor egyetlen generátor sem futhat újra; egy hiányzó előnézetet a próba pontosan egy rendereléssel pótol. A tesztek Python Playwrightot és helyi Chromiumot használnak. Egyedi futtatható fájl adható meg a `CHROMIUM_PATH` környezeti változóval.
 
 Az OKLab-átmenet az első és az utolsó szín között egyenletes távolságban számítja ki a három köztes palettaszínt. A kijelző színtartományán kívül eső RGB-csatornákat a program a megjeleníthető tartományra korlátozza. Az eredmény szokásos ötszínű palettaként menthető.

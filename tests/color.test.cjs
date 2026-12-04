@@ -28,5 +28,78 @@ test('extraction retains flat image colors, ignores transparency and fills five 
   rgba.push(255,0,255,0);
   assert.deepEqual(new Set(StudioColor.extract(rgba)),new Set(colors));
   assert.deepEqual(StudioColor.extract([0,44,55,255]),Array(5).fill('#002c37'));
-  assert.throws(()=>StudioColor.extract([255,0,255,0]),/látható/);
+  assert.throws(()=>StudioColor.extract([255,0,255,0]),/visible colors/);
+});
+
+test('fixed-hue harmonies wrap across zero and retain their intended hue after display conversion',()=>{
+  const delta=(a,b)=>Math.abs((a-b+540)%360-180);
+  for(const base of [1,177,359]){
+    for(const [harmony,offsets] of Object.entries({
+      analogous:[-.43,-.23,0,.24,.53].map(x=>x*180/Math.PI),
+      triadic:[-.21*180/Math.PI,0,120,240,240+.26*180/Math.PI],
+      tetradic:[0,90,180,270,0],
+    })){
+      const angles=StudioColor.harmonyAngles(harmony,base);
+      const colors=StudioColor.generate(()=>.5,harmony,base);
+      for(let i=0;i<5;i++){
+        assert.ok(angles[i]>=0 && angles[i]<360);
+        assert.ok(delta(angles[i],base+offsets[i])<1e-8);
+        const [,a,b]=StudioColor.toLab(colors[i]);
+        assert.ok(delta(Math.atan2(b,a)*180/Math.PI,angles[i])<3);
+      }
+    }
+  }
+});
+
+test('chroma ramps stay continuous at the sRGB boundary and retain lightness',()=>{
+  let count=0;
+  for(const light of [.25,.5,.75]) for(let hue=0;hue<360;hue+=15) {
+    const radians=hue*Math.PI/180;
+    let previous;
+    for(let i=0;i<=100;i++){
+      const c=i/200;
+      const actual=StudioColor.toLab(StudioColor.toHex([light,c*Math.cos(radians),c*Math.sin(radians)]));
+      assert.ok(Math.abs(actual[0]-light)<.0025);
+      if(previous) assert.ok(Math.hypot(...actual.map((v,k)=>v-previous[k]))<.012);
+      previous=actual;
+      count++;
+    }
+  }
+  assert.equal(count,7272);
+  const gradient=StudioColor.gradient('#00ff00','#0000ff');
+  assert.equal(gradient[0],'#00ff00'); assert.equal(gradient[4],'#0000ff');
+  const midpoint=(StudioColor.toLab(gradient[0])[0]+StudioColor.toLab(gradient[4])[0])/2;
+  assert.ok(Math.abs(StudioColor.toLab(gradient[2])[0]-midpoint)<.0025);
+});
+
+test('tone reports measure visible linear-sRGB luminance and weight partial pixels',()=>{
+  const analyze=StudioColor.toneReport;
+  assert.equal(analyze([255,0,0,0]),null);
+  const flat=analyze([128,128,128,255,128,128,128,255]);
+  assert.ok(Math.abs(flat.mean-.21586)<.00001);
+  assert.equal(flat.min,flat.max); assert.equal(flat.bins[6],2);
+  const tones=analyze([0,0,0,255,255,255,255,85,255,0,0,0]);
+  assert.equal(tones.bins[0],1); assert.equal(tones.bins[31],1/3);
+  assert.ok(tones.min===0 && tones.max>.99999 && Math.abs(tones.mean-.25)<1e-10);
+  const ramp=analyze(Array.from({length:256},(_,v)=>[v,v,v,255]).flat());
+  assert.ok(ramp.bins.every(n=>n>0));
+  assert.equal(ramp.bins.reduce((a,b)=>a+b),256);
+  assert.ok(Math.abs(ramp.mean-.311013)<.00001);
+});
+
+test('deep blue chroma ramps stay smooth through the second sRGB intersection',()=>{
+  for(const light of [.25,.45,.5,.75]){
+    for(let tenth=2600;tenth<=2680;tenth++){
+      const angle=tenth*Math.PI/1800;
+      let previous;
+      for(let i=0;i<200;i++){
+        const c=i/400;
+        const actual=StudioColor.toLab(StudioColor.toHex([light,c*Math.cos(angle),c*Math.sin(angle)]));
+        assert.ok(Math.abs(actual[0]-light)<.0025);
+        if(previous) assert.ok(Math.hypot(...actual.map((v,k)=>v-previous[k]))<.009);
+        previous=actual;
+      }
+    }
+  }
+  assert.equal(StudioColor.toHex(StudioColor.toLab('#0000ff')),'#0000ff');
 });

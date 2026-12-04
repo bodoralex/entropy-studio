@@ -1,5 +1,59 @@
 # Változások
 
+2026. december 4. F09 — Mind a 71 generátor eredeti beállításait külön v1 referencia rögzíti a seeddel, a palettával és minden paraméterrel. A teszt ellenőrzi a katalógus teljes lefedettségét, a projektfájl visszaolvasását, az alapállapotot és az eredeti presetet. Következő: a vegyes szerkesztési parancsok állapotellenőrzése (F08).
+
+2026. december 4. F02 — A műhely véletlenítésének forrásverzióját a projekt rögzíti. Régebbi műveknél az eredeti v1 sorozat érvényes; ismeretlen verziót a beolvasó elutasít. Négy seed első 32 egész mintája rögzített, összesen 128 referenciaérték. Következő: a katalógus generátorainak alapkonfigurációi (F09).
+
+2026. december 4. F07 — A kiadási HTML a build.py --output-dir kapcsolójával üres célkönyvtárba építhető. Két külön, kizárólag forrásfájlokat és a buildszkriptet tartalmazó könyvtárból, Python hálózati és gyermekfolyamat-műveleteit tiltva, bájtra egyezett a csomagolt HTML. Következő: a seedelt véletlenforrás referenciaértékei (F02).
+
+2026. december 4. P06 — A Színlabor öt színmintája nevet kaphat. A v2 palettafájlban sorrendben megmarad a név és a hexaszín; a v1 fájlok név nélkül nyithatók meg. Az import tiszteletben tartja a lakatokat. Chromiumban ellenőrzött a Unicode-nevek exportja és visszaolvasása, a hibás fájl elutasítása és a projektmentés. Következő: F07, tiszta offline build.
+
+2026. december 4. A B11 javítva. Közel a telített kékhez a vörös csatorna ugyanazon a rögzített világosságú árnyalatsugáron többször is keresztezheti az sRGB-határt. A konverter a csatornák fordulópontjai között keresi meg az összes határmetszetet. A 260–268°-os tartomány 64 800 mintáján a legnagyobb OKLab-lépés 0,04282-ről 0,00605 alá csökkent. A tiszta sRGB-kék pontosan visszaalakítható.
+
+2026. december 4. R11 — A három presettel rendelkező Apollonian Medallion a Descartes-féle körtükrözéssel tölti ki a hézagokat. A mélység növelése megőrzi a korábbi köröket és színeiket. A legmélyebb kitöltés 487 pozitív sugarú körét négy egyensúlyértékkel ellenőriztük átfedésre és érintésre. A Canvas/SVG összevetés és a WebP-referenciapróba sikeres.
+
+2026. december 4. A P07 előnézeti tónusjelentés 32 oszlopos hisztogramot, minimumot, maximumot, terjedelmet és átlagot ad. A számítás a kész előnézeti pixelek lineáris sRGB fénysűrűségéből készül, a részben áttetsző pixelek alfával súlyozva számítanak. A jelentés kinyitásakor olvassa ki a képet. A Chromium-próba palettaváltás előtt és után külön dekódolta a PNG-t és összevetette a mért értékeket.
+
+2026. december 4. A P02 elkészült. Az sRGB-n kívül eső szín konverziója rögzített világosság és árnyalat mellett csökkenti a kromát. A kerék, a harmóniák, az OKLab-átmenet és a képből kivont színek közös leképezést használnak. A 7272 mintás rámpán a legnagyobb OKLab-világossághiba 0,00197 alatt maradt. Következő: a Színlabor előnézeti hisztogramja (P07).
+
+2026. december 3. P04 — A Színlabor az öt harmóniát véletlen vagy rögzített alapárnyalatból készíti. A tetrád négy negyedfordulatnyi irányt használ. A kerék és a billentyűzetes fokcsúszka együtt mozog; a színpontok lakatjai megmaradnak. A modellpróba ellenőrzi a 360° körüli átfordulást és a kész sRGB-színek árnyalatát.
+
+2026. december 3. P10 — A Darkroom, Ceramic és Bioluminescence család tizenöt új, kézzel összeállított palettát ad. A két fraktálon készített kontaktlap a README-ben megnyitható. A v34 összes 115 palettája és 210 presetje változatlanul visszaolvasható. A keresést, családszűrést és a zárolt színpont megőrzését Chromiumban ellenőriztük.
+
+2026. december 3. B10 — A sérült címke vagy gyűjteménynév a galériakártyán javítható. A szűrők az érvényes mezőkkel működnek; a megnyitás és a szűrés megőrzi a tárolt mezőértékeket.
+
+2026. december 3. R03 és R04 — A Burning Ship és Newton Basins két eltérő komplex iterációt rajzol ki. Mindkét világ három presettel, paramétersúgóval és referenciaképpel érhető el. A 109 Node-próba, a lint, a típusellenőrzés és a reprodukálható build sikeres. A kész HTML Chromium-próbája igazolta a presetkeresést, a projektletöltést és a kirajzolt pixelek egyezését. Következő javítás: egyetlen túl hosszú mentett címke elrejtheti a teljes galériát; két művel reprodukálva.
+
+## Moiré-rács perióduspróba
+
+A J11 optikai ellenőrzés a széles sávok távolságát méri a kirajzolt képen, három különböző szögön.
+
+## Galéria A/B nézet
+
+Két mentett mű közös vásznon, osztócsúszkával és 100–300%-os közös nagyítással összevethető. A mentés rögzíti a műhely képarányát. Régi műnél a nézet a korábbi bélyegkép 16:9-es képkivágását használja.
+
+## Böngészőtesztek helyreállítása
+
+A rögzített Chromium helyi npm-csomagból is telepíthető. A telepítő felismeri a hiányzó SwiftShader-fájlokat és zárolással javítja a gyorsítótárat.
+
+## Galériamásolat és átnevezés
+
+A Duplicate gomb önálló galériaelemet hoz létre a mű beállításaival, címkéivel, gyűjteményeivel és előnézetével. A Rename művelet a kiválasztott példány címét módosítja.
+
+## Angol kezelőfelület és README
+
+Az angol nyelvű kiadásban a műhely, a katalógus, az export és az összes szerkesztő párbeszédablak angolul használható. A régi projektek, saját címkék és nézetbeállítások tovább használhatók.
+
+## Galériagyűjtemények
+
+Egy mű legfeljebb nyolc gyűjteményhez rendelhető anélkül, hogy a projektadat vagy a bélyegkép lemásolódna. A gyűjtemények mentéskor és később is szerkeszthetők, kereshetők és külön szűrhetők. Egy tagság eltávolítása nem törli a művet és nem érinti a többi gyűjteményt.
+
+## Galériacímkék és jelölésszűrés
+
+A galériába mentett művekhez legfeljebb tizenkét, vesszővel elválasztott címke adható. A címkék később szerkeszthetők, megjelennek a kártyákon és a szabad szöveges keresésben. A lista több címke együttes meglétére, kedvencekre vagy nem kedvencekre szűrhető. Az ékezet- és kisbetűkülönbséggel megadott azonos címkék egy szűrőként jelennek meg, miközben a leggazdagabb eredeti felirat megmarad.
+
+A mentés 160 × 90-es WebP-bélyegképet készít. A galéria ezt olvassa vissza a generátor újbóli futtatása helyett. A régi, bélyegkép nélküli bejegyzés egyszer kirajzolódik, majd a gyorsítótár kiegészül. A hibás vagy 96 KiB-nál nagyobb előnézeti adat nem töltődik be.
+
 ## 60 FPS-es animáció
 
 Az előnézet, a PNG-sorozat és a WebM-kódoló 6–60 FPS-t támogat. A folyamatos paraméterek a csúszka osztásai közötti értékeket is felveszik. A hurok utolsó 15%-ára lágy visszatérés választható. A korábbi animációfájlok eredeti időzítése és lépései megőrizhetők. A WebCodecs-kimenet minden képkockát külön kódol, a valós idejű tartalékút „Élő WebM” felirattal érhető el.

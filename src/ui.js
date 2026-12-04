@@ -18,7 +18,7 @@
     return b;
   };
   const forkSessionKey = 'entropy.studio.autosave.fork';
-  const forkMessage = 'Ez a munka külön automentésbe kerül. A Külön automentések gombbal letölthető.';
+  const forkMessage = 'This work has a separate autosave. Download it from Separate autosaves.';
   const autosave = StudioAutosave.createSession(navigator.locks, () =>
     Date.now() + '.' + Array.from(crypto.getRandomValues(new Uint32Array(4)), word => word.toString(16).padStart(8,'0')).join(''));
   let initial = model.create(byId.has('silk') ? 'silk' : generators[0].id);
@@ -73,7 +73,7 @@
     }
     catch {
       if (revision !== editRevision) return true;
-      $('storageStatus').textContent = 'Az automentés sikertelen. A Projekt mentése gombbal letöltheted a jelenlegi állapotot.';
+      $('storageStatus').textContent = 'Autosave failed. Use Save project to download your current work.';
       return false;
     }
     return true;
@@ -92,11 +92,14 @@
   }
   const settingsKey='entropy.studio.view.v1';
   const ratios={'3:2':1.5,'16:9':16/9,'1:1':1,'4:5':.8,'9:16':9/16};
-  const profiles={'Gyors':640,'Normál':1000,'Részletes':1600};
-  let view={ratio:'3:2',quality:'Normál',gpu:true};
+  const profiles={'Quick':640,'Normal':1000,'Detailed':1600};
+  let view={ratio:'3:2',quality:'Normal',gpu:true};
   try {
     const saved=JSON.parse(localStorage.getItem(settingsKey));
-    if(saved && Object.hasOwn(ratios,saved.ratio) && Object.hasOwn(profiles,saved.quality))view={ratio:saved.ratio,quality:saved.quality,gpu:saved.gpu!==false};
+    // Older builds stored the displayed Hungarian profile name as the preference.
+    const legacyProfiles = new Map([['Gyors','Quick'],['Normál','Normal'],['Részletes','Detailed']]);
+    const quality = legacyProfiles.get(saved?.quality) ?? saved?.quality;
+    if(saved && Object.hasOwn(ratios,saved.ratio) && Object.hasOwn(profiles,quality))view={ratio:saved.ratio,quality,gpu:saved.gpu!==false};
   }catch{}
   function applyView(){const ratio=ratios[view.ratio];$('viewport').style.aspectRatio=String(ratio);$('viewport').style.maxWidth=ratio<1.3?'min(100%, '+Math.round(ratio*67)+'vh)':'100%';}
   applyView();
@@ -124,18 +127,18 @@
       }
       previews.render(data,(bitmap,cached)=>{
         if(generation===renderGeneration){
-          const c=$('art'); c.width=w;c.height=h;c.getContext('2d').drawImage(bitmap,0,0);complete(cached ? 'Gyorsítótár' : 'Canvas 2D');
+          const c=$('art'); c.width=w;c.height=h;c.getContext('2d').drawImage(bitmap,0,0);complete(cached ? 'Cache' : 'Canvas 2D');
         }
       },()=>{
         if(generation!==renderGeneration)return;
         try { paint($('art'),state,w,h); complete('Canvas 2D'); }
-        catch(e){ notify('Előnézeti hiba: '+e.message); }
+        catch(e){ notify('Preview error: '+e.message); }
       });
     });
   }
   function lock(key,label) {
     const locked = Boolean(project.locks[key]);
-    const b = button('',() => apply(model.toggleLock(project,key)),'lock',label+' zárolása');
+    const b = button('',() => apply(model.toggleLock(project,key)),'lock',label+' lock');
     b.setAttribute('aria-pressed',String(locked));
     b.innerHTML = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="10" height="7" rx="1.7"/><path d="'+(locked?'M5 7V5a3 3 0 016 0v2':'M5 7V5a3 3 0 016 0')+'"/><path d="M8 10v1.5"/></svg>';
     return b;
@@ -146,43 +149,43 @@
   }
   function drawInspector() {
     const g = byId.get(project.generator);
-    const world = $('world'); world.replaceChildren(); heading(world,'Vizuális világ','generator');
-    const select = el('select'); select.setAttribute('aria-label','Vizuális világ');
+    const world = $('world'); world.replaceChildren(); heading(world,'Visual world','generator');
+    const select = el('select'); select.setAttribute('aria-label','Visual world');
     generators.forEach(x => select.add(new Option(x.name,x.id)));
     select.value=g.id; select.onchange=() => apply(model.selectGenerator(project,select.value)); world.append(select);
-    const box=$('palette'); box.replaceChildren(); heading(box,'Színpaletta','palette');
-    const psel = el('select'); psel.setAttribute('aria-label','Színpaletta');
+    const box=$('palette'); box.replaceChildren(); heading(box,'Color palette','palette');
+    const psel = el('select'); psel.setAttribute('aria-label','Color palette');
     model.palettes.forEach(p => psel.add(new Option(p.name,p.id)));
-    if(project.customColors)psel.add(new Option('Saját paletta','custom'));
+    if(project.customColors)psel.add(new Option('Custom palette','custom'));
     psel.value=project.palette; psel.onchange=() => apply(model.setPalette(project,psel.value)); box.append(psel);
     const sw=el('div','swatch');
     model.colors(project).forEach((color,i)=>{
-      const control=lock(model.colorLocks[i],'Szín '+(i+1));
+      const control=lock(model.colorLocks[i],'Color '+(i+1));
       control.style.setProperty('--swatch',color);
       sw.append(control);
     });
     box.append(sw);
-    const controls=$('params'); controls.replaceChildren(el('strong','','Paraméterek'));
+    const controls=$('params'); controls.replaceChildren(el('strong','','Parameters'));
     g.params.slice(0,advanced ? undefined : 3).forEach(def => {
       const wrap=el('div','param'), top=el('div','heading'), title=el('label','',def.label);
       const id='param-'+def.key; title.htmlFor=id; title.title=def.help||def.label;
       const tools=el('div');
       if(advanced) {
-        const reset=button('↺',()=>apply(model.setParam(project,def.key,def.value)),'tiny',def.label+' alapértékének visszaállítása');
+        const reset=button('↺',()=>apply(model.setParam(project,def.key,def.value)),'tiny',def.label+' reset to default');
         reset.id=id+'-reset';
         const randomize=button('⚄',()=>{
-          if(project.locks[def.key]) return notify('Ez a paraméter zárolva van.');
+          if(project.locks[def.key]) return notify('This parameter is locked.');
           const ticks=Math.round((def.max-def.min)/def.step);
           apply(model.setParam(project,def.key,def.min+Math.floor(Math.random()*(ticks+1))*def.step));
-        },'tiny',def.label+' randomizálása');
+        },'tiny',def.label+' randomize');
         randomize.id=id+'-randomize';
         tools.append(reset,randomize);
       }
       tools.append(lock(def.key,def.label));top.append(title,tools);
       const row=el('div','row'), range=el('input'), num=el('input');
       range.type='range'; range.id=id; num.type='number'; num.id=id+'-exact';
-      num.setAttribute('aria-label',def.label+' pontos értéke');
-      num.title='Enter: alkalmazás. Escape: a beírás elvetése.';
+      num.setAttribute('aria-label',def.label+' exact value');
+      num.title='Enter to apply. Escape to discard the edit.';
       for(const field of [range,num]) {
         field.min=def.min;field.max=def.max;field.step=def.step;field.value=project.params[def.key];
       }
@@ -218,8 +221,8 @@
   },{rootMargin:'40px'});
   function library() {
     const container=$('generators'); container.querySelectorAll('canvas').forEach(c=>thumbnails.unobserve(c));container.replaceChildren();
-    const search=$('search').value.toLocaleLowerCase('hu'), category=$('category').value;
-    const visible=generators.filter(g=>(!category||g.category===category)&&(g.name+' '+g.description).toLocaleLowerCase('hu').includes(search));
+    const search=$('search').value.toLocaleLowerCase('en'), category=$('category').value;
+    const visible=generators.filter(g=>(!category||g.category===category)&&(g.name+' '+g.description).toLocaleLowerCase('en').includes(search));
     $('count').textContent=String(visible.length);
     visible.sort((a,b)=>Number(b.id==='silk')-Number(a.id==='silk'));
     for(const g of visible) {
@@ -229,7 +232,7 @@
       c.thumbProject=model.create(g.id);
       const name=el('span'); name.append(el('strong','',g.name),el('small','',g.category));b.append(c,name);container.append(b);thumbnails.observe(c);
     }
-    if(!visible.length)container.append(el('p','empty','Nincs találat.'));
+    if(!visible.length)container.append(el('p','empty','No matches.'));
   }
   function presets() {
     const items=model.presets(project.generator);
@@ -240,7 +243,7 @@
     }
   }
   let presetCatalog;
-  const normalizePresetSearch = value => value.toLocaleLowerCase('hu').normalize('NFD').replace(/\p{M}/gu,'');
+  const normalizePresetSearch = value => value.toLocaleLowerCase('en').normalize('NFD').replace(/\p{M}/gu,'');
   $('browsePresets').onclick=()=>{
     presetCatalog ??= generators.flatMap(generator => model.presets(generator.id).map(preset => ({
       generator, preset,
@@ -251,20 +254,20 @@
     const dialog = el('dialog','entropy-command preset-browser');
     const query = el('input');
     query.type = 'search';
-    query.placeholder = 'Preset vagy világ keresése…';
-    query.setAttribute('aria-label','Preset keresése');
+    query.placeholder = 'Search presets or worlds…';
+    query.setAttribute('aria-label','Search presets');
     const category = el('select');
-    category.setAttribute('aria-label','Presetkategória');
-    category.add(new Option('Minden kategória',''));
-    const categories = [...new Set(catalog.map(({generator})=>generator.category))].sort((a,b)=>a.localeCompare(b,'hu'));
+    category.setAttribute('aria-label','Preset category');
+    category.add(new Option('All categories',''));
+    const categories = [...new Set(catalog.map(({generator})=>generator.category))].sort((a,b)=>a.localeCompare(b,'en'));
     for (const name of categories) category.add(new Option(name,name));
     const list = el('div','command-list');
     const count = el('p','empty');
     count.setAttribute('role','status');
-    dialog.setAttribute('aria-label','Presetböngésző');
-    dialog.append(el('h2','','Presetböngésző'));
-    if (worldLocked) dialog.append(el('p','empty','A vizuális világ zárolva van. Az aktív világ presetjei láthatók.'));
-    dialog.append(query,category,count,list,button('Bezárás',()=>dialog.close()));
+    dialog.setAttribute('aria-label','Preset browser');
+    dialog.append(el('h2','','Preset browser'));
+    if (worldLocked) dialog.append(el('p','empty','The visual world is locked. Showing presets for the active world.'));
+    dialog.append(query,category,count,list,button('Close',()=>dialog.close()));
     function clearPreviews() {
       list.querySelectorAll('canvas').forEach(canvas=>thumbnails.unobserve(canvas));
     }
@@ -293,7 +296,7 @@
         thumbnails.observe(preview);
         total++;
       }
-      count.textContent = total ? total+' preset' : 'Nincs találat.';
+      count.textContent = total ? total+(total===1?' preset':' presets') : 'No matches.';
     }
     query.oninput = category.onchange = filter;
     query.onkeydown = event=>{
@@ -312,7 +315,7 @@
     const active=document.activeElement;
     const focusId=active?.id, focusLabel=active?.getAttribute('aria-label');
     const refocus=active?.closest('.inspector');
-    const g=byId.get(project.generator);$('group').textContent=g.category;$('artName').textContent=g.name;$('art').setAttribute('aria-label',g.name+' procedurális előnézet');
+    const g=byId.get(project.generator);$('group').textContent=g.category;$('artName').textContent=g.name;$('art').setAttribute('aria-label',g.name+' procedural preview');
     $('desc').textContent=g.description;$('presetWorld').textContent=g.name;
     $('quick').setAttribute('aria-pressed',String(!advanced));$('advanced').setAttribute('aria-pressed',String(advanced));
     if(previousWorld!==g.id)document.querySelectorAll('.gen').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gen===g.id)));
@@ -320,7 +323,7 @@
     previousWorld=g.id;drawInspector();$('undo').disabled=!history.canUndo();$('redo').disabled=!history.canRedo();render();
     if(refocus){const target=focusId?document.getElementById(focusId):Array.from(document.querySelectorAll('.inspector [aria-label]')).find(x=>x.getAttribute('aria-label')===focusLabel);target?.focus({preventScroll:true});}
   }
-  $('category').add(new Option('Minden kategória',''));
+  $('category').add(new Option('All categories',''));
   [...new Set(generators.map(g=>g.category))].forEach(c=>$('category').add(new Option(c,c)));
   $('search').oninput=library;$('category').onchange=library;
   $('quick').onclick=()=>{advanced=false;sync();};$('advanced').onclick=()=>{advanced=true;sync();};
@@ -338,12 +341,12 @@
     try {
       incoming=await StudioProjectFile.readFile(file);
     } catch(e) {
-      if(request===importRequest && revision===editRevision)notify('A projekt megnyitása sikertelen. '+e.message);
+      if(request===importRequest && revision===editRevision)notify('Could not open project. '+e.message);
       return;
     }
     if(request!==importRequest)return;
     if(revision!==editRevision) {
-      notify('A projekt megnyitása megszakadt, mert közben módosítottad a munkát.');
+      notify('Opening canceled because the project changed during loading.');
       return;
     }
     if(incoming.workspaces) {
@@ -355,7 +358,7 @@
       await saving;
       if (request !== importRequest || importedRevision !== editRevision) return;
     } else apply(incoming.project);
-    notify('Projekt megnyitva.');
+    notify('Project opened.');
   };
   function downloadProject(text, artwork) {
     const a=el('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));
@@ -364,70 +367,70 @@
   }
   $('saveFile').onclick=()=>{
     try { downloadProject(StudioProjectFile.serialize(project,workspaces()),project); }
-    catch(e){notify('A projekt mentése sikertelen. '+e.message);}
+    catch(e){notify('Could not save project. '+e.message);}
   };
   $('recoverAutosaves').onclick=()=>{
     const dialog = el('dialog','entropy-command');
     const list = el('div','command-list');
-    dialog.setAttribute('aria-label','Külön automentések');
+    dialog.setAttribute('aria-label','Separate autosaves');
     try {
       for (const key of StudioAutosave.forkKeys(localStorage)) {
         const saved = StudioAutosave.readFork(localStorage,key);
         if (!saved) continue;
-        const created = new Date(Number(key.split('.').at(-2))).toLocaleString('hu-HU');
+        const created = new Date(Number(key.split('.').at(-2))).toLocaleString('en-US');
         const label = byId.get(saved.project.generator).name + ' · Seed ' + saved.project.seed + ' · ' + created;
         list.append(button(label,()=>downloadProject(saved.raw,saved.project)));
       }
     } catch { /* the list can still show readable entries */ }
-    if (!list.childElementCount) list.append(el('p','empty','Nincs olvasható automentés.'));
-    dialog.append(el('h2','','Külön automentések'),el('p','','Válassz egy változatot a letöltéshez.'),list,button('Bezárás',()=>dialog.close()));
+    if (!list.childElementCount) list.append(el('p','empty','No readable autosaves.'));
+    dialog.append(el('h2','','Separate autosaves'),el('p','','Choose a version to download.'),list,button('Close',()=>dialog.close()));
     dialog.onclose=()=>dialog.remove();
     document.body.append(dialog);
     dialog.showModal();
   };
   $('exportButton').onclick=()=>globalThis.openStudioExport(project,{width:Number(view.ratio.split(':')[0]),height:Number(view.ratio.split(':')[1])});
-  for(const kind of ['gallery','color','evolution'])$(kind).onclick=()=>globalThis.openStudioLab(kind,project,apply);
+  for(const kind of ['gallery','color','evolution'])$(kind).onclick=()=>globalThis.openStudioLab(kind,project,apply,ratios[view.ratio]);
   $('studio').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
   $('graphButton').onclick=()=>globalThis.openStudioGraph(project,apply,graphDraft,graph=>{graphDraft=graph;return persist();});
   $('animationButton').onclick=()=>globalThis.openStudioAnimation(project,apply,animationDraft,clip=>{animationDraft=clip;return persist();});
   $('monitorButton').onclick=()=>globalThis.openStudioMonitor(project);
   $('settingsButton').onclick=()=>{
     const d=el('dialog','entropy-command');
-    d.setAttribute('aria-label','Műhelynézet');d.append(el('h2','','Műhelynézet'));
+    d.setAttribute('aria-label','Studio view');d.append(el('h2','','Studio view'));
     const selects={};
-    for(const [key,title,values] of [['ratio','Vászon képaránya',ratios],['quality','Előnézet részletessége',profiles]]){
+    for(const [key,title,values] of [['ratio','Canvas aspect ratio',ratios],['quality','Preview detail',profiles]]){
       const label=el('label','view-option',title);const select=el('select');Object.keys(values).forEach(v=>select.add(new Option(v,v)));select.value=view[key];selects[key]=select;label.append(select);d.append(label);
     }
-    const label=el('label','view-option','WebGL 2 gyorsítás a támogatott világokhoz');const gpu=el('input');gpu.type='checkbox';gpu.checked=view.gpu;label.append(gpu);d.append(label);
-    d.append(button('Alkalmazás',()=>{view={ratio:selects.ratio.value,quality:selects.quality.value,gpu:gpu.checked};applyView();render();try{localStorage.setItem(settingsKey,JSON.stringify(view));}catch{notify('A nézet csak ebben a munkamenetben marad meg.');}d.close();},'accent'),button('Mégse',()=>d.close()));
+    const label=el('label','view-option','WebGL 2 acceleration for supported worlds');const gpu=el('input');gpu.type='checkbox';gpu.checked=view.gpu;label.append(gpu);d.append(label);
+    d.append(button('Apply',()=>{view={ratio:selects.ratio.value,quality:selects.quality.value,gpu:gpu.checked};applyView();render();try{localStorage.setItem(settingsKey,JSON.stringify(view));}catch{notify('View settings apply to this session only.');}d.close();},'accent'),button('Cancel',()=>d.close()));
     d.onclose=()=>d.remove();document.body.append(d);d.showModal();
   };
   function openCommands(){
-    const d=el('dialog','entropy-command'), h=el('h2','','Parancsok'), q=el('input'), list=el('div','command-list');
-    d.setAttribute('aria-label','Parancsok');q.placeholder='Művelet vagy generátor keresése…';q.setAttribute('aria-label','Parancs keresése');
-    const actions=[['Random','random'],['Nézet beállítása','settingsButton'],['Teljesítménymérés','monitorButton'],['Képexport','exportButton'],['Galéria','gallery'],['Színlabor','color'],['Evolúció','evolution'],['Animáció','animationButton'],['Node-szerkesztő','graphButton'],['Projekt mentése','saveFile'],['Projekt megnyitása','loadFile'],['Visszavonás','undo'],['Újra','redo']].map(([label,id])=>[label,()=>$(id).click()]);
+    const d=el('dialog','entropy-command'), h=el('h2','','Commands'), q=el('input'), list=el('div','command-list');
+    d.setAttribute('aria-label','Commands');q.placeholder='Search commands or generators…';q.setAttribute('aria-label','Search commands');
+    const actions=[['Random','random'],['View settings','settingsButton'],['Run benchmark','monitorButton'],['Export image','exportButton'],['Gallery','gallery'],['Color lab','color'],['Evolution','evolution'],['Animation','animationButton'],['Node editor','graphButton'],['Save project','saveFile'],['Open project','loadFile'],['Undo','undo'],['Redo','redo']].map(([label,id])=>[label,()=>$(id).click()]);
     generators.forEach(g=>actions.push([g.name,()=>apply(model.selectGenerator(project,g.id))]));
     function filter(){list.replaceChildren();for(const [label,action] of actions){
-      if(label.toLocaleLowerCase('hu').includes(q.value.toLocaleLowerCase('hu'))) list.append(button(label,()=>{d.close();action();}));
-    }if(!list.childElementCount)list.append(el('p','empty','Nincs találat.'));}
+      if(label.toLocaleLowerCase('en').includes(q.value.toLocaleLowerCase('en'))) list.append(button(label,()=>{d.close();action();}));
+    }if(!list.childElementCount)list.append(el('p','empty','No matches.'));}
     q.oninput=filter;
     q.onkeydown=event=>{
       if(event.isComposing || event.key!=='Enter') return;
       event.preventDefault();
       list.querySelector('button')?.click();
     };
-    d.append(h,q,list,button('Bezárás',()=>d.close()));d.onclose=()=>d.remove();document.body.append(d);filter();d.showModal();q.focus();
+    d.append(h,q,list,button('Close',()=>d.close()));d.onclose=()=>d.remove();document.body.append(d);filter();d.showModal();q.focus();
   }
   $('commands').onclick=openCommands;
   function transform(){ $('art').style.transform='translate('+panX+'px,'+panY+'px) scale('+zoom+')';$('zoom').textContent=Math.round(zoom*100)+'%';}
   $('zoomIn').onclick=()=>{zoom=Math.min(4,zoom+.25);transform();};$('zoomOut').onclick=()=>{zoom=Math.max(.5,zoom-.25);transform();};$('zoom').onclick=()=>{zoom=1;panX=panY=0;transform();};
   $('art').onpointerdown=e=>{const c=e.currentTarget;c.setPointerCapture(e.pointerId);let x=e.clientX,y=e.clientY;c.onpointermove=ev=>{panX+=ev.clientX-x;panY+=ev.clientY-y;x=ev.clientX;y=ev.clientY;transform();};c.onlostpointercapture=()=>{c.onpointermove=null;};};
-  $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('viewport').requestFullscreen();}catch{notify('Ebben a nézetben a teljes képernyő nem elérhető.');}};
+  $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('viewport').requestFullscreen();}catch{notify('Full screen is unavailable in this view.');}};
   document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){e.preventDefault();openCommands();return;}if(document.querySelector('dialog[open]')||e.target.matches('input,select,textarea,[contenteditable=true]'))return;
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click();}
     else if(!e.ctrlKey&&!e.metaKey&&e.key.toLowerCase()==='r')$('random').click();
   });
   library();sync();updateRecoveryButton();new ResizeObserver(()=>render()).observe($('viewport'));
-  if(recovered)notify('Az előző érvényes automentés nyílt meg.');
-  if(loadError)notify('A korábbi munkamenet nem tölthető be. Az alapkompozíció nyílt meg.');
+  if(recovered)notify('Restored the previous valid autosave.');
+  if(loadError)notify('Could not load the previous session. Opened the default composition.');
 })();
