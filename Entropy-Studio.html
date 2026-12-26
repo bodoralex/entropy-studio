@@ -22,41 +22,121 @@
 @media(max-width:850px){nav{overflow-x:auto;gap:16px;scrollbar-width:thin}nav button{white-space:nowrap;flex-shrink:0}.offline{display:none}}
 .view-option{display:flex;align-items:center;justify-content:space-between;margin:16px 0;gap:12px}.view-option input[type=checkbox]{width:auto;margin:0}.viewport{margin-inline:auto}.entropy-command>button{margin:4px 8px 0 0}
 button svg{vertical-align:-2px}header button svg{margin-left:3px}.gen:focus-visible{outline-offset:-2px}.viewTools{align-items:center}.workspace .accent{display:inline-flex;align-items:center;gap:3px}
+
+.palette-picker{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45rem;align-items:center}
+#quickExport{color:#ffbe8e;border-color:#94664e;font-size:12px}
+@media(max-width:760px){
+  header:has(#quickExport:not([hidden])){height:auto;flex-wrap:wrap;gap:8px;padding-block:10px}
+  .headerActions:has(#quickExport:not([hidden])){flex-wrap:wrap}
+  #quickExport{font-size:11px}
+}
+#worldPool,.poolButton{color:#ffbe8e;font-size:12px;padding:5px 8px}
+#worldPool{width:100%;margin-top:7px}
+.poolButton{margin-left:auto;margin-right:4px}
+#poolSize{color:inherit;margin-left:6px;white-space:normal}
+#poolPicker{width:min(440px,94vw);padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink)}
+#poolPicker::backdrop{background:#0009}
+#poolPicker .poolLine{display:flex;gap:6px;align-items:center;justify-content:space-between}
+#poolPicker h2{margin:0}
+#poolPicker p,#poolPicker small{display:block;color:#c2c0bc;line-height:1.45;margin:10px 0}
+#poolPicker button{padding:7px 10px;font-size:13px}
+#poolPicker button[data-kind]{flex:1}
+#poolPicker [aria-pressed=true]{color:#ffbe8e;background:#352a24;border-color:#94664e}
+#poolPicker [type=search]{width:100%;margin:12px 0}
+.poolItems{margin-top:10px;overflow:auto;height:min(38vh,340px);background:#191a1b;padding:5px;border-radius:6px}
+.poolItems label{display:flex;align-items:center;gap:8px;cursor:pointer;padding:7px 4px;font-size:13px}
+.poolItems label:hover{background:#303132}
+.poolItems span{height:13px;width:62px;border-radius:3px}
+.poolItems input{height:16px;width:16px;flex-shrink:0}
+#picks{padding:12px 0;border-bottom:1px solid var(--line);min-width:0}
+#picks summary{cursor:pointer;font-weight:600}
+#picks summary span,#picks p{font-size:12px;color:var(--soft);font-weight:400}
+#picks summary span{margin-left:8px}
+#picks small{color:#ffbe8e}
+.pick-strip{display:flex;gap:10px;overflow-x:auto;scrollbar-width:thin}
+.pick-strip article{flex:0 0 146px;display:grid;grid-template-columns:1fr 1fr 30px;gap:4px;padding:10px 0}
+.pick-strip button{min-width:0;font-size:12px;padding:5px 3px}
+.pick-strip button:first-child{grid-column:1/-1;text-align:left}
+.pick-strip button:focus-visible{outline-offset:-2px}
+.pick-strip canvas{width:100%;height:78px;display:block;object-fit:contain;background:#121314}
+.pick-strip span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:5px 2px 0}
+.pick-strip [aria-pressed=true]{color:#ffbe8e;border-color:#94664e}
+
+.pick-links{margin-top:8px}
+.pick-links button+button{margin-left:6px;color:#ffbe8e}
+.pick-strip .is-pinned button:first-child{border-color:#94664e}
+#strengthValue{min-width:4ch;font-variant-numeric:tabular-nums;color:#ffbe8e}
+@media(max-width:768px){
+  .actions #random,.actions select,.headerActions button,.pick-strip button{min-height:40px}
+  .strength input{height:36px;width:92px}
+  .inspector input[type=range]{min-height:32px}
+}
+
+.random-filter{display:inline-flex;align-items:center;gap:6px;color:var(--soft);font-size:12px;min-height:34px;cursor:pointer}
+.random-filter input{margin:0;width:17px;height:17px;accent-color:var(--orange)}
+@media(max-width:768px){.random-filter{min-height:40px}}
 </style></head>
-<body><header><div class="brand"><svg viewBox="0 0 42 40" width="38" height="38" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 31 16 7h8L12 31z M18 31 30 7h8L26 31z"/></svg> ENTROPY <b>STUDIO</b></div><div class="headerActions"><button id="saveFile">Save project</button><button id="loadFile">Open</button><input id="file" type="file" accept=".json,.entropy" hidden><button class="accent" id="exportButton">Export <svg width="12" height="12" viewBox="0 0 16 16" stroke="currentColor" fill="none" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8"/></svg></button></div></header>
+<body><header><div class="brand"><svg viewBox="0 0 42 40" width="38" height="38" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 31 16 7h8L12 31z M18 31 30 7h8L26 31z"/></svg> ENTROPY <b>STUDIO</b></div><div class="headerActions"><button id="saveFile">Save project</button><button id="loadFile">Open</button><input id="file" type="file" accept=".json,.entropy" hidden><button id="quickExport" hidden>Quick export</button><button class="accent" id="exportButton">Export <svg width="12" height="12" viewBox="0 0 16 16" stroke="currentColor" fill="none" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8"/></svg></button></div></header>
 <nav aria-label="Workspaces"><button class="active" id="studio">Studio</button><button id="graphButton">Node editor</button><button id="animationButton">Animation</button><button id="evolution">Evolution</button><button id="color">Color lab</button><button id="gallery">Gallery</button><button id="monitorButton">Performance</button><button id="settingsButton">View</button><button id="commands" title="Commands (Ctrl+K)">Commands</button><span class="offline">● &nbsp; Local session</span></nav>
-<main><aside class="library"><div class="eyebrow">LIBRARY</div><h2>Generators <small id="count"></small></h2><input id="search" type="search" placeholder="Search…" aria-label="Search generators"><select id="category" aria-label="Category"></select><div id="generators"></div></aside>
+<main><aside class="library"><div class="eyebrow">LIBRARY</div><h2>Generators <small id="count"></small></h2><input id="search" type="search" placeholder="Search…" aria-label="Search generators"><select id="category" aria-label="Category"></select><button id="worldPool">Random pool</button><div id="generators"></div></aside>
 <section class="workspace"><div class="artHeader"><div><div class="eyebrow" id="group"></div><h1 id="artName"></h1></div><div class="undo"><button id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" aria-hidden="true"><path d="m7 3-5 5 5 4M3 8h7q6 0 6 6"/></svg></button><button id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" aria-hidden="true"><path d="m11 3 5 5-5 4m4-4H8q-6 0-6 6"/></svg></button></div></div>
 <div class="viewport" id="viewport"><canvas id="art" role="img"></canvas><div class="viewTools"><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoom" title="Reset zoom and pan">100%</button><button id="zoomIn" aria-label="Zoom">+</button><button id="full" aria-label="Full screen"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 6V1h5m4 0h5v5m0 4v5h-5m-4 0H1v-5"/></svg></button></div></div>
 <div class="caption"><span id="dimensions"></span><span id="performance"></span></div>
 <div id="storageStatus" class="storage-status" role="status"></div>
 <button id="recoverAutosaves" class="tiny" hidden>Separate autosaves</button>
-<div class="actions"><button id="random" class="accent"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="3" fill="none" stroke="currentColor"/><path d="M5 5h1v1H5z M10 5h1v1h-1z M7.5 7.5h1v1h-1z M5 10h1v1H5z M10 10h1v1h-1z" fill="currentColor"/></svg> &nbsp; Random</button><select id="scope" aria-label="Randomization scope"><option value="all">Entire composition</option><option value="variation">Subtle variation</option><option value="colors">Palette only</option><option value="geometry">Geometry</option><option value="composition">Composition</option><option value="texture">Texture</option><option value="generator">Switch generator</option></select><label class="strength">Strength <input id="strength" aria-label="Mutation strength" type="range" min="1" max="100" value="100"></label></div>
+<div class="actions"><button id="random" class="accent"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="3" fill="none" stroke="currentColor"/><path d="M5 5h1v1H5z M10 5h1v1h-1z M7.5 7.5h1v1h-1z M5 10h1v1H5z M10 10h1v1h-1z" fill="currentColor"/></svg> &nbsp; Random<small id="poolSize" hidden></small></button><select id="scope" aria-label="Randomization scope"><option value="all">Entire composition</option><option value="variation">Subtle variation</option><option value="colors">Palette only</option><option value="geometry">Geometry</option><option value="composition">Composition</option><option value="texture">Texture</option><option value="generator">Switch generator</option></select><label class="strength">Strength <input id="strength" aria-label="Mutation strength" type="range" min="1" max="100" value="100"><span id="strengthValue"></span></label><label class="random-filter" title="Try up to four small previews on the CPU. Applies to interactive Random and palette RND; batch export is unchanged."><input type="checkbox" id="skipFlat"> Skip flat previews</label><button id="upgradeCatalog" class="tiny" title="Include the new worlds and palettes in future random draws. Your artwork stays unchanged. Undo restores the previous catalog." hidden>Use expanded catalog</button></div>
+<details id="picks"><summary>Random history <span></span></summary><p>Use Random or palette RND to fill this strip. Open a preview to restore it, or pin up to 10 picks.</p><div class="pick-links" hidden><button class="tiny">Latest</button><button class="tiny">Jump to pinned</button></div><small role="status"></small><div class="pick-strip"></div></details>
 <div class="presetHead"><h2>Presets</h2><span id="presetWorld"></span><button id="browsePresets" class="tiny">All presets</button></div><div id="presets"></div></section>
 <aside class="inspector"><div class="eyebrow">INSPECTOR</div><h2>Settings</h2><div id="desc"></div><div class="mode"><button id="quick" aria-pressed="true">Quick edit</button><button id="advanced" aria-pressed="false">Advanced</button></div><section id="world"></section><section id="palette"></section><section id="params"></section><section id="seed"></section></aside>
 </main><div id="notice" role="status"></div><script id="boot">
-globalThis.EntropyGenerators = [];
-
-</script>
-<script id="preview">
 /** @param {GeneratorEntry[]} entries */
 function checkGeneratorRegistry(entries) {
   const ids = new Set();
   for (const entry of entries) {
-    if (!entry.id || ids.has(entry.id) || typeof entry.render !== 'function') {
-      throw new Error('Invalid generator: '+entry.id);
+    const id = entry?.id;
+    if (typeof id !== 'string' || !/^[a-z][a-z0-9-]*$/.test(id)) {
+      throw new Error('Invalid generator ID.');
     }
-    ids.add(entry.id);
-    const keys = new Set();
+    if (ids.has(id)) throw new Error('Duplicate generator ID: '+id);
+    ids.add(id);
+    if (typeof entry.render !== 'function') throw new Error('Missing renderer: '+id);
+    if (![entry.name,entry.category,entry.description].every(s=>typeof s==='string' && s.trim())) {
+      throw new Error('Missing generator metadata: '+id);
+    }
+    if (!Array.isArray(entry.params)) throw new Error('Missing parameter list: '+id);
+    const keys = new Set(['generator','palette','seed','constructor','prototype']);
     for (const p of entry.params) {
-      if (keys.has(p.key) || !p.key || ![p.min,p.max,p.step,p.value].every(Number.isFinite)
-        || p.min >= p.max || p.step <= 0 || p.value < p.min || p.value > p.max) {
-        throw new Error('Invalid parameter: '+entry.id+'/'+p.key);
+      if (typeof p?.key !== 'string' || !/^[a-zA-Z][a-zA-Z0-9_]*$/.test(p.key) || keys.has(p.key)) {
+        throw new Error('Invalid or duplicate parameter key: '+id+'/'+p?.key);
       }
       keys.add(p.key);
+      const path = id+'/'+p.key;
+      if (![p.label,p.help].every(s=>typeof s==='string' && s.trim())) {
+        throw new Error('Missing parameter label or help: '+path);
+      }
+      if (![p.min,p.max,p.step,p.value].every(Number.isFinite)
+        || p.min >= p.max || p.step <= 0 || p.step > p.max-p.min || p.value < p.min || p.value > p.max) {
+        throw new Error('Invalid parameter range, step or default: '+path);
+      }
+      if (p.legacyValue !== undefined &&
+          (!Number.isFinite(p.legacyValue) || p.legacyValue < p.min || p.legacyValue > p.max)) {
+        throw new Error('Invalid legacy value: '+path);
+      }
     }
   }
 }
+
+globalThis.EntropyGenerators = [];
+/** @param {GeneratorEntry[]} entries */
+globalThis.registerEntropyGenerators = function(entries) {
+  // Validate a module against earlier modules before changing the shared list.
+  const registry = globalThis.EntropyGenerators;
+  checkGeneratorRegistry([...registry,...entries]);
+  registry.push(...entries);
+};
+
+</script>
+<script id="preview">
 /** @param {GeneratorEntry[]} entries */
 function startPreviewWorker(entries) {
   /** @param {MessageEvent<PreviewInput>} event */
@@ -200,13 +280,20 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   const band=(value=.16)=>param("width","Band width",.04,.5,value,"Width of the bright region.");
   const entries=[];
   function register(id,name,category,description,params,factory) {
+    if(typeof factory!=='function') throw new Error('Missing field function: '+id);
     function prepare(p,seed,colors) {
       const n = Number(seed) | 0, t = hash(37,71,n)*tau;
-      const fn = factory(p,n,t);
+      let fn, lastWidth, lastHeight;
       const angle=(hash(293,7,n)-.5)*.8, a=cos(angle), b=sin(angle);
       const ox=(hash(61,1,n)-.5)*.16, oy=(hash(33,79,n)-.5)*.16;
       const lut=ramp(colors);
       return function paint(ctx,w,h,x0=0,y0=0,tw=w,th=h) {
+        // A strip uses the full image dimensions. Reuse its simulation across all strips.
+        if (w !== lastWidth || h !== lastHeight) {
+          fn = factory(p,n,t,{w,h,a,b,ox,oy});
+          lastWidth = w;
+          lastHeight = h;
+        }
         const image=ctx.createImageData(tw,th), data=image.data, unit=2/Math.min(w,h);
         let cursor=0;
         for(let j=0;j<th;j++) {
@@ -236,9 +323,15 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     const u=p.density*(r+p.warp*(n-.5));
     return .21+.57*fract(u)+.14*noise(x*32,y*6,s);
   });
-  register("dune-light","Dune Light","Landscapes","Surface slopes catch the light along rolling dune crests.",[scale(3),warp(.7)],(p,s,t)=>(x,y)=>{
-    const u=(y+.34*x)*p.scale+p.warp*sin(2.7*x+t)+.22*sin(4.9*x-1.6*y);
-    return .16+.25*wave(u)+.47*pow(.5+.5*sin(u*tau),3)+.09*noise(x*110,y*110,s);
+  const duneGrain = {...param("grain","Grain",0,100,20,"Sand texture strength. Set to 0 for smooth dunes or 100 for the original texture.",1),legacyValue:100};
+  register("dune-light","Dune Light","Landscapes","Surface slopes catch the light along rolling dune crests.",[scale(3),warp(.7),duneGrain],(p,s,t)=>{
+    const strength=(p.grain ?? duneGrain.legacyValue)/100;
+    return (x,y)=>{
+      const u=(y+.34*x)*p.scale+p.warp*sin(2.7*x+t)+.22*sin(4.9*x-1.6*y);
+      // Keep the average sand brightness stable as the noise fades out.
+      const texture=strength ? .5*(1-strength)+strength*noise(x*110,y*110,s) : .5;
+      return .16+.25*wave(u)+.47*pow(.5+.5*sin(u*tau),3)+.09*texture;
+    };
   });
   register("folded-silk","Folded Silk","Optics","Overlapping sine fields create shaded folds.",[scale(2.7),warp(1.05)],(p,s,t)=>(x,y)=>{
     let a=x*p.scale+t, b=y*p.scale-t;
@@ -444,8 +537,8 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       mix(grid[bottom+left],grid[bottom+right],fract(x)),fract(y));
   }
   const spread=(value=.85)=>param('zoom','Zoom',.55,1.8,value,'Magnification of the simulated orbit or grid.');
-  const iterations=param('samples','Orbit points',12000,100000,48000,'Number of orbit points plotted after the initial transient.',1000);
-  function orbitDensity(p,seed,advance,project,kick=0) {
+  const iterations=param('samples','Orbit points',12000,100000,48000,'Base sample budget after warm-up. Large images use additional samples.',1000);
+  function legacyOrbitDensity(p,seed,advance,project,kick=0) {
     const size=256, counts=new Float32Array(size*size);
     let point=[.08+.07*hash(1,7,seed),.05+.06*hash(2,7,seed),.09];
     for(let i=0;i<p.samples+800;i++) {
@@ -480,19 +573,114 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     }
     return (x,y)=>.025+.94*(1-exp(-1.16*sqrt(Math.max(0,gain*sampleGrid(counts,size,128+120*x,128+120*y,false)))));
   }
-  register('rossler-coil','Rössler Coil','Simulation','Oblique projection of the spiral trajectory of the Rössler system.',[spread(.81),param('drive','Feedback',4.8,6.2,5.7,'Damping of the third state variable.'),iterations],(p,s)=>orbitDensity(p,s,
+  const orbitDetail = {...param('orbitDetail','Orbit detail',0,100,100,
+    'Higher values resolve finer paths at export size. Set to 0 for the original 256 × 256 rendering.',1),legacyValue:0};
+
+  // Use one reusable line buffer, even for wide Hénon strokes.
+  function filterOrbit(grid,width,height,radius) {
+    const line=new Float32Array(Math.max(width,height));
+    function pass(length,lines,step,stride) {
+      for(let i=0;i<lines;i++) {
+        const start=i*stride;
+        for(let j=0;j<length;j++) line[j]=grid[start+j*step];
+        let sum=0;
+        for(let j=0;j<radius;j++) sum+=line[j];
+        for(let j=0;j<length;j++) {
+          if(j+radius<length) sum+=line[j+radius];
+          if(j>radius) sum-=line[j-radius-1];
+          grid[start+j*step]=sum/(2*radius+1);
+        }
+      }
+    }
+    pass(width,height,1,width);
+    pass(height,width,width,1);
+  }
+
+  function densityPlan(w,h,detail) {
+    // At most sixteen million float bins and one row of scratch space.
+    const short=Math.min(w,h);
+    const scale=Math.min(6144/Math.max(w,h),sqrt(16_000_000/(w*h)),
+      Math.max(300/short,.30+.007*detail));
+    const width=Math.max(2,floor(w*scale)), height=Math.max(2,floor(h*scale));
+    const unit=short*scale/2;
+    return {width,height,unit};
+  }
+
+  function orbitPlan(w,h,detail,samples,continuous) {
+    const {width,height,unit}=densityPlan(w,h,detail);
+    const density=unit/120;
+    // Bound the multiplier so the Orbit points control remains effective even at 8K.
+    const multiplier=continuous ? Math.min(5,density) : Math.min(72,density**1.65);
+    const points=Math.round(samples*Math.max(1,multiplier));
+    return {width,height,unit,density,points};
+  }
+
+  function depositDensity(grid,width,height,x,y,weight) {
+    const ix=floor(x), iy=floor(y);
+    if(ix<0 || iy<0 || ix>=width-1 || iy>=height-1) return;
+    const u=x-ix, v=y-iy, k=iy*width+ix;
+    grid[k]+=weight*(1-u)*(1-v);
+    grid[k+1]+=weight*u*(1-v);
+    grid[k+width]+=weight*(1-u)*v;
+    grid[k+width+1]+=weight*u*v;
+  }
+
+  function readDensity(grid,width,height,u,v) {
+    const ix=Math.max(0,Math.min(width-2,floor(u))), iy=Math.max(0,Math.min(height-2,floor(v)));
+    const k=iy*width+ix, fx=clamp(u-ix), fy=clamp(v-iy);
+    return mix(mix(grid[k],grid[k+1],fx),mix(grid[k+width],grid[k+width+1],fx),fy);
+  }
+
+  function orbitDensity(p,seed,view,advance,project,kick,continuous=false) {
+    if(!p.orbitDetail) return legacyOrbitDensity(p,seed,advance,project,kick);
+    const {w,h,a,b,ox,oy}=view;
+    const {width,height,unit,density,points}=orbitPlan(w,h,p.orbitDetail,p.samples,continuous);
+    const grid=new Float32Array(width*height);
+    const cx=(width-1)/2, cy=(height-1)/2;
+    const zoom=p.zoom*112/120;
+    let point=[.08+.07*hash(1,7,seed),.05+.06*hash(2,7,seed),.09];
+    let lastX,lastY;
+    for(let i=0;i<points+800;i++) {
+      point=advance(...point);
+      if(i<800) continue;
+      const [px,py]=project(...point);
+      // Invert the shared camera before deposition so zoom never clips at a hidden square.
+      const x=px*zoom-ox, y=py*zoom-oy;
+      const gx=cx+unit*(a*x+b*y), gy=cy+unit*(a*y-b*x);
+      const weight=1+kick*hash(i,8,seed);
+      if(continuous && i>800) {
+        // Only the flow has connecting arcs. Discrete map iterates are isolated samples.
+        const dx=gx-lastX, dy=gy-lastY;
+        const steps=Math.min(512,Math.max(1,Math.ceil(Math.max(abs(dx),abs(dy)))));
+        for(let k=1;k<=steps;k++) depositDensity(grid,width,height,lastX+dx*k/steps,lastY+dy*k/steps,weight/steps);
+      } else depositDensity(grid,width,height,gx,gy,weight);
+      lastX=gx;
+      lastY=gy;
+    }
+    if(p.ink!==undefined) {
+      const radius=Math.max(1,Math.round(p.ink*density*.22));
+      for(let pass=0;pass<3;pass++) filterOrbit(grid,width,height,radius);
+    } else filterOrbit(grid,width,height,1);
+    const gain=22000*density*density/points;
+    return (x,y)=>{
+      const u=cx+unit*(a*(x-ox)+b*(y-oy)), v=cy+unit*(a*(y-oy)-b*(x-ox));
+      const count=readDensity(grid,width,height,u,v);
+      return .025+.94*(1-exp(-1.16*sqrt(Math.max(0,gain*count))));
+    };
+  }
+  register('rossler-coil','Rössler Coil','Simulation','Oblique projection of the spiral trajectory of the Rössler system.',[spread(.81),param('drive','Feedback',4.8,6.2,5.7,'Damping of the third state variable.'),iterations,orbitDetail],(p,s,t,view)=>orbitDensity(p,s,view,
     (x,y,z)=>[x+.035*(-y-z),y+.035*(x+.2*y),z+.035*(.2+z*(x-p.drive))],
-    (x,y,z)=>[(x+.15*z)/10,(y-.35*z)/12],1));
-  register('henon-fold','Hénon Fold','Simulation','A quadratic discrete map creates nested orbit branches.',[spread(.77),param('fold','Fold',1.25,1.4,1.4,'Coefficient of the quadratic term.'),param('ink','Line width',1,12,4,'Smoothing radius of the density grid.',1)],(p,s)=>orbitDensity({...p,samples:42000},s,
+    (x,y,z)=>[(x+.15*z)/10,(y-.35*z)/12],1,true));
+  register('henon-fold','Hénon Fold','Simulation','A quadratic discrete map creates nested orbit branches.',[spread(.77),param('fold','Fold',1.25,1.4,1.4,'Coefficient of the quadratic term.'),param('ink','Line width',1,12,4,'Smoothing radius of the density grid.',1),orbitDetail],(p,s,t,view)=>orbitDensity({...p,samples:42000},s,view,
     (x,y)=>[1-p.fold*x*x+y,.3*x],(x,y)=>[x*.74,-y*2.35+.23*x],1.7));
-  register('ikeda-knot','Ikeda Knot','Simulation','An optical cavity map rotates the field by an intensity-dependent phase.',[spread(.82),param('drive','Feedback',.83,.92,.89,'Amplitude of the returning field.'),iterations],(p,s)=>orbitDensity(p,s,
+  register('ikeda-knot','Ikeda Knot','Simulation','An optical cavity map rotates the field by an intensity-dependent phase.',[spread(.82),param('drive','Feedback',.83,.92,.89,'Amplitude of the returning field.'),iterations,orbitDetail],(p,s,t,view)=>orbitDensity(p,s,view,
     (x,y)=>{
       if(x*x+y*y>9) return [.12,.07,0];
       const a=.4-6/(1+x*x+y*y);
       return [1+p.drive*(x*cos(a)-y*sin(a)),p.drive*(x*sin(a)+y*cos(a)),0];
     },
     (x,y)=>[(x-.53)*.94,(y+.31)*.86],1.4));
-  register('dejong-smoke','De Jong Smoke','Simulation','Sine and cosine maps build a dense cloud of orbit points.',[spread(.92),param('twist','Torsion',1.6,2.1,1.83,'Feedback of one sine term.'),iterations],(p,s)=>orbitDensity(p,s,
+  register('dejong-smoke','De Jong Smoke','Simulation','Sine and cosine maps build a dense cloud of orbit points.',[spread(.92),param('twist','Torsion',1.6,2.1,1.83,'Feedback of one sine term.'),iterations,orbitDetail],(p,s,t,view)=>orbitDensity(p,s,view,
     (x,y)=>[sin(p.twist*y)-cos(-1.91*x),sin(1.47*x)-cos(1.64*y),0],(x,y)=>[x*.5,y*.5],1));
 
   const age=(value=180,max=360)=>param('steps','Growth time',40,max,value,'Number of discrete simulation steps.',10);
@@ -639,7 +827,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     return .05+.9*direction*direction*wave(p.density*.095*length(u,v));
   });
 
-  register('mycelial-flow','Mycelium Flow','Organic','Particles leave threads in a divergence-free flow derived from noise.',[spread(.91),param('flow','Flow scale',1.2,5.4,2.8,'Number of cells in the noise-derived velocity field.'),param('trails','Threads',400,2400,1300,'Number of independent particle trails.',100)],(p,s)=>{
+  function legacyMycelium(p,s) {
     const size=256, grid=new Float32Array(size*size);
     for(let i=0;i<p.trails;i++){
       let x=2.2*(hash(i,1,s)-.5), y=2.2*(hash(i,2,s)-.5);
@@ -654,7 +842,53 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       }
     }
     return (x,y)=>.035+.92*(1-exp(-1.1*sampleGrid(grid,size,128+115*x/p.zoom,128+115*y/p.zoom,false)));
-  });
+  }
+  // Preserve all 52 original integration steps. Sample the path between them at
+  // the output scale, independent of how the image is split into strips.
+  function mycelium(p,s,phase,view) {
+    if(!p.threadDetail) return legacyMycelium(p,s);
+    const {w,h,a,b,ox,oy}=view;
+    const {width,height,unit}=densityPlan(w,h,p.threadDetail);
+    const grid=new Float32Array(width*height);
+    const cx=(width-1)/2,cy=(height-1)/2;
+    const d=unit*p.zoom/115;
+    const ink=.18*pow(d,1.8);
+    const xs=new Float64Array(53),ys=new Float64Array(53);
+    for(let i=0;i<p.trails;i++) {
+      let x=2.2*(hash(i,1,s)-.5), y=2.2*(hash(i,2,s)-.5);
+      let end=0;
+      for(;end<=52;end++) {
+        xs[end]=cx+unit*(a*(p.zoom*x-ox)+b*(p.zoom*y-oy));
+        ys[end]=cy+unit*(a*(p.zoom*y-oy)-b*(p.zoom*x-ox));
+        if(end===52 || abs(x)>=127/115 || abs(y)>=127/115) break;
+        const u=x*p.flow,v=y*p.flow;
+        x+=.62*(noise(u,v+.04,s)-noise(u,v-.04,s));
+        y+=.62*(noise(u-.04,v,s)-noise(u+.04,v,s));
+      }
+      for(let k=0;k<end;k++) {
+        const gx=xs[k],gy=ys[k],sx=xs[k+1]-gx,sy=ys[k+1]-gy;
+        // Catmull-Rom tangents keep the flow smooth without moving its knots.
+        const ax=k ? (xs[k+1]-xs[k-1])/2 : sx;
+        const ay=k ? (ys[k+1]-ys[k-1])/2 : sy;
+        const bx=k+1<end ? (xs[k+2]-gx)/2 : sx;
+        const by=k+1<end ? (ys[k+2]-gy)/2 : sy;
+        const steps=Math.max(1,Math.ceil(1.6*Math.max(abs(sx),abs(sy),abs(ax),abs(ay),abs(bx),abs(by))));
+        // Conserve ink per integration step. Slow regions collect more light.
+        const weight=ink/steps;
+        for(let j=0;j<steps;j++) {
+          const t=(j+.5)/steps, f=smooth(t), left=t*(1-t)*(1-t), right=t*t*(t-1);
+          depositDensity(grid,width,height,gx+f*sx+left*ax+right*bx,gy+f*sy+left*ay+right*by,weight);
+        }
+      }
+    }
+    return (x,y)=>{
+      const u=cx+unit*(a*(x-ox)+b*(y-oy)), v=cy+unit*(a*(y-oy)-b*(x-ox));
+      return .035+.92*(1-exp(-1.1*readDensity(grid,width,height,u,v)));
+    };
+  }
+  const threadDetail={...param('threadDetail','Thread detail',0,100,100,
+    'Resolve continuous threads at export size. Lower for faster renders or set to 0 for the original dotted texture.',1),legacyValue:0};
+  register('mycelial-flow','Mycelium Flow','Organic','Particles leave threads in a divergence-free flow derived from noise.',[spread(.91),param('flow','Flow scale',1.2,5.4,2.8,'Number of cells in the noise-derived velocity field.'),param('trails','Threads',400,2400,1300,'Number of independent particle trails.',100),threadDetail],mycelium);
   register('leaf-venation','Leaf Veins','Organic','Successively finer veins branch from a curved midrib toward the leaf margin.',[density(8,4,14),warp(.55)],(p,s,t)=>(x,y)=>{
     const yy=y+.12, xx=x+.12*sin(2.4*yy+t), edge=.76*sin(Math.PI*clamp((yy+1)*.49));
     const a=abs(xx), b=yy+.72*a+.19*p.warp*sin(9*a+t);
@@ -686,7 +920,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     const r=length(dx/outline,2.16*(fract(q)-.5)), skin=exp(-95*(r-.76)**2);
     return .04+exp(-pow(yy/.98,10))*(.5*skin+.36*exp(-2.8*r*r)*wave(6*r+.36*i)+.3*exp(-115*a*a));
   });
-  if (typeof module!=="undefined" && module.exports) module.exports={stepGrayScott,orbitTrapDistance,burningShipOrbit,newtonBasin};
+  if (typeof module!=="undefined" && module.exports) module.exports={orbitPlan,stepGrayScott,orbitTrapDistance,burningShipOrbit,newtonBasin};
   // Scan-convert the foreground leaves in image space so the CPU preview and PNG
   // strips use identical geometry, including the edges of a partially drawn leaf.
   function palmSilhouette(x, y, height, lean, seed) {
@@ -906,7 +1140,181 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       const value=newtonBasin(.055+1.55*x/p.zoom,-.018+1.55*y/p.zoom,p.relaxation);
       return value<0 ? .015 : .05+.31*value;
     });
-  globalThis.EntropyGenerators.push(...entries);
+  // Catalog 3. Keep the introduction version with each world so older jobs
+  // can reproduce their exact draw order, including vector worlds.
+  const expansionStart=entries.length;
+  function starField(x,y,s){
+    const u=x*22,v=y*22,i=floor(u),j=floor(v),light=hash(i,j,s);
+    if(light<.74)return 0;
+    const dx=u-i-.16-.68*hash(i,j,s+1),dy=v-j-.16-.68*hash(i,j,s+2);
+    return .82*exp(-(dx*dx+dy*dy)*(38+530*(1-light)));
+  }
+  register('ringed-giant','Ringed Giant','Space',
+    'A grazing light reveals the cloud belts of a planet between the near and far sides of an icy ring.',
+    [param('radius','Planet radius',.29,.87,.61,'Size of the planet relative to half the short edge.'),
+     param('tilt','Ring opening',.09,.61,.29,'Open the projected ring plane towards the viewer.'),
+     param('phase','Light phase',-.78,.95,.42,'Move the terminator across the cloud deck.')],
+    (p,s,t)=>{
+      const light=sqrt(1-p.phase*p.phase),rise=sqrt(1-p.tilt*p.tilt);
+      return (x,y)=>{
+        const u=x/p.radius,v=y/p.radius,r2=u*u+v*v,ring=length(u,v/p.tilt);
+        if((v>0||r2>1)&&ring>1.31&&ring<2.34&&abs(ring-1.88)>.043&&abs(ring-2.21)>.012){
+          const z=v*rise/p.tilt,along=-light*u+p.phase*z;
+          const shade=along<0&&ring*ring-along*along<1?.29:1;
+          return shade*(.28+.32*noise(ring*16,1,s)+.22*wave(ring*27+t)+.14*wave(ring*4));
+        }
+        if(r2<=1){
+          const z=sqrt(1-r2),lat=v*rise+z*p.tilt;
+          const f=lat+.057*fbm(4*u,9*lat,s);
+          const bands=.56+.25*noise(f*13,1,s)+.11*wave(16*f)+.08*wave(31*f);
+          return .034+bands*sqrt(clamp(-u*light+z*p.phase))+.28*pow(1-z,4);
+        }
+        return .035+.16*exp(-2.6*(r2-1))+.09*fbm(x,y,s)+starField(x,y,s);
+      };
+    });
+  entries.at(-1).defaultPalette='study-lunar-eclipse';
+
+  register('aurora-fjord','Aurora Fjord','Landscapes',
+    'Ribbons of polar light and a distant ridgeline ripple in a dark inlet.',
+    [param('folds','Curtain folds',.65,4.2,1.8,'Gather the curtains into tighter folds.'),
+     param('horizon','Waterline',.07,.75,.45,'Balance the sky and its reflection.'),
+     param('lift','Curtain height',.15,.85,.53,'Extend the rays above the lower rim.')],
+    (p,s,t,{a,b,ox,oy})=>(x,y)=>{
+      // Keep the horizon level, even when the shared seed transform rotates.
+      const u=a*(x-ox)+b*(y-oy),v=-b*(x-ox)+a*(y-oy),d=v-p.horizon;
+      const ripple=d>0?noise(u*12/(.22+d),d*145,s)-.5:0;
+      const h=abs(d)+ripple*.34,X=u+ripple*.09;
+      let sky=.09+.19*exp(-2*h)+starField(X,h,s)*.76;
+      for(let j=0;j<2;j++){
+        const w=X*p.folds+.26*sin(t+3*X+j*3)+j*21;
+        const height=h-.22-.31*j-.36*noise(w,5,s)-.11*sin(w*4+t);
+        const intensity=.28+.38*noise(w*12,6,s)+.29*noise(w*56,4,s);
+        sky+=intensity*exp(-Math.max(0,height)*1.8/p.lift)*smooth(clamp(1+height*22))*(1-.32*j);
+      }
+      const peak=fbm(X*3,1,s)*.35+.056*noise(X*34,3,s);
+      if(h<peak)sky=.04+.12*h+.12*noise(X*22,h*7,s)*smooth(clamp((h-peak+.07)*14));
+      if(h<.12*fbm(X*6,7,s)+.055*noise(95*X,4,s))sky=.022;
+      return d>0?.062+.63*sky+.13*ripple:sky;
+    });
+  entries.at(-1).defaultPalette='study-aurora-arc';
+
+  register('kicked-rotor','Kicked Rotor','Chaos',
+    'Repeated momentum kicks reveal stable islands inside a chaotic sea on the phase plane.',
+    [param('kick','Kick strength',.28,3.8,1.36,'Control how strongly the rotor changes momentum.'),
+     param('turns','Iterations',4,24,14,'Follow each trajectory for this many kicks.',1),
+     param('zoom','Magnification',.6,2.4,1.28,'Zoom in around the central stable island.')],
+    (p,s,t)=>(x,y)=>{
+      let q=Math.PI*(1+x/p.zoom)+.12*sin(t),v=Math.PI*y/p.zoom;
+      let dq=1,dv=0;
+      // Directional stretching of the standard map, with a bounded iteration count.
+      for(let i=0;i<p.turns;i++){
+        dv+=p.kick*cos(q)*dq;dq+=dv;
+        v+=p.kick*sin(q);q+=v;
+      }
+      const stretch=log(1+dq*dq+dv*dv);
+      // Fade subpixel filaments where nearby trajectories have diverged.
+      return .06+.8*(1-exp(-.145*stretch))+.27*wave(.21*stretch)*exp(-.014*stretch*stretch);
+    });
+  entries.at(-1).defaultPalette='study-malachite';
+
+  register('vortex-hologram','Vortex Hologram','Optics',
+    'A tilted reference beam splits into forked fringes around a spiral wavefront.',
+    [param('charge','Vortex charge',1,12,5,'Number of extra fringes around the dark core.',1),
+     param('fringes','Reference tilt',1,12,4,'Increase the number of interference bands.'),
+     param('curvature','Wave curvature',-4,4,1.45,'Bend straight fringes into open or closed rings.')],
+    (p,s,t)=>(x,y)=>{
+      const r2=x*x+y*y,angle=atan2(y,x);
+      const signal=(1-exp(-r2*56/p.charge))*exp(-.51*r2);
+      const phase=t+tau*(p.fringes*x+p.curvature*r2)+p.charge*angle;
+      return .04+.235*(1+signal*signal+2*signal*cos(phase));
+    });
+  entries.at(-1).defaultPalette='study-electric-rain';
+
+  register('scallop-brocade','Scallop Brocade','Organic',
+    'Overlapping shells carry radiating ribs, growth lines and a pale nacre rim.',
+    [scale(3.1,1.3,6),param('ribs','Radial ribs',4,24,12,'Number of ridges across each shell.',1),
+     param('flare','Shell flare',.46,.98,.79,'Curve the scalloped lower edges.')],
+    (p,s)=>(x,y)=>{
+      const u=x*p.scale,v=y*p.scale*1.38;
+      // The next row may overlap the current one. Resolve the visible shell
+      // before computing the local polar coordinates, so both lips agree.
+      let j=floor(v),dy=v-j,dx=fract(u+j*.5)-.5;
+      if(dy>p.flare*sqrt(clamp(1-4*dx*dx))){
+        j++;dy--;dx=fract(u+j*.5)-.5;
+      }
+      const r=length(dx*2,(dy+.87)/(p.flare+.87)),angle=atan2(dx,dy+.94);
+      const edge=p.flare*sqrt(clamp(1-4*dx*dx))-dy;
+      const ridge=wave(p.ribs*angle/Math.PI);
+      const tint=hash(floor(u+j*.5),j,s);
+      return .09+.29*tint+.25*ridge+.12*wave(r*17)+.29*exp(-23*edge)+.1*dy;
+    });
+  entries.at(-1).defaultPalette='study-peacock-ink';
+
+  register('prism-steps','Prism Steps','Geometry',
+    'Three rhombus faces fold into an isometric grid of stepped reliefs with alternating depths.',
+    [scale(2.2,.95,5),param('steps','Terraces',2,10,5,'Carve nested ledges into each diamond.',1),
+     param('inset','Recess depth',.05,.96,.68,'Deepen the center and shade the terrace edges.')],
+    (p,s)=>(x,y)=>{
+      // Nearest center on a triangular lattice. The six-sided Voronoi cell
+      // splits into three diamonds in the local 120-degree coordinate frame.
+      const u=x*p.scale,v=y*p.scale,k=Math.round(v/1.5);
+      let dx=0,dy=0,best=Infinity,cell=0;
+      for(let j=k-1;j<=k+1;j++){
+        const i=Math.round(u/Math.sqrt(3)-j*.5);
+        const X=u-Math.sqrt(3)*(i+.5*j),Y=v-1.5*j,r=X*X+Y*Y;
+        if(r<best){best=r;dx=X;dy=Y;cell=hash(i,j,s);}
+      }
+      const side=abs(dx)/Math.sqrt(3),top=dy<-side;
+      const a=top?-dy-side:2*side,b=top?-dy+side:dy+side;
+      const d=Math.min(a,b,1-a,1-b);
+      const relief=clamp(2*d),step=fract(relief*p.steps);
+      const light=top?.74:dx<0?.45:.2;
+      return light+.22*(cell-.5)+p.inset*(.28*(.5-relief)+.23*(step-.5));
+    });
+  entries.at(-1).defaultPalette='study-blue-note';
+
+  register('cathedral-glass','Cathedral Glass','Geometry',
+    'Mirror sectors turn offset circles into a rose window with lead seams and jewel-like panes.',
+    [param('petals','Rose petals',4,18,9,'Number of mirrored lobes around the center.',1),
+     param('lead','Lead width',.004,.045,.014,'Widen the dark outlines of each pane.',.001),
+     param('opening','Inner rose',.18,.7,.41,'Move the inner row of circular arches.')],
+    (p,s,t)=>(x,y)=>{
+      const r=length(x,y),sector=tau/p.petals;
+      const phi=abs(fract(atan2(y,x)/sector+.5)-.5)*sector;
+      const u=r*cos(phi),v=r*sin(phi);
+      const A=length(u-p.opening,v)-.28,B=length(u-.68,v)-.235;
+      const C=length(u-.64*cos(sector/2),v-.64*sin(sector/2))-.265;
+      const D=length(u-.94,v)-.14;
+      const seam=Math.min(abs(A),abs(B),abs(C),abs(D),abs(r-.16),abs(r-.86),abs(r-1),v);
+      const pane=(A<0?1:0)+(B<0?2:0)+(C<0?4:0)+(D<0?8:0);
+      const glass=.23+.56*hash(pane,r<.86?1:2,s)+.19*fbm(17*x,17*y,s);
+      if(r>1)return .05+.14*wave(6*r+t)+.28*pow(wave(2*phi/sector),3);
+      if(r<.16)return .08+.9*clamp((.16-r)*14);
+      return .025+smooth(clamp(seam/p.lead))*(glass+.26*exp(-70*seam));
+    });
+  entries.at(-1).defaultPalette='study-ultraviolet-haze';
+
+  register('tidal-press','Tidal Press','Landscapes',
+    'Stacked wave profiles break into fine engraved foam lines towards the foreground.',
+    [param('rows','Wave rows',4,15,8,'Layer more swells between the top and bottom.',1),
+     param('chop','Choppiness',.14,1.3,.83,'Sharpen and lift the windward crests.'),
+     param('hatching','Engraved lines',2,11,6,'Cut more fine lines into each wave.',1)],
+    (p,s,t,{a,b,ox,oy})=>(x,y)=>{
+      const u=a*(x-ox)+b*(y-oy),v=(-b*(x-ox)+a*(y-oy))*p.rows*.5;
+      for(let j=floor(v)+2;j>=floor(v)-1;j--){
+        const offset=hash(j,1,s),w=u*(3+offset*4)+tau*offset+t;
+        const swell=.5+.5*sin(w+.63*sin(w)+.44*sin(w*2.7));
+        const d=v-j+p.chop*(.84*swell+.25*noise(7*u,j,s)+.08*sin(w*6));
+        if(d<0)continue;
+        const foam=exp(-5*d)*(.68+.28*noise(37*u,j,s));
+        const lines=pow(wave((d+.12*sin(2*w+d))*p.hatching),5);
+        return .055+.31*offset+foam+.23*lines*exp(-.65*d);
+      }
+      return 0;
+    });
+  entries.at(-1).defaultPalette='marine';
+  for(const entry of entries.slice(expansionStart))entry.catalogVersion=3;
+  globalThis.registerEntropyGenerators(entries);
 })();
 
 </script>
@@ -916,7 +1324,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   'use strict';
   const TAU = Math.PI * 2;
   const {sin, cos, abs, sqrt, exp, floor} = Math;
-  const registry = globalThis.EntropyGenerators ??= [];
+  const entries = [];
   function randomSource(seed) {
     let n = 2166136261;
     for (const c of String(seed)) n = Math.imul(n ^ c.charCodeAt(0), 16777619);
@@ -946,7 +1354,8 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     c.beginPath(); c.moveTo(x,y); c.lineTo(u,v); c.stroke();
   }
   const register = (id,name,category,description,params,paint) => {
-    registry.push({id,name,category,description,params,supportsSVG:true,render(ctx,w,h,values,seed,colors,renderOptions={}) {
+    if(typeof paint!=='function') throw new Error('Missing vector painter: '+id);
+    entries.push({id,name,category,description,params,supportsSVG:true,render(ctx,w,h,values,seed,colors,renderOptions={}) {
       const rng=randomSource(seed), unit=Math.min(w,h)/720;
       const W=w/unit,H=h/unit;
       ctx.save();
@@ -1328,6 +1737,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
         }
       }
     });
+  globalThis.registerEntropyGenerators(entries);
   if(typeof module!=='undefined' && module.exports) module.exports={tangentPacking};
 })();
 
@@ -1337,7 +1747,8 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
 (() => {
   'use strict';
   const VERSION = 1;
-  const RNG_VERSION = 1;
+  const RNG_VERSION = 3;
+  const LEGACY_PALETTE_COUNT = 130;
   const MAX_SEED = 0xffffffff;
   const COLOR_LOCKS = Array.from({length:5}, (_,i) => 'color-'+(i+1));
   const SYSTEM_KEYS = ['generator', 'palette', 'seed', ...COLOR_LOCKS];
@@ -1401,10 +1812,43 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     ['Bioluminescence','ghost-fungus','Ghost Fungus','#181126 #39314e #547575 #9cc9aa #e9f8c7'],
     ['Bioluminescence','lanternfish','Lanternfish','#050e24 #19395b #4d5488 #df6e88 #ffcf95'],
   ].map(([category,id,name,stops]) => ({category,id:'study-'+id,name,colors:stops.split(' ')}));
+  // Hand-authored studies. Keep the v1 catalog's exact preceding order.
+  const expandedPalettes = [
+    ['After Hours','velvet-arcade','Velvet Arcade','#100918 #47204e #a34994 #fd756d #ffcc90'],
+    ['After Hours','electric-rain','Electric Rain','#0b1325 #1c3e69 #3d91b9 #8deddf #fdbd6d'],
+    ['After Hours','red-curtain','Red Curtain','#180a10 #4a101f #af293d #f47860 #ffe3bc'],
+    ['After Hours','ultraviolet-haze','Ultraviolet Haze','#11082b #321568 #713db7 #c982f0 #f7d8f6'],
+    ['After Hours','emerald-city','Emerald City','#091b1a #144c43 #168c62 #94d54f #fff4bb'],
+    ['Geology','amethyst-vein','Amethyst Vein','#191221 #49344f #9979ae #c5acd6 #f4ede3'],
+    ['Geology','obsidian-glass','Obsidian Glass','#101316 #26383c #4d6966 #a2967c #e6d9c4'],
+    ['Geology','iron-oxide','Iron Oxide','#211412 #633120 #a45b33 #e59b52 #fff0c8'],
+    ['Geology','salt-flats','Salt Flats','#524762 #887d9b #c0a9bc #e8cdbf #fff5ed'],
+    ['Geology','malachite','Malachite','#071e1c #154636 #258b62 #91c79b #e6f4ce'],
+    ['Botanical','foxglove','Foxglove','#22213a #603d75 #b76ab1 #eea8c7 #faf3ce'],
+    ['Botanical','fig-leaf','Fig Leaf','#17231b #36543a #738a4c #d0ca7c #fbf0d7'],
+    ['Botanical','poppy-field','Poppy Field','#1e2821 #52603b #b33536 #e85a4d #ffdda4'],
+    ['Botanical','blue-hydrangea','Blue Hydrangea','#223244 #495c8c #7c9fce #bfc6ee #f0e2f1'],
+    ['Botanical','persimmon','Persimmon','#26241d #705135 #c27836 #f0a94b #ffe4a3'],
+    ['Space Weather','solar-flare','Solar Flare','#230920 #661934 #ca3b36 #ff9933 #fff4a8'],
+    ['Space Weather','aurora-arc','Aurora Arc','#061725 #163944 #3169a4 #4ddbb5 #b4f7bd'],
+    ['Space Weather','lunar-eclipse','Lunar Eclipse','#080b16 #28263b #746071 #c3806c #f3c7b1'],
+    ['Space Weather','ion-tail','Ion Tail','#10132e #2b3f84 #4868c8 #82b8fa #ddfcf7'],
+    ['Space Weather','red-nebula','Red Nebula','#170b1c #4f243f #a54b78 #ee8998 #ffd5b5'],
+    ['Retro Print','peacock-ink','Peacock Ink','#16343b #266064 #45908a #d5ab58 #f9edc9'],
+    ['Retro Print','tomato-soda','Tomato Soda','#2c2230 #76535e #cf4751 #ff936a #fce4c1'],
+    ['Retro Print','blue-note','Blue Note','#182c45 #365585 #648cb1 #dfae3e #fff0c0'],
+    ['Retro Print','mint-offset','Mint Offset','#25383b #527275 #91b9a2 #e3c47c #fcf4da'],
+    ['Retro Print','raspberry-poster','Raspberry Poster','#331b35 #7b315c #be5971 #ecaa93 #ffe9cf'],
+    ['High Key','porcelain-sky','Porcelain Sky','#5d7297 #8da7c2 #b3c9df #dfe7ed #fbfaf6'],
+    ['High Key','apricot-mist','Apricot Mist','#8f5e54 #c39082 #e4b7a3 #f2d5b9 #fff6df'],
+    ['High Key','lavender-milk','Lavender Milk','#77718e #a59bbc #c7b9d8 #e3d8e6 #fff4ef'],
+    ['High Key','sage-silk','Sage Silk','#667e72 #94ab91 #bed0b5 #dde3cf #f9f7e9'],
+    ['High Key','peach-ice','Peach Ice','#6c8492 #a3bcca #e3b8b2 #f6d6c6 #fff6ec'],
+  ].map(([category,id,name,stops]) => ({category,id:'study-'+id,name,colors:stops.split(' ')}));
   const palettes = Object.freeze([...classicPalettes,...paletteFamilies.flatMap(([id,category,stops]) =>
     paletteHues.map((hue,index) => ({id:id+'-'+index,name:category+' · '+hue,category,
       colors:stops.map(([offset,s,l])=>hslHex(30*index+offset,s,l))}))),
-    ...outrunPalettes,...studioPalettes
+    ...outrunPalettes,...studioPalettes,...expandedPalettes
   ].map(entry=>Object.freeze({...entry,colors:Object.freeze(entry.colors)})));
   function generator(id) {
     const result = globalThis.EntropyGenerators.find(entry => entry.id === id);
@@ -1424,13 +1868,40 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     const quantized = spec.min + Math.round((within - spec.min) / spec.step) * spec.step;
     return Number(Math.max(spec.min, Math.min(spec.max, quantized)).toFixed(10));
   }
-  function paramsFor(gen, values, strict = false) {
-    if (!object(values)) throw new TypeError('Invalid parameter list.');
+  // Strict at document boundaries. Interactive controls still snap to their step.
+  function normalizeParameter(spec, value, path=spec.key) {
+    const fail=reason=>{throw new RangeError(path+': '+reason);};
+    if(spec.type==='enum') {
+      if(!Array.isArray(spec.options) || !spec.options.length ||
+         !spec.options.every(v=>typeof v==='string' && v.length) ||
+         new Set(spec.options).size!==spec.options.length)fail('Invalid choices.');
+      if(!spec.options.includes(value))fail('Choose one of '+spec.options.join(', ')+'.');
+      return value;
+    }
+    const kind=spec.type ?? 'number';
+    if(!['number','integer','log'].includes(kind))fail('Unknown parameter type.');
+    const {min,max,step}=spec;
+    if(![min,max,step].every(Number.isFinite) || min>=max || step<=0 || step>max-min)
+      fail('Invalid numeric range.');
+    if(kind==='log' && min<=0)fail('Logarithmic bounds must be positive.');
+    if(kind==='integer' && ![min,max,step,value].every(Number.isSafeInteger))fail('A whole number is required.');
+    if(!Number.isFinite(value))fail('A finite number is required.');
+    if(value<min || value>max)fail('Expected a value between '+min+' and '+max+'.');
+    return kind==='log' ? value : snap(value,spec);
+  }
+  function parameterPosition(spec,value) {
+    const n=normalizeParameter(spec,value);
+    if(spec.type==='enum')throw new TypeError(spec.key+': Numeric scale required.');
+    return spec.type==='log' ? (Math.log(n)-Math.log(spec.min))/(Math.log(spec.max)-Math.log(spec.min)) :
+      (n-spec.min)/(spec.max-spec.min);
+  }
+  function paramsFor(gen, values, strict = false, path=gen.id+'.params') {
+    if (!object(values)) throw new TypeError(path+': Invalid parameter list.');
     const params = {};
     for (const spec of gen.params) {
-      const value = Object.hasOwn(values, spec.key) ? values[spec.key] : spec.value;
-      if (strict && (value < spec.min || value > spec.max)) throw new RangeError('Parameter outside its allowed range.');
-      params[spec.key] = snap(value, spec);
+      const fallback = strict ? (spec.legacyValue ?? spec.value) : spec.value;
+      const value = Object.hasOwn(values, spec.key) ? values[spec.key] : fallback;
+      params[spec.key] = strict ? normalizeParameter(spec,value,path+'.'+spec.key) : snap(value,spec);
     }
     return params;
   }
@@ -1501,9 +1972,9 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     if (!object(raw)) throw new TypeError('Invalid project file.');
     if (raw.version === 0) raw = {...raw, version:1, generator:raw.generator ?? raw.world, params:raw.params ?? raw.settings ?? {}, locks:raw.locks ?? {}};
     if (raw.version !== VERSION) throw new RangeError('Unsupported project version.');
-    if (raw.rngVersion !== undefined && raw.rngVersion !== RNG_VERSION) throw new RangeError('Unsupported random source version.');
+    if (raw.rngVersion !== undefined && ![1,2,RNG_VERSION].includes(raw.rngVersion)) throw new RangeError('Unsupported random source version.');
     const gen = generator(raw.generator);
-    const result = {...create(gen.id), seed:uint(raw.seed), palette:ensurePalette(raw.palette, raw.customColors), params:paramsFor(gen, raw.params, true),
+    const result = {...create(gen.id), rngVersion:raw.rngVersion??1, seed:normalizeParameter({key:'seed',type:'integer',min:0,max:MAX_SEED,step:1},raw.seed), palette:ensurePalette(raw.palette, raw.customColors), params:paramsFor(gen, raw.params, true),
       locks:locksFor(gen, raw.locks ?? {}), sequence:uint(raw.sequence ?? 0)};
     if (raw.customColors !== undefined) result.customColors = validateColors(raw.customColors);
     if (raw.colorNames !== undefined) result.colorNames = validateNames(raw.colorNames);
@@ -1513,7 +1984,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       if (entry.id === gen.id || !Object.hasOwn(memory, entry.id)) continue;
       const snapshot = memory[entry.id];
       if (!object(snapshot)) throw new TypeError('Invalid generator history entry.');
-      result.memory[entry.id] = {params:paramsFor(entry, snapshot.params, true), locks:locksFor(entry, snapshot.locks)};
+      result.memory[entry.id] = {params:paramsFor(entry, snapshot.params, true,'memory.'+entry.id+'.params'), locks:locksFor(entry, snapshot.locks)};
     }
     return result;
   }
@@ -1558,7 +2029,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     return setCustomColors(state,incoming);
   }
   function rng(seed, version=RNG_VERSION) {
-    if (version !== RNG_VERSION) throw new RangeError('Unsupported random source version.');
+    if (![1,2,RNG_VERSION].includes(version)) throw new RangeError('Unsupported random source version.');
     let count = seed >>> 0;
     return () => {
       count = (count + 0x6d2b79f5) >>> 0;
@@ -1578,25 +2049,80 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     if (/offset|shift|center|rotation|angle|scale|zoom|focal|spread|tilt|position|phase/i.test(spec.key)) return 'composition';
     return 'geometry';
   }
-  function randomize(state, scope='all', strength=1, nonce) {
+  function eligibleWorlds(state,pool,batch,includeCurrent=false) {
+    // Older projects retain the catalog used when their batch was created.
+    // An explicit choice of newer worlds opts this pool into those entries.
+    const all=globalThis.EntropyGenerators, version=state.rngVersion??1;
+    const worlds=version===RNG_VERSION ? all :
+      all.filter(g=>(g.catalogVersion??1)<=version || pool?.worlds.includes(g.id));
+    const pinned=Object.keys(state.params).filter(key=>state.locks[key]);
+    // A restricted batch starts each draw at the same artwork. Keep that
+    // artwork eligible, otherwise one selected world would always be missing.
+    const includeSource=includeCurrent || (batch && pool && pool.worlds.length<worlds.length);
+    const candidates=worlds.filter(g=>(!pool || pool.worlds.includes(g.id)) &&
+      (includeSource || g.id!==state.generator) && pinned.every(key=>{
+        const spec=g.params.find(p=>p.key===key);
+        const saved=state.memory[g.id];
+        return spec && snap(state.params[key],spec)===state.params[key] &&
+          (!saved?.locks[key] || saved.params[key]===state.params[key]);
+      }));
+    if(!candidates.length && pool && !pool.worlds.includes(state.generator))
+      throw Error('No world in Random pool fits the locked parameters. Expand the pool or change the locks.');
+    return candidates;
+  }
+
+  function shuffledWorlds(state,pool,batchSeed,count) {
+    if(!Number.isInteger(count) || count<1 || count>1000)throw RangeError('Invalid shuffle length.');
+    if(state.locks.generator)return Array(count).fill(state.generator);
+    const ids=eligibleWorlds(state,pool,true,true).map(g=>g.id);
+    if(!ids.length)throw Error('No eligible world for this batch.');
+    // Independent stream: planning a round never consumes palette or parameter
+    // draws. A longer export with the same seed keeps the shorter one's prefix.
+    const random=rng(hash([state.seed,batchSeed,'rounds-v1',state.generator].join('|')),state.rngVersion??1);
+    const order=[];
+    while(order.length<count){
+      const round=ids.slice();
+      for(let i=round.length-1;i>0;i--){
+        const j=Math.floor(random()*(i+1));
+        [round[i],round[j]]=[round[j],round[i]];
+      }
+      if(round.length>1 && order.at(-1)===round[0]){
+        const j=1+Math.floor(random()*(round.length-1));
+        [round[0],round[j]]=[round[j],round[0]];
+      }
+      order.push(...round);
+    }
+    return order.slice(0,count);
+  }
+
+  function randomize(state, scope='all', strength=1, nonce, pool, plannedWorld) {
     if (!['all','colors','generator','composition','geometry','texture','variation'].includes(scope)) throw new RangeError('Unknown variation mode.');
     if (!Number.isFinite(strength) || strength < 0 || strength > 1) throw new RangeError('Variation strength must be between 0 and 1.');
     if (strength === 0) return state;
-    const random = rng(hash([state.seed,nonce === undefined ? state.sequence : uint(nonce),scope,state.generator].join('|')),state.rngVersion);
+    const random = rng(hash([state.seed,nonce === undefined ? state.sequence : uint(nonce),scope,state.generator].join('|')),state.rngVersion??1);
     let next = state;
     if (['all','generator'].includes(scope) && !state.locks.generator && (strength >= 1 || random() < strength)) {
-      // Only switch automatically when every visible locked control survives with exactly its value.
-      const pinned = Object.keys(state.params).filter(key => state.locks[key]);
-      const candidates = globalThis.EntropyGenerators.filter(g => g.id !== state.generator && pinned.every(key => {
-        const spec = g.params.find(p => p.key === key);
-        const saved = state.memory[g.id];
-        return spec && snap(state.params[key], spec) === state.params[key] && (!saved?.locks[key] || saved.params[key] === state.params[key]);
-      }));
-      if (candidates.length) next = selectGenerator(state, candidates[Math.floor(random()*candidates.length)].id,false);
+      const candidates=eligibleWorlds(state,pool,nonce!==undefined,plannedWorld!==undefined);
+      if (candidates.length) {
+        const draw=candidates[Math.floor(random()*candidates.length)];
+        const target=plannedWorld===undefined ? draw : candidates.find(g=>g.id===plannedWorld);
+        if(!target)throw Error('Planned world conflicts with the pool or locks.');
+        next=selectGenerator(state,target.id,false);
+      }
     }
     if (['all','colors'].includes(scope) && !next.locks.palette && (strength >= 1 || random()<strength)) {
-      const options = palettes.filter(p => p.id !== next.palette);
-      next = setPalette(next, options[Math.floor(random()*options.length)].id);
+      const current = colors(next);
+      // A v1 artwork without an explicit palette pool keeps the original 130
+      // choices. A saved explicit v1 pool also keeps its old full/subset rule.
+      const legacy=(state.rngVersion??1)===1;
+      const oldCatalog=palettes.slice(0,LEGACY_PALETTE_COUNT);
+      const oldPool=legacy && (!pool || pool.palettes.every(id=>oldCatalog.some(p=>p.id===id)));
+      const selection=oldPool?oldCatalog:palettes;
+      const includeSource=nonce!==undefined && pool && pool.palettes.length<selection.length;
+      const options = selection.filter(p => (!pool || pool.palettes.includes(p.id)) &&
+        (includeSource || p.id !== next.palette) && (scope !== 'colors' ||
+        p.colors.some((color,i) => !next.locks[COLOR_LOCKS[i]] && color !== current[i])));
+      if (options.length) next = setPalette(next, options[Math.floor(random()*options.length)].id);
     }
     if (['all','composition'].includes(scope) && !next.locks.seed && (strength >= 1 || random()<strength)) {
       next = setSeed(next, Math.floor(random()*4294967296));
@@ -1690,6 +2216,30 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     "gray-scott": [["Coral Colony","reef",{"morphology":0.12,"steps":730,"scale":0.75},"Interlocking channels in turquoise and coral."],["Cell Islands","orchid",{"morphology":0.97,"steps":940,"scale":1.65},"A dense, mature island pattern in mauve."]],
     "moire-grid": [["Brass Screen","gold",{"density":18,"angle":4},"A dense gold grid with broad beat fields."],["Neon Printing Plate","neon",{"density":9,"angle":17},"Wider line spacing and more closely repeating bright spots."]],
     "orbit-trap": [["Coral Courtyard","reef",{"radius":.31,"straightness":0,"zoom":1.31},"Coral filaments emerge from a circular trap."],["Indigo Horizon","indigo",{"radius":.52,"straightness":1,"zoom":.94},"A straight trap with dense lines and an open background."]],
+    'ringed-giant':[
+      ['Blue Meridian','study-ion-tail',{radius:.73,tilt:.16,phase:.81},'A broad day side above a slim blue ring.'],
+      ['Copper Crescent','study-iron-oxide',{radius:.49,tilt:.45,phase:-.41},'Warm ice dust crosses the night side.']],
+    'aurora-fjord':[
+      ['Violet Sound','study-ultraviolet-haze',{folds:3.2,horizon:.27,lift:.63},'Dense violet curtains and a broad reflection.'],
+      ['Glacial Dawn','glacier',{folds:1.04,horizon:.62,lift:.8},'Long pale rays over a low shoreline.']],
+    'kicked-rotor':[
+      ['Quiet Resonance','lapis',{kick:.65,turns:9,zoom:.88},'An open phase portrait with repeating islands.'],
+      ['Broken Orbits','study-solar-flare',{kick:2.08,turns:18,zoom:1.72},'A close view of chaotic boundaries in hot orange.']],
+    'vortex-hologram':[
+      ['Split Fringe','study-red-curtain',{charge:2,fringes:7,curvature:0},'Two extra red fringes split a parallel pattern.'],
+      ['Golden Spiral','gold',{charge:9,fringes:1,curvature:-2.3},'Nine curved arms wind around a dark center.']],
+    'scallop-brocade':[
+      ['Porcelain Fans','study-blue-hydrangea',{scale:2.1,ribs:19,flare:.94},'Tall arcs with many fine flutes.'],
+      ['Coral Coins','reef',{scale:4.7,ribs:7,flare:.52},'A tight overlap of shallow coral shells.']],
+    'prism-steps':[
+      ['Sunken Brass','gold',{scale:1.32,steps:8,inset:.92},'Deep, close-set brass terraces.'],
+      ['Ice Blocks','study-mint-offset',{scale:3.8,steps:3,inset:.37},'Small blocks with a subtle stepped bevel.']],
+    'cathedral-glass':[
+      ['Amber Cloister','study-persimmon',{petals:6,lead:.024,opening:.32},'Wide petals and heavy amber tracery.'],
+      ['Sea Chapel','abyss',{petals:15,lead:.009,opening:.57},'An intricate outer crown in deep ocean tones.']],
+    'tidal-press':[
+      ['Long Swell','study-blue-note',{rows:5,chop:.42,hatching:9},'Spacious blue waves cut with fine lines.'],
+      ['Storm Print','study-obsidian-glass',{rows:11,chop:1.23,hatching:3},'Short breaking crests in smoky glass tones.']],
     "inversion-garden": [["Glass Flower","reef",{"density":4.0,"offset":0.74},"Loose floral networks with few mirror folds."],["Mirror Chamber","glacier",{"density":8.0,"offset":1.14},"Repeated inversion produces dense blue discs."]],
   };
   function presets(id) {
@@ -1715,31 +2265,32 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     if (state.locks.palette) return updated;
     return preset.palette==='custom' ? setCustomColors(updated,colors(preset),preset.colorNames) : setPalette(updated,preset.palette);
   }
+  const upgradeRandomCatalog=state=>state.rngVersion===RNG_VERSION?state:{...state,rngVersion:RNG_VERSION};
   function serialize(state) { return JSON.stringify(validate(state), null, 2); }
   function deserialize(source) {
     if (typeof source !== 'string' || source.length > 1048576) throw new RangeError('Projects must be 1 MiB or smaller.');
     return validate(JSON.parse(source));
   }
-  function history(initial, limit=80) {
+  function history(initial, limit=80, onRatio=()=>{}) {
     if (!Number.isInteger(limit) || limit < 2 || limit > 1000) throw new RangeError('Invalid history limit.');
-    let entries = [serialize(initial)];
+    let entries = [{text:serialize(initial)}];
     let index = 0;
-    const current = () => deserialize(entries[index]);
+    const current = () => deserialize(entries[index].text);
     return {current, canUndo:()=>index>0, canRedo:()=>index+1<entries.length,
-      push(state) {
+      push(state, ratioChange) {
         const text = serialize(state);
-        if (entries[index] === text) return current();
+        if (entries[index].text === text && !ratioChange) return current();
         entries = entries.slice(0,index+1);
-        entries.push(text);
+        entries.push({text,ratioChange});
         if (entries.length > limit) entries.shift();
         index = entries.length-1;
         return current();
       },
-      undo() { index = Math.max(0,index-1); return current(); },
-      redo() { index = Math.min(entries.length-1,index+1); return current(); },
+      undo() { if(index>0)onRatio(entries[index--].ratioChange?.before); return current(); },
+      redo() { if(index+1<entries.length)onRatio(entries[++index].ratioChange?.after); return current(); },
     };
   }
-  globalThis.StudioModel = Object.freeze({palettes, colorLocks:Object.freeze(COLOR_LOCKS), colors, setCustomColors, setColorNames, create, validate, selectGenerator, setParam, setSeed, setPalette, toggleLock, randomize, presets, applyPreset, serialize, deserialize, history, rng, paramGroup});
+  globalThis.StudioModel = Object.freeze({normalizeParameter, parameterPosition, upgradeRandomCatalog, palettes, colorLocks:Object.freeze(COLOR_LOCKS), colors, setCustomColors, setColorNames, create, validate, selectGenerator, setParam, setSeed, setPalette, toggleLock, randomize, shuffledWorlds, presets, applyPreset, serialize, deserialize, history, rng, paramGroup});
 })();
 
 </script>
@@ -1805,17 +2356,28 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
 
   function write(storage, project, workspaces) {
     const next = serialize(project, workspaces);
-    writeShared(storage, next, storage.getItem(currentKey));
+    if (!writeShared(storage, next, storage.getItem(currentKey)))
+      throw Error('Cannot replace an unsupported local project.');
+  }
+
+  // A complete document may belong to a newer build or contain a world this
+  // build cannot migrate. Only a torn JSON write is safe to repair in place.
+  function snapshotStatus(raw) {
+    if (raw === null) return 'empty';
+    try { parse(raw); return 'valid'; }
+    catch (error) { return error.name === 'SyntaxError' ? 'torn' : 'unsupported'; }
   }
 
   function writeShared(storage, next, current) {
-    if (next === current) return;
-    if (current !== null) {
-      let valid = true;
-      try { parse(current); } catch { valid = false; }
-      if (valid) storage.setItem(previousKey, current);
+    if (next === current) return true;
+    const status = snapshotStatus(current);
+    if (status === 'unsupported') return false;
+    if (status === 'valid') {
+      if (snapshotStatus(storage.getItem(previousKey)) === 'unsupported') return false;
+      storage.setItem(previousKey, current);
     }
     storage.setItem(currentKey, next);
+    return true;
   }
 
   function forkKeys(storage) {
@@ -1866,7 +2428,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
           if (fork) return saveFork(true);
           const current = storage.getItem(currentKey);
           if (current !== expected && current !== next) return saveFork(false);
-          writeShared(storage, next, current);
+          if (!writeShared(storage, next, current)) return saveFork(false);
           expected = next;
           return null;
         });
@@ -2139,6 +2701,34 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     const end = toLab(last);
     return Array.from({length:5}, (_,i) => toHex(start.map((v,k) => v+(end[k]-v)*i/4)));
   }
+  // Stops at the same interior position form a hard edge. The earlier stop
+  // is the left limit, and the later stop wins exactly at their position.
+  // Stable sorting preserves insertion order even when stops cross.
+  function gradientSampler(stops) {
+    if(!Array.isArray(stops) || stops.length<2 || stops.length>16 ||
+       !Array.from(stops).every(s=>s && Number.isInteger(s.position) && s.position>=0 &&
+         s.position<=100 && typeof s.color==='string' && /^#[0-9a-f]{6}$/i.test(s.color)))
+      throw new RangeError('Use 2–16 gradient stops with positions from 0 to 100 and hex colors.');
+    const ordered=stops.map(s=>({position:s.position,color:s.color.toLowerCase(),lab:toLab(s.color)}))
+      .sort((a,b)=>a.position-b.position);
+    if(ordered[0].position!==0 || ordered.at(-1).position!==100 ||
+       ordered[1].position===0 || ordered.at(-2).position===100)
+      throw new RangeError('One stop is required at each endpoint.');
+    return position=>{
+      if(!Number.isFinite(position) || position<0 || position>100)
+        throw new RangeError('Gradient sample position must be between 0 and 100.');
+      let i=0;
+      while(i+1<ordered.length && ordered[i+1].position<=position)i++;
+      const a=ordered[i], b=ordered[i+1];
+      if(!b || position===a.position)return a.color;
+      const t=(position-a.position)/(b.position-a.position);
+      return toHex(a.lab.map((v,k)=>v+(b.lab[k]-v)*t));
+    };
+  }
+  function gradientPalette(stops) {
+    const sample=gradientSampler(stops);
+    return Array.from({length:5},(_,i)=>sample(i*25));
+  }
   const harmonies=Object.freeze({
     analogous:[-.43,-.23,0,.24,.53],
     complementary:[-.15,0,.24,Math.PI,Math.PI+.35],
@@ -2218,7 +2808,46 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     }
     return weight ? {bins,min,max,mean:sum/weight} : null;
   }
-  globalThis.StudioColor = Object.freeze({gradient,toLab,toHex,harmonyAngles,generate,extract,toneReport});
+  // Visible linear luminance is the mass; pixel centers avoid a bias on odd
+  // or even images. Transparent and fully black images have no bright mass.
+  function balanceReport(rgba,width,height) {
+    if(!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width<1 ||
+       height<1 || rgba.length!==width*height*4)throw new RangeError('Invalid balance image size.');
+    let mass=0,x=0,y=0;
+    for(let i=0,j=0;i<rgba.length;i+=4,j++){
+      const weight=(rgba[i+3]/255)*(.2126*linearBytes[rgba[i]]+.7152*linearBytes[rgba[i+1]]+.0722*linearBytes[rgba[i+2]]);
+      mass+=weight;
+      x+=weight*(2*(j%width+.5)/width-1);
+      y+=weight*(2*(Math.floor(j/width)+.5)/height-1);
+    }
+    return mass ? {x:x/mass,y:y/mass} : null;
+  }
+  // Measure variation in premultiplied sRGB and opacity. Ignore hidden RGB;
+  // an opaque silhouette on transparent space still has structure.
+  function nonFlat(rgba) {
+    if(!rgba || !rgba.length || rgba.length%4!==0)return false;
+    const sum=[0,0,0,0], squares=[0,0,0,0];
+    const n=rgba.length/4;
+    for(let i=0;i<rgba.length;i+=4){
+      const alpha=rgba[i+3]/255;
+      const channels=[rgba[i]*alpha/255,rgba[i+1]*alpha/255,rgba[i+2]*alpha/255,alpha];
+      for(let k=0;k<4;k++){sum[k]+=channels[k];squares[k]+=channels[k]**2;}
+    }
+    // A standard deviation of at least two percentage points in any channel.
+    return squares.some((v,k)=>(v/n-(sum[k]/n)**2)>=.02**2);
+  }
+  function boundedCandidates(count,make,accept,tries=4) {
+    if(!Number.isInteger(count) || count<1 || count>12 || !Number.isInteger(tries) || tries<1 || tries>4)
+      throw new RangeError('Invalid candidate limit.');
+    const items=[];
+    let attempts=0;
+    while(items.length<count && attempts<count*tries){
+      const item=make(attempts++);
+      if(accept(item))items.push(item);
+    }
+    return {items,attempts,rejected:attempts-items.length};
+  }
+  globalThis.StudioColor = Object.freeze({gradient,gradientSampler,gradientPalette,toLab,toHex,harmonyAngles,generate,extract,toneReport,balanceReport,nonFlat,boundedCandidates});
 })();
 
 </script>
@@ -2289,6 +2918,13 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       .lab-buttons button{font-size:12px;min-height:32px}.lab-chip{height:22px;display:flex;margin-bottom:6px;border-radius:3px;overflow:hidden}.lab-chip i{flex:1}
       .lab-palette{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:12px}
       .lab-stop{display:inline-flex;align-items:flex-end;gap:4px}.lab-stop input[type=color]{width:49px;padding:3px}.lab-color-actions{margin-top:10px}
+      .lab-gradient{margin:12px 0;padding:12px;border:1px solid #474842;border-radius:6px;max-width:100%}
+      .lab-gradient canvas{display:block;width:100%;height:28px;border-radius:4px;margin:10px 0}
+      .lab-gradient-row{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;margin:6px 0}
+      .lab-gradient-row input[type=color]{width:49px;padding:3px}
+      .lab-gradient-row input[type=number]{width:85px}
+      .lab-gradient-samples{display:flex;height:25px;border-radius:4px;overflow:hidden;margin:6px 0}
+      .lab-gradient-samples i{flex:1}
       .lab-palette button{text-align:left}.lab-preview{max-height:43vh;object-fit:contain;background:#101210;margin:14px 0}
       .lab-note{color:#c4c6bc;font-size:13px}.lab-links{margin:12px 0;display:grid;gap:4px}.lab-links button{text-align:left}
       @media(max-width:550px){.lab-heading,.lab-body{padding:12px}.lab-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.lab-buttons{gap:4px}.lab-buttons button{padding:4px}.lab-card .lab-buttons,.lab-headrow{padding:5px 5px 0}.lab-caption{margin:4px 5px}}
@@ -2795,12 +3431,20 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     chart.setAttribute('role','img');
     chart.setAttribute('aria-label','Relative luminance histogram, from dark to light');
     const summary=node('p',null,'lab-note');
-    panel.append(node('summary','Preview tones'),chart,summary);
+    const balance=node('output',null,'lab-note');
+    balance.style.display='block';
+    panel.append(node('summary','Preview tones'),chart,summary,balance);
     let canvas, measured;
     function update() {
       if (!panel.open || canvas===measured || !canvas) return;
       const ctx=canvas.getContext('2d');
-      const report=StudioColor.toneReport(ctx.getImageData(0,0,canvas.width,canvas.height).data);
+      const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+      const report=StudioColor.toneReport(pixels);
+      const center=StudioColor.balanceReport(pixels,canvas.width,canvas.height);
+      const axis=(value,negative,positive)=>Math.abs(value)<.0005 ? 'centered' :
+        (Math.abs(value)*100).toFixed(1)+'% '+(value<0?negative:positive);
+      balance.textContent=center ? 'Brightness center · '+axis(center.x,'left','right')+' · '+axis(center.y,'up','down') :
+        'Brightness center unavailable (no visible light).';
       measured=canvas;
       chart.hidden=!report;
       if (!report) {summary.textContent='No visible pixels.';return;}
@@ -2820,12 +3464,104 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     return {panel,reset() {
       canvas=measured=null;
       chart.hidden=true;
-      summary.textContent='Waiting for preview pixels.';
+      summary.textContent='Waiting for preview pixels.'; balance.textContent='';
     },painted(result) {
       canvas=result;
       if (canvas) update();
-      else {chart.hidden=true;summary.textContent='Preview tones unavailable.';}
+      else {chart.hidden=true;summary.textContent='Preview tones unavailable.';balance.textContent='';}
     }};
+  }
+
+  function gradientEditor(getDraft,apply,say) {
+    const panel=node('details',null,'lab-gradient');
+    const content=node('div');
+    panel.append(node('summary','Gradient editor'),content);
+    let stops=[],nextId=0;
+    function reset() {
+      stops=model().colors(getDraft()).map((color,i)=>({id:++nextId,position:i*25,color,
+        endpoint:i===0 || i===4}));
+    }
+    function open() {
+      content.replaceChildren();
+      if(!panel.open)return;
+      if(!stops.length)reset();
+      const ramp=node('canvas');
+      ramp.width=401; ramp.height=1;
+      ramp.setAttribute('role','img');
+      ramp.setAttribute('aria-label','OKLab gradient preview');
+      const samples=node('div',null,'lab-gradient-samples');
+      samples.setAttribute('role','img');
+      const rows=node('div');
+      const note=node('p','Move interior stops from 1–99%. Stops at the same position make a hard edge. The five sampled colors keep any locked swatches.','lab-note');
+      const add=button('Add stop',()=>{
+        const sorted=ordered();
+        let gap=-1,position=50;
+        for(let i=1;i<sorted.length;i++) {
+          const delta=sorted[i].position-sorted[i-1].position;
+          if(delta>gap){gap=delta;position=Math.max(1,Math.min(99,Math.round((sorted[i].position+sorted[i-1].position)/2)));}
+        }
+        stops.push({id:++nextId,position,color:StudioColor.gradientSampler(stops)(position),endpoint:false});
+        renderRows(nextId,'position');
+      });
+      const reload=button('Reset from current palette',()=>{reset();renderRows();reload.focus();});
+      const use=button('Use gradient colors',()=>{
+        if(getDraft().locks.palette)return;
+        apply(StudioColor.gradientPalette(stops));
+        say('Gradient sampled into five colors. Apply palette to use them on the canvas.');
+      },'lab-primary');
+      const actions=node('div',null,'lab-toolbar');
+      actions.append(add,reload,use);
+      content.append(note,ramp,samples,actions,rows);
+      function ordered(){return [...stops].sort((a,b)=>a.position-b.position || a.id-b.id);}
+      function paint(){
+        const sample=StudioColor.gradientSampler(stops), context=ramp.getContext('2d');
+        for(let i=0;i<ramp.width;i++){
+          context.fillStyle=sample(100*i/(ramp.width-1));
+          context.fillRect(i,0,1,1);
+        }
+        const draft=getDraft(), prior=model().colors(draft);
+        const colors=StudioColor.gradientPalette(stops).map((hex,i)=>
+          draft.locks.palette || draft.locks[model().colorLocks[i]] ? prior[i] : hex);
+        samples.replaceChildren(...colors.map(hex=>{const swatch=node('i');swatch.style.backgroundColor=hex;return swatch;}));
+        samples.setAttribute('aria-label','Five resulting swatches: '+colors.join(', '));
+        add.disabled=stops.length===16;
+        use.disabled=Boolean(draft.locks.palette) || model().colorLocks.every(k=>draft.locks[k]);
+      }
+      function renderRows(focusId,control) {
+        rows.replaceChildren();
+        for(const [index,stop] of ordered().entries()){
+          const row=node('div',null,'lab-gradient-row');
+          row.dataset.stop=String(stop.id);
+          const title=stop.endpoint?(stop.position===0?'Start':'End'):'Stop '+(index+1);
+          const color=input(stop.color,'color');
+          color.dataset.gradientControl='color';
+          color.oninput=()=>{stop.color=color.value;paint();};
+          const pos=input(String(stop.position),'number');
+          pos.min=stop.endpoint?String(stop.position):'1';pos.max=stop.endpoint?String(stop.position):'99';pos.step='1';
+          pos.dataset.gradientControl='position';
+          pos.disabled=stop.endpoint;
+          pos.onchange=()=>{
+            if(pos.value!=='' && Number.isInteger(Number(pos.value)))
+              stop.position=Math.max(1,Math.min(99,Number(pos.value)));
+            const focused=document.activeElement===pos;
+            renderRows(focused?stop.id:undefined,'position');
+          };
+          const remove=button('Remove',()=>{
+            stops=stops.filter(s=>s!==stop);renderRows();add.focus();
+          });
+          remove.disabled=stop.endpoint;
+          remove.setAttribute('aria-label','Remove '+title.toLowerCase());
+          row.append(field(title+' color',color),field(title+' position (%)',pos),remove);
+          rows.append(row);
+        }
+        paint();
+        if(focusId)rows.querySelector('[data-stop="'+focusId+'"] [data-gradient-control="'+control+'"]')?.focus();
+      }
+      renderRows();
+      panel.refresh=paint;
+    }
+    panel.ontoggle=open;
+    return {panel,refresh(){if(panel.open)panel.refresh?.();}};
   }
 
   function colors(body,state,use,say) {
@@ -2867,6 +3603,9 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       edits.append(stop);
       return picker;
     });
+    const gradient=gradientEditor(()=>draft,colors=>{
+      draft=model().setCustomColors(draft,colors);draw();
+    },say);
     const blend = button('Create OKLab gradient', () => {
       const stops = palette(draft).colors;
       draft = model().setCustomColors(draft,StudioColor.gradient(stops[0],stops[4]));
@@ -2950,6 +3689,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       const c = thumbnail(draft,768,undefined,undefined,tones.painted); c.className = 'lab-preview';
       preview.replaceChildren(c);
       desc.textContent = palette(draft).name + ' · ' + palette(draft).colors.join('  ');
+      gradient.refresh();
       drawList();
     }
     function drawList() {
@@ -2971,7 +3711,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       if (!list.children.length) list.append(node('p','No matches.','lab-note'));
     }
     search.oninput = category.onchange = drawList;
-    body.append(toolbar,recipe,preview,tones.panel,desc,custom,list); draw();
+    body.append(toolbar,recipe,preview,tones.panel,desc,custom,gradient.panel,list); draw();
   }
   function rng(seed) {
     let x = seed >>> 0;
@@ -3034,6 +3774,8 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     const strength = input('35','range'); strength.min=1; strength.max=100;
     const strengthLabel = field('Mutation · 35%',strength);
     strength.oninput = () => strengthLabel.firstChild.textContent = 'Mutation · '+strength.value+'%';
+    const skipFlat=input('','checkbox');
+    skipFlat.title='Reject flat previews. Up to four tries per requested child; fewer results are possible.';
     const goal = select([['contrast','Contrast'],['color','Color saturation'],['detail','Horizontal edge energy']],'contrast');
     const toolbar = node('div',null,'lab-toolbar');
     const grid = node('div',null,'lab-grid');
@@ -3052,23 +3794,34 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       const choices = [...selected];
       if (!choices.length) {say('Select at least one parent.'); return;}
       const r = rng((state.seed ^ Math.imul(populations.length,2654435761) ^ Math.imul(index+1,3266489917)) >>> 0);
-      const children = [], pairs = [];
-      while(children.length < Number(size.value)) {
+      const make=()=>{
         const a = choices[Math.floor(r()*choices.length)];
         const others = choices.filter(i => i !== a);
         const b = others.length ? others[Math.floor(r()*others.length)] : a;
-        pairs.push(a===b ? [a] : [a,b]);
-        children.push(offspring(parent.items[a],parent.items[b],Number(strength.value)/100,r));
+        return {pair:a===b ? [a] : [a,b],child:offspring(parent.items[a],parent.items[b],Number(strength.value)/100,r)};
+      };
+      let result;
+      try {
+        result=StudioColor.boundedCandidates(Number(size.value),make,entry=>{
+          if(!skipFlat.checked)return true;
+          const canvas=renderThumbnail(entry.child,128);
+          return StudioColor.nonFlat(canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data);
+        },skipFlat.checked?4:1);
+      } catch(error) {say('Candidate preview failed: '+error.message);return;}
+      if(!result.items.length) {
+        say('No detailed children in '+result.attempts+' attempts. The current generation is unchanged. Turn off Skip flat previews or select other parents.');
+        return;
       }
-      populations.push({parent:index,parents:choices,pairs,items:children});
+      populations.push({parent:index,parents:choices,pairs:result.items.map(x=>x.pair),items:result.items.map(x=>x.child)});
       index=populations.length-1; selected=new Set([0]); draw(); persist();
+      if(skipFlat.checked)say(result.items.length+' of '+size.value+' children accepted · '+result.rejected+' skipped in '+result.attempts+' attempts.');
     }
     const breedBtn = button('Next generation',breed,'lab-primary');
     const auto = button('Automatic selection',() => {
       selected = new Set(canvases.map((c,i) => [i,evaluate(c,goal.value)]).sort((a,b)=>b[1]-a[1]).slice(0,2).map(p=>p[0]));
       breed();
     });
-    toolbar.append(field('Population',size),strengthLabel,breedBtn,field('Selection goal',goal),auto);
+    toolbar.append(field('Population',size),strengthLabel,breedBtn,field('Selection goal',goal),auto,field('Skip flat previews',skipFlat));
     const label = node('h3');
     body.append(toolbar,label,grid,history);
     if (!populations.length) {
@@ -4462,6 +5215,257 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
 })();
 
 </script>
+<script id="batch-cache">
+/* Each transaction publishes a complete encoded image and its progress together.
+   A resumed export reads one image at a time into a fresh ZIP destination. */
+(() => {
+  'use strict';
+  const database = 'entropy.studio.batches.v1';
+  const locks = id => database + ':' + id;
+  function open() {
+    return new Promise((resolve,reject)=>{
+      const req=indexedDB.open(database,1);
+      req.onupgradeneeded=()=>{
+        req.result.createObjectStore('plans',{keyPath:'id'});
+        req.result.createObjectStore('images');
+      };
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error);
+    });
+  }
+  async function transaction(mode,action) {
+    const db=await open();
+    try {
+      return await new Promise((resolve,reject)=>{
+        const tx=db.transaction(['plans','images'],mode);
+        let result;
+        tx.oncomplete=()=>resolve(result?.result);
+        tx.onabort=()=>reject(tx.error || Error('Batch storage was interrupted.'));
+        try {result=action(tx.objectStore('plans'),tx.objectStore('images'));}
+        catch(error){tx.abort();reject(error);}
+      });
+    } finally {db.close();}
+  }
+  const list=()=>transaction('readonly',plans=>plans.getAll());
+  const get=id=>transaction('readonly',plans=>plans.get(id));
+  const read=(id,i)=>transaction('readonly',(_,images)=>images.get([id,i]));
+  const create=plan=>transaction('readwrite',plans=>plans.add(plan));
+  function append(plan,image,blob,crc) {
+    const i=plan.done;
+    const updated={...plan,done:i+1,bytes:plan.bytes+blob.size};
+    return transaction('readwrite',(plans,images)=>{
+      images.add({file:image.file,blob,crc},[plan.id,i]);
+      plans.put(updated);
+    }).then(()=>Object.assign(plan,updated));
+  }
+  function remove(id) {
+    return transaction('readwrite',(plans,images)=>{
+      images.delete(IDBKeyRange.bound([id,0],[id,1000]));
+      plans.delete(id);
+    });
+  }
+  async function exclusive(id,action) {
+    if(!navigator.locks) throw Error('Batch recovery needs Web Locks in this browser.');
+    return navigator.locks.request(locks(id),{ifAvailable:true},lock=>{
+      if(!lock) throw Error('This batch is running in another tab.');
+      return action();
+    });
+  }
+  globalThis.StudioBatchCache=Object.freeze({list,get,read,create,append,remove,exclusive});
+})();
+
+</script>
+<script id="random-pool">
+/* The picker limits random draws only. Saved batches keep their own catalog snapshot. */
+(() => {
+  'use strict';
+  const key='entropy.studio.randomPool.v1';
+  const catalog={worlds:globalThis.EntropyGenerators,palettes:StudioModel.palettes};
+  const kinds=Object.keys(catalog);
+  const label=p=>p.worlds.length+' worlds · '+p.palettes.length+' palettes';
+  function validate(pool) {
+    if(!pool || !kinds.every(k=>Array.isArray(pool[k]) && pool[k].length>0 &&
+      pool[k].length<=catalog[k].length && new Set(pool[k]).size===pool[k].length &&
+      pool[k].every(id=>catalog[k].some(item=>item.id===id))))
+      throw Error('Random pool has missing or invalid items. Review the selection or reset it.');
+    return {worlds:[...pool.worlds],palettes:[...pool.palettes]};
+  }
+  let local,invalid=false,temporary=false;
+  function load() {
+    local=undefined;
+    invalid=false;
+    try {
+      const raw=localStorage.getItem(key);
+      if(raw===null) return;
+      const data=JSON.parse(raw);
+      local=validate(data);
+    } catch(error) {
+      if(error.name==='SecurityError') temporary=true;
+      else invalid=true;
+    }
+  }
+  function current() {
+    if(invalid) throw Error('Review or reset Random pool before randomizing.');
+    return local;
+  }
+  function open(kind) {
+    const d=document.createElement('dialog');
+    d.id='poolPicker';
+    d.setAttribute('aria-labelledby','poolTitle');
+    d.innerHTML=`<div class="poolLine"><h2 id="poolTitle">Random pool</h2><button aria-label="Close">×</button></div>
+      <p>Choose what Random, palette RND and Full random can draw. Locks take priority. Manual choices stay available.</p>
+      <div class="poolLine"><button data-kind="worlds"></button><button data-kind="palettes"></button></div>
+      <input type="search" aria-label="Search random pool" placeholder="Search by name or category">
+      <div class="poolLine"><button data-all>Select all</button><button data-clear>Clear</button><button data-reset>Reset both</button></div>
+      <div class="poolItems"></div><small role="status"></small>
+      <div class="poolLine"><button data-cancel>Cancel</button><button data-apply class="accent">Apply pool</button></div>`;
+    const get=selector=>d.querySelector(selector);
+    const status=get('small'),list=get('.poolItems'),query=get('input');
+    const chosen={};
+    const setAll=k=>{chosen[k]=new Set(catalog[k].map(item=>item.id));};
+    for(const k of kinds) {
+      if(local) chosen[k]=new Set(local[k]);
+      else if(invalid) chosen[k]=new Set();
+      else setAll(k);
+    }
+    const names={worlds:'Worlds',palettes:'Palettes'};
+    function counts() {
+      for(const k of kinds) {
+        const tab=get('[data-kind='+k+']');
+        tab.textContent=names[k]+' · '+chosen[k].size+' / '+catalog[k].length;
+        tab.setAttribute('aria-pressed',String(kind===k));
+      }
+      const empty=kinds.find(k=>!chosen[k].size);
+      status.textContent=empty ? 'Select at least one item in '+names[empty]+' or reset both lists.' :
+        'Search filters the list. Select all and Clear affect the entire active list.';
+      get('[data-apply]').disabled=Boolean(empty);
+    }
+    function draw() {
+      const needle=query.value.toLowerCase().trim();
+      list.replaceChildren();
+      for(const item of catalog[kind]) {
+        if(!(item.name+' '+item.id+' '+item.category).toLowerCase().includes(needle))continue;
+        const row=document.createElement('label'),check=document.createElement('input');
+        check.type='checkbox';
+        check.value=item.id;
+        check.checked=chosen[kind].has(item.id);
+        check.onchange=()=>{
+          if(check.checked) chosen[kind].add(item.id);
+          else chosen[kind].delete(item.id);
+          counts();
+        };
+        if(kind==='palettes') {
+          const colors=document.createElement('span');
+          colors.style.background='linear-gradient(to right,'+item.colors.join(',')+')';
+          row.append(colors);
+        }
+        row.prepend(check);
+        row.append(item.name);
+        list.append(row);
+      }
+      if(!list.childElementCount)list.textContent='No matches. Try a different search.';
+      list.scrollTop=0;
+      counts();
+    }
+    for(const k of kinds)get('[data-kind='+k+']').onclick=()=>{kind=k;query.value='';draw();};
+    get('[data-all]').onclick=()=>{setAll(kind);draw();};
+    get('[data-clear]').onclick=()=>{chosen[kind].clear();draw();};
+    get('[data-reset]').onclick=()=>{kinds.forEach(setAll);query.value='';draw();};
+    query.oninput=draw;
+    get('[data-apply]').onclick=()=>{
+      const next={};
+      for(const k of kinds)next[k]=catalog[k].map(item=>item.id).filter(id=>chosen[k].has(id));
+      local=kinds.every(k=>catalog[k].length===next[k].length) ? undefined : validate(next);
+      invalid=false;
+      try {
+        if(local) localStorage.setItem(key,JSON.stringify(local));
+        else localStorage.removeItem(key);
+        temporary=false;
+      } catch {temporary=true;}
+      window.dispatchEvent(new Event('studio-pool'));
+      d.close();
+    };
+    get('[data-cancel]').onclick=get('button').onclick=()=>d.close();
+    d.onclose=()=>d.remove();
+    document.body.append(d);
+    draw();
+    if(invalid)status.textContent='Saved items are unavailable. Choose a new pool or reset both lists.';
+    d.showModal();
+    query.focus();
+  }
+  load();
+  window.addEventListener('storage',event=>{
+    if(event.key===key || event.key===null) {load();window.dispatchEvent(new Event('studio-pool'));}
+  });
+  globalThis.StudioPool=Object.freeze({key,open,current,label,validate,temporary:()=>temporary});
+})();
+
+</script>
+<script id="export-recipes">
+/* Export presets intentionally exclude the artwork, its locks and the batch seed. */
+(() => {
+  'use strict';
+  const key='entropy.studio.exportRecipes.v1';
+  const validName=name=>typeof name==='string' && name.trim()===name && name.length>0 && name.length<=48;
+  const validSettings=s=>s && ['png','jpg','webp','svg'].includes(s.extension) &&
+    ['1920','2560','3840','5120','7680','15360','custom'].includes(s.size) &&
+    (s.framing===undefined || ['native','crop','fit'].includes(s.framing)) &&
+    ['preview',String(21/9),String(16/9),'1.5','1','.8','.5625'].includes(s.aspect) &&
+    [s.width,s.height].every(side=>Number.isSafeInteger(side) && side>=1 && side<=15360) &&
+    (s.size==='custom' || Math.max(s.width,s.height)===Number(s.size)) &&
+    Number.isSafeInteger(s.count) && s.count>=1 && s.count<=1000 &&
+    (s.shuffleWorlds===undefined || (typeof s.shuffleWorlds==='boolean' && (!s.shuffleWorlds || s.randomBatch))) &&
+    typeof s.randomBatch==='boolean' && (!s.randomBatch || s.count>1) &&
+    typeof s.transparent==='boolean' && typeof s.recover==='boolean' && (!s.recover || s.count>1) &&
+    typeof s.template==='string' && s.template.trim() && s.template.length<=80 &&
+    Number.isFinite(s.strength) && s.strength>=0 && s.strength<=1 &&
+    (['jpg','webp'].includes(s.extension) ? s.quality===1 || s.quality===.9 : s.quality===undefined);
+
+  function read() {
+    const raw=localStorage.getItem(key);
+    if(raw===null) return {version:1,items:[],favorite:null};
+    const library=JSON.parse(raw);
+    if(library?.version!==1 || !Array.isArray(library.items) ||
+        !library.items.every(item=>validName(item?.name) && validSettings(item.settings)) ||
+        new Set(library.items.map(item=>item.name)).size!==library.items.length ||
+        (library.items.length ? !library.items.some(item=>item.name===library.favorite) : library.favorite!==null))
+      throw Error('Invalid export recipes.');
+    return library;
+  }
+  function update(action,name,next,settings) {
+    const library=read();
+    const item=library.items.find(r=>r.name===name);
+    if(action!=='save' && !item) throw Error('Recipe no longer available. Reopen Export.');
+    if(action==='save' || action==='rename') {
+      if(!validName(next)) throw Error('Enter a recipe name.');
+      if(library.items.some(r=>r.name===next)) throw Error('Choose a different name.');
+    }
+    if(action==='save') {
+      if(!validSettings(settings)) throw Error('Check recipe settings.');
+      library.items.push({name:next,settings});
+      library.favorite??=next;
+    } else if(action==='rename') {
+      if(library.favorite===name) library.favorite=next;
+      item.name=next;
+    } else if(action==='favorite') library.favorite=name;
+    else if(action==='delete') {
+      library.items.splice(library.items.indexOf(item),1);
+      if(library.favorite===name) library.favorite=library.items[0]?.name ?? null;
+    } else throw Error('Unknown recipe action.');
+    localStorage.setItem(key,JSON.stringify(library));
+    window.dispatchEvent(new Event('studio-recipes'));
+    return library;
+  }
+  function favorite() {
+    try {
+      const library=read();
+      return library.items.find(item=>item.name===library.favorite);
+    } catch {return undefined;}
+  }
+  globalThis.StudioRecipes=Object.freeze({read,update,favorite,key});
+})();
+
+</script>
 <script id="export">
 /* Export runs against a frozen project snapshot. ZIP records use method STORE:
    PNG, JPEG and WebP files are already compressed. */
@@ -4503,36 +5507,41 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   }
 
   class Zip {
-    constructor() {
+    constructor(writable=null) {
+      this.writable = writable;
       this.parts = [];
       this.central = [];
       this.offset = 0;
       this.centralBytes = 0;
     }
-    async add(name, blob, signal) {
+    async add(name, blob, signal, expectedCrc) {
       const filename = new TextEncoder().encode(name);
       if (!filename.length || filename.length > 0xffff) throw new Error('Invalid ZIP filename.');
       const localBytes = zipLocalSize + filename.length + blob.size;
       const centralBytes = zipCentralSize + filename.length;
       const checkCapacity = () => {
-        if (this.central.length / 2 >= 0xffff || this.offset + localBytes + this.centralBytes + centralBytes + zipEndSize > archiveLimit)
-          throw new Error('ZIP size or file count limit reached (192 MiB maximum). Reduce the image count or dimensions.');
+        if (this.central.length / 2 >= 0xffff || this.offset + localBytes + this.centralBytes + centralBytes + zipEndSize > (this.writable ? diskLimit : archiveLimit))
+          throw new Error(this.writable ? 'ZIP32 size or file count limit reached.' : 'ZIP size or file count limit reached (192 MiB maximum). Reduce the image count or dimensions.');
       };
       checkCapacity();
       const crc = await crc32(blob, signal);
+      if (expectedCrc!==undefined && expectedCrc!==crc) throw Error('A cached image failed its checksum.');
       signal.throwIfAborted();
       checkCapacity();
       const descriptor = [[6, 2, 0x800], [12, 2, 33], [14, 4, crc], [18, 4, blob.size], [22, 4, blob.size], [26, 2, filename.length]];
       const local = record(zipLocalSize, [[0, 4, 0x04034b50], [4, 2, 20], ...descriptor]);
       const central = record(zipCentralSize, [[0, 4, 0x02014b50], [4, 2, 20], [6, 2, 20], ...descriptor.map(([o,w,v]) => [o+2,w,v]), [42,4,this.offset]]);
-      this.parts.push(local, filename, blob);
+      if (this.writable) await this.writable.write(new Blob([local,filename,blob]));
+      else this.parts.push(local, filename, blob);
       this.central.push(central, filename);
       this.offset += localBytes;
       this.centralBytes += centralBytes;
+      return crc;
     }
     finish() {
       const count = this.central.length / 2;
       const end = record(zipEndSize, [[0,4,0x06054b50],[8,2,count],[10,2,count],[12,4,this.centralBytes],[16,4,this.offset]]);
+      if (this.writable) return this.writable.write(new Blob([...this.central,end]));
       return new Blob([...this.parts, ...this.central, end], {type:'application/zip'});
     }
   }
@@ -4596,12 +5605,47 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   }
 
   // This function is serialized into the worker along with the built-in generator scripts.
+  function frameRect(width,height,frame) {
+    if(!frame || frame.mode==='native')return null;
+    const source=frame.ratio;
+    const matchWidth=(width/height>source)===(frame.mode==='crop');
+    const w=matchWidth ? width : Math.max(1,Math.round(height*source));
+    const h=matchWidth ? Math.max(1,Math.round(width/source)) : height;
+    if(w===width && h===height)return null;
+    return {w,h,x:Math.floor((width-w)/2),y:Math.floor((height-h)/2)};
+  }
+
+  // Pixel fields can use putImageData, which ignores the current canvas transform.
+  function paintFrame(ctx,generator,rect,params,seed,colors,transparent) {
+    const {w,h,x,y}=rect;
+    const src=typeof OffscreenCanvas==='function' ? new OffscreenCanvas(w,h) : document.createElement('canvas');
+    try {
+      src.width=w; src.height=h;
+      generator.render(src.getContext('2d'),w,h,params,seed,colors,{transparent});
+      if(!transparent) {
+        ctx.fillStyle=colors[0];
+        ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);
+      }
+      ctx.drawImage(src,x,y);
+    } finally {src.width=src.height=1;}
+  }
+
+  async function framedSVG(project,width,height,transparent,rect,colors) {
+    if(!rect)return globalThis.renderStudioSVG(project,width,height,{transparent});
+    const {x,y,w,h}=rect;
+    const svg=await globalThis.renderStudioSVG(project,w,h,{transparent}).text();
+    const background=transparent ? '' : '<rect width="100%" height="100%" fill="'+colors[0]+'"/>';
+    return new Blob(['<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+
+      '" viewBox="0 0 '+width+' '+height+'">',background,
+      svg.replace('<svg ','<svg x="'+x+'" y="'+y+'" overflow="hidden" '),'</svg>'],{type:'image/svg+xml'});
+  }
+
   async function renderWorker(event) {
-    const {id, width, height, params, seed, colors, mime, project, transparent} = event.data;
+    const {id, width, height, params, seed, colors, mime, project, transparent, quality, rect} = event.data;
     let canvas;
     try {
       if (mime === 'image/svg+xml') {
-        self.postMessage({blob:globalThis.renderStudioSVG(project,width,height,{transparent})});
+        self.postMessage({blob:await framedSVG(project,width,height,transparent,rect,colors)});
         return;
       }
       const generator = globalThis.EntropyGenerators.find(g => g.id === id);
@@ -4614,7 +5658,8 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       canvas = new OffscreenCanvas(width, height);
       const ctx = canvas.getContext('2d');
       if (!ctx) throw new Error('The browser could not allocate a canvas.');
-      if (generator.prepareRaster) {
+      if(rect) paintFrame(ctx,generator,rect,params,seed,colors,transparent);
+      else if (generator.prepareRaster) {
         const paint=generator.prepareRaster(params,seed,colors);
         for (let y=0;y<height;y+=64) {
           paint(ctx,width,height,0,y,width,Math.min(64,height-y));
@@ -4622,7 +5667,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
         }
       } else generator.render(ctx, width, height, params, seed, colors,{transparent});
       self.postMessage({phase:'encode'});
-      const blob = await canvas.convertToBlob({type:mime, quality:0.94});
+      const blob = await canvas.convertToBlob({type:mime, quality});
       if (!blob.size || blob.type !== mime) throw new Error('This image format cannot be encoded here.');
       self.postMessage({blob});
     } catch (e) { self.postMessage({error: String(e.message || e)}); }
@@ -4634,12 +5679,13 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     const ids=svg ? ['boot','fields','vectors','model','svg'] : ['boot','fields','vectors'];
     const scripts = ids.map(id => document.getElementById(id)?.textContent);
     if (scripts.some(s => !s?.trim())) return null;
-    const url = URL.createObjectURL(new Blob([...scripts.map(s=>s+'\n;\n'), 'const crcTable = Uint32Array.from('+JSON.stringify(Array.from(crcTable))+');\n', streamRasterPNG.toString(), '\nself.onmessage = ', renderWorker.toString(), ';'],{type:'text/javascript'}));
+    const url = URL.createObjectURL(new Blob([...scripts.map(s=>s+'\n;\n'), 'const crcTable = Uint32Array.from('+JSON.stringify(Array.from(crcTable))+');\n', paintFrame.toString(),framedSVG.toString(),streamRasterPNG.toString(), '\nself.onmessage = ', renderWorker.toString(), ';'],{type:'text/javascript'}));
     try { return new Worker(url); } catch { return null; }
     finally { URL.revokeObjectURL(url); }
   }
 
-  async function renderImage(worker, project, width, height, mime, transparent, signal, encoding) {
+  async function renderImage(worker, project, width, height, mime, transparent, signal, encoding, quality, frame) {
+    const rect=frameRect(width,height,frame);
     signal.throwIfAborted();
     const colors = globalThis.StudioModel.colors(project);
     if (!colors) throw new Error('Palette unavailable.');
@@ -4660,9 +5706,9 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       worker.onerror = worker.onmessageerror = () => {
         cleanup(); reject(new Error('The render worker stopped. Try a smaller image.'));
       };
-      worker.postMessage({id:project.generator,width,height,params:project.params,seed:project.seed,colors,mime,project:mime==='image/svg+xml' ? project : undefined,transparent});
+      worker.postMessage({id:project.generator,width,height,params:project.params,seed:project.seed,colors,mime,project:mime==='image/svg+xml' ? project : undefined,transparent,quality,rect});
     });
-    if (mime==='image/svg+xml') return globalThis.renderStudioSVG(project,width,height,{transparent});
+    if (mime==='image/svg+xml') return await framedSVG(project,width,height,transparent,rect,colors);
     if (width * height > 2560 * 1440) throw new Error('Without a render worker, the export limit is 3.69 megapixels.');
     // Allow the dialog and cancellation event to paint before synchronous fallback.
     await new Promise(resolve=>setTimeout(resolve,30));
@@ -4673,9 +5719,10 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       const ctx = canvas.getContext('2d');
       if (!ctx) throw new Error('The browser could not allocate a canvas.');
       const generator = globalThis.EntropyGenerators.find(g=>g.id === project.generator);
-      generator.render(ctx,width,height,project.params,project.seed,colors,{transparent});
+      if(rect) paintFrame(ctx,generator,rect,project.params,project.seed,colors,transparent);
+      else generator.render(ctx,width,height,project.params,project.seed,colors,{transparent});
       encoding();
-      const blob = await new Promise(resolve=>canvas.toBlob(resolve,mime,0.94));
+      const blob = await new Promise(resolve=>canvas.toBlob(resolve,mime,quality));
       if (!blob?.size || blob.type !== mime) throw new Error('Could not encode the selected format.');
       return blob;
     } finally { canvas.width = canvas.height = 1; }
@@ -4700,23 +5747,190 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     return stem;
   }
 
-  function checkSize(width,height,count,largeOutput=false,countLimit=1000) {
+  function checkSize(width,height,count,largeOutput=false,countLimit=1000,pixelLimit=300_000_000) {
     const sideLimit = largeOutput ? 15360 : 8192;
     const areaLimit = largeOutput ? 15360*8640 : maxPixels;
     if (![width,height,count].every(Number.isSafeInteger) || width<1 || height<1 || width>sideLimit || height>sideLimit || width*height>areaLimit)
       throw new Error(largeOutput ? 'This output supports up to 15,360 pixels per side and 132.71 megapixels.' : 'This format and generator support up to 8,192 pixels per side and 33.18 megapixels.');
-    if (count < 1 || count > countLimit || width*height*count > 300_000_000)
-      throw new Error('A sequence supports up to '+countLimit+' images and 300 megapixels in total.');
+    if (count < 1 || count > countLimit || width*height*count > pixelLimit)
+      throw new Error('A sequence supports up to '+countLimit+' images and '+(pixelLimit/1e6)+' megapixels in total.');
+  }
+
+  const diskLimit = 0xfffffffe;
+  const bytes = value => {
+    const units=['B','KiB','MiB','GiB'];
+    let unit=0;
+    while(value>=1024 && unit<units.length-1) {value/=1024;unit++;}
+    return value.toFixed(unit===0 ? 0 : unit===3 ? 2 : 1)+' '+units[unit];
+  };
+
+  function validateJob(input) {
+    const {width,height,count,extension,quality,transparent,strength,template,batchSeed,randomBatch}=input;
+    const project=globalThis.StudioModel.validate(input.project);
+    const vector=Boolean(globalThis.supportsStudioSVG?.(project));
+    const field=globalThis.EntropyGenerators.find(g=>g.id===project.generator)?.prepareRaster;
+    const lossy=extension==='jpg'||extension==='webp';
+    if (!Object.hasOwn(formats,extension) || typeof extension!=='string' ||
+        (lossy ? quality!==1 && quality!==.9 : quality!==undefined) ||
+        (input.shuffleWorlds!==undefined && typeof input.shuffleWorlds!=='boolean') ||
+        (input.shuffleWorlds && (!randomBatch || count<2)) ||
+        typeof randomBatch!=='boolean' || typeof transparent!=='boolean' ||
+        !Number.isFinite(strength) || strength<0 || strength>1 ||
+        typeof template!=='string' || !template.trim() || template.length>80)
+      throw Error('Invalid batch settings.');
+    if (!Number.isInteger(batchSeed) || batchSeed<0 || batchSeed>0xffffffff)
+      throw Error('Batch seed must be a whole number from 0 to 4294967295.');
+    if ((extension==='svg' && (!vector || randomBatch)) ||
+        (transparent && (!vector || randomBatch || extension==='jpg')))
+      throw Error('This artwork does not support the requested format or background.');
+    const pixels=width*height*count;
+    const diskBatch=count>1 && (pixels>300_000_000 ||
+      (randomBatch && pixels>48_000_000 && typeof window.showSaveFilePicker==='function'));
+    const largeOutput=!randomBatch && ((field && extension==='png' &&
+      typeof CompressionStream!=='undefined' && typeof Worker!=='undefined' && typeof OffscreenCanvas!=='undefined') ||
+      (vector && extension==='svg'));
+    if ((randomBatch || vector) && Math.max(width,height)/Math.min(width,height)>8)
+      throw Error('The maximum aspect ratio for vector generators is 8:1.');
+    checkSize(width,height,count,largeOutput,1000,diskBatch ? 1_000_000_000 : 300_000_000);
+    if (diskBatch && typeof window.showSaveFilePicker!=='function')
+      throw Error('For large batches, open the HTML in Chrome or Edge and choose a ZIP destination.');
+    const strips=extension==='png' && (width*height>maxPixels || Math.max(width,height)>8192);
+    const frame=input.frame;
+    if(frame!==undefined) {
+      globalThis.StudioModel.normalizeParameter({key:'export.framing.mode',type:'enum',options:['crop','fit']},frame?.mode);
+      if(!Number.isFinite(frame.ratio) ||
+          frame.ratio<1/8 || frame.ratio>8) throw Error('Invalid framing settings.');
+      const rect=frameRect(width,height,frame);
+      if(rect && extension!=='svg') {
+        const limit=typeof Worker==='undefined' || typeof OffscreenCanvas==='undefined' ? 2560*1440 : maxPixels;
+        if(strips || rect.w>8192 || rect.h>8192 || rect.w*rect.h>limit)
+          throw Error('Framing requires a '+rect.w+' × '+rect.h+' source. Reduce the size or choose Recompose.');
+      }
+    }
+    const pool=randomBatch && input.pool!==undefined ? globalThis.StudioPool.validate(input.pool) : undefined;
+    const shuffleWorlds=input.shuffleWorlds===true;
+    // Derive the order again on recovery. Never trust a cached list of IDs.
+    const worldOrder=shuffleWorlds ? globalThis.StudioModel.shuffledWorlds(project,pool,batchSeed,count) : undefined;
+    if(pool && !shuffleWorlds) globalThis.StudioModel.randomize(project,'all',1,batchSeed,pool);
+    return {project,width,height,count,extension,quality,randomBatch,shuffleWorlds,worldOrder,diskBatch,strips,batchSeed,template,transparent,strength,pool,frame};
+  }
+
+  function recoverJob(plan) {
+    if (plan?.version!==1 || !Number.isInteger(plan.done) || plan.done<0 ||
+        !Number.isSafeInteger(plan.bytes) || plan.bytes<0 || typeof plan.id!=='string')
+      throw Error('Unknown batch record.');
+    const job=validateJob(plan.job);
+    if (job.count<2 || plan.done>job.count) throw Error('Invalid batch progress.');
+    return job;
+  }
+
+  function plannedImage(job,index) {
+    const {project,randomBatch,batchSeed,strength,template,count,extension}=job;
+    let state=project;
+    if (randomBatch) state=globalThis.StudioModel.randomize(project,'all',1,(batchSeed+index)>>>0,job.pool,job.worldOrder?.[index]);
+    else if (index>0) state=globalThis.StudioModel.randomize(project,'variation',strength,(batchSeed+index)>>>0);
+    return {project:state,file:fileStem(template,index,state,count)+'.'+extension};
+  }
+
+  function manifestText(job,images) {
+    const {width,height,extension,transparent,quality}=job;
+    const mode=job.randomBatch ? 'random' : 'variations';
+    return JSON.stringify({version:1,width,height,format:extension,transparent,quality,
+      mode,shuffleWorlds:job.shuffleWorlds || undefined,batchSeed:job.batchSeed,strength:job.strength,pool:job.pool,frame:job.frame,source:job.project,images},null,2);
+  }
+
+  function worldSummary(job) {
+    if(job.count===1) return '';
+    if(!job.randomBatch) return 'One world · Variations only';
+    if(job.project.locks.generator) return 'One world · Visual world locked';
+    const worlds=new Set(job.worldOrder);
+    if(!job.worldOrder) for(let i=0;i<job.count;i++) worlds.add(plannedImage(job,i).project.generator);
+    if(job.worldOrder && worlds.size>1) return worlds.size+' worlds planned · Shuffled rounds';
+    if(worlds.size>1) return worlds.size+' worlds planned';
+    if(job.pool?.worlds.length===1) return 'One world · Random pool has one world';
+    if(job.worldOrder)return 'One eligible world · Check parameter locks';
+    return 'One world planned · Check parameter locks or try another batch seed';
+  }
+
+  function sampleIndices(count) {
+    const n=Math.min(count,6);
+    return Array.from({length:n},(_,i)=>Math.round(i*(count-1)/Math.max(1,n-1)));
+  }
+
+  function estimateSizes(job,images,sizes,scaled) {
+    const {count,randomBatch}=job;
+    const mean=sizes.reduce((a,b)=>a+b,0)/sizes.length;
+    const weight=count/sizes.length;
+    let overhead=0;
+    if (count>1) {
+      const recordBytes=name=>zipLocalSize+zipCentralSize+2*new TextEncoder().encode(name).length;
+      const empty=new Blob([manifestText(job,[])]).size;
+      const json=new Blob([manifestText(job,images)]).size;
+      overhead=zipEndSize+recordBytes('manifest.json')+empty+
+        weight*(json-empty+images.reduce((sum,img)=>sum+recordBytes(img.file),0));
+    }
+    const total=mean*count+overhead;
+    const spread=Math.sqrt(sizes.reduce((sum,v)=>sum+(v-mean)**2,0)/sizes.length);
+    const sampling=count>sizes.length ? Math.max(randomBatch ? .35 : .1,spread/mean/Math.sqrt(sizes.length)*1.6) : 0;
+    const margin=Math.min(.9,sampling+(scaled ? .25 : 0));
+    return {mean,total,low:total*(1-margin),high:total*(1+margin),scaled};
+  }
+
+  async function estimateExport(job,signal,previewAlpha,previewSample) {
+    const {count,width,height,extension,transparent,quality}=job;
+    const worker=getWorker(extension==='svg');
+    const images=[],sizes=[];
+    try {
+      if (!worker && extension!=='svg' && width*height>2560*1440)
+        throw new Error('Without a render worker, the export limit is 3.69 megapixels.');
+      const budget=worker ? (count===1 ? 3840*2160 : 1024*1024) : 360000;
+      const scale=extension==='svg' ? 1 : Math.min(1,Math.sqrt(budget/(width*height)),4096/Math.max(width,height));
+      const w=Math.max(1,Math.round(width*scale)), h=Math.max(1,Math.round(height*scale));
+      for (const index of sampleIndices(count)) {
+        signal.throwIfAborted();
+        const image=plannedImage(job,index);
+        images.push(image);
+        let sample;
+        const measure=async (sw,sh)=>{
+          const blob=await renderImage(worker,image.project,sw,sh,formats[extension],transparent,signal,()=>{},quality,job.frame);
+          signal.throwIfAborted();
+          if(job.randomBatch && sw===w && sh===h) sample=blob;
+          if(index===0 && transparent && extension==='png' && sw===w && sh===h) previewAlpha(blob,w,h);
+          return blob.size;
+        };
+        let size=await measure(w,h);
+        if (scale<1) {
+          // Infer how compressibility changes with scale for this particular artwork.
+          const smallW=Math.max(1,Math.round(w/2)), smallH=Math.max(1,Math.round(h/2));
+          const small=await measure(smallW,smallH);
+          const exponent=Math.log(size/small)/Math.log(w*h/(smallW*smallH));
+          size*=Math.pow(width*height/(w*h),Math.min(1,Math.max(.35,exponent)));
+        }
+        sizes.push(size);
+        if(sample)previewSample({blob:sample,index,project:image.project,size,scaled:scale<1});
+      }
+      return estimateSizes(job,images,sizes,scale<1);
+    } finally {worker?.terminate();}
+  }
+
+  function routeInfo(job) {
+    if (job.count>1) {
+      const storage=job.diskBatch ? 'Save to disk · ZIP32 limit < 4 GiB' : 'In memory · ZIP limit 192 MiB';
+      return storage+' · '+(job.width*job.height*job.count/1e6).toFixed(1)+' / '+(job.diskBatch ? 1000 : 300)+' MP';
+    }
+    if (job.extension==='svg') return 'Vector · up to 15,360 px per side';
+    if (job.strips) return 'Strip PNG · 192 MiB file limit';
+    return 'Canvas buffer · '+bytes(job.width*job.height*4)+' · '+(typeof Worker==='undefined' || typeof OffscreenCanvas==='undefined' ? '3.69' : '33.18')+' MP limit';
   }
 
   const style = `
-  #entropy-export{box-sizing:border-box;width:min(460px,calc(100vw - 24px));max-height:92dvh;overflow:auto;padding:24px;color:#edede9;background:#191b1d;border:1px solid #494b4c;border-radius:12px;font:14px/1.45 system-ui,sans-serif;color-scheme:dark;box-shadow:0 18px 75px #0008}
+  #entropy-export{box-sizing:border-box;width:min(510px,calc(100vw - 24px));max-height:92dvh;overflow:auto;padding:24px;color:#edede9;background:#191b1d;border:1px solid #494b4c;border-radius:12px;font:14px/1.45 system-ui,sans-serif;color-scheme:dark;box-shadow:0 18px 75px #0008}
   #entropy-export::backdrop{background:#070809bc}
   #entropy-export h2{margin:0;font:600 23px/1.25 system-ui,sans-serif;color:#f5f2ec}
   #entropy-export .ex-head,#entropy-export .ex-row{display:flex;align-items:center;gap:12px}
   #entropy-export .ex-head{justify-content:space-between;margin-bottom:16px}
   #entropy-export form,#entropy-export fieldset{margin:0;padding:0;border:0}
-  #entropy-export fieldset{display:grid;gap:13px}
+  #entropy-export fieldset{display:grid;gap:11px;min-width:0}
   #entropy-export label{display:grid;gap:5px;color:#d6d4ce;font-size:13px;flex:1;min-width:0}
   #entropy-export select,#entropy-export input,#entropy-export button{box-sizing:border-box;border:1px solid #494b4d;border-radius:5px;background:#232528;color:#f1eee8;padding:8px 10px;font:inherit;width:100%;height:auto;min-width:0}
   #entropy-export button{cursor:pointer;width:auto}
@@ -4725,11 +5939,50 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   #entropy-export progress{width:100%;accent-color:#e6a77c}
   #entropy-export small{color:#bab8b4}
   #entropy-export output{display:block;color:#dbb798;margin:10px 0;min-height:1.5em}
+  #entropy-export [data-quality],#entropy-export .ex-check{display:flex;align-items:center;gap:8px;cursor:pointer}
+  #entropy-export input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:#e6a77c}
+  #entropy-export [data-estimate]{display:grid;gap:3px;margin-top:12px;padding:10px 12px;border-radius:6px;background:#272a2c;font-variant-numeric:tabular-nums}
+  #entropy-export [data-samples]{min-width:0;display:grid;gap:6px}
+  #entropy-export [data-strip]{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+  #entropy-export [data-strip] button{padding:2px;font:11px/1.5 system-ui;color:#cdced0}
+  #entropy-export [data-strip] img{display:block;width:100%;height:44px;object-fit:contain;background:#121417}
+  #entropy-export [data-strip] button:is([aria-pressed=true],:hover,:focus-visible){border-color:#ffbe8e;color:#ffbe8e}
+  #entropy-export [data-samples]>img{width:100%;height:clamp(100px,25vh,220px);object-fit:contain;background:#121417;border-radius:6px}
+  #entropy-export [data-estimate] canvas{grid-row:1/3;align-self:center;max-width:84px;max-height:68px;margin-right:6px;background:repeating-conic-gradient(#888 0 25%,#555 0 50%) 0 0/14px 14px}
+  #entropy-export [data-estimate]:has(canvas:not([hidden])){grid-template-columns:auto minmax(0,1fr)}
+  #entropy-export [data-estimate] strong{font-size:14px;color:#f5f2ec}
+  #entropy-export [data-estimate].ex-warning small{color:#ffbe8e}
+  #entropy-export output:empty{display:none}
+  #entropy-export [data-recipes]{border-bottom:1px solid #393b3e;padding-bottom:10px;min-width:0}
+  #entropy-export summary{cursor:pointer;color:#ffbe8e;font-size:14px}
+  #entropy-export [data-controls]{display:grid;gap:8px;margin-top:10px}
+  #entropy-export [data-controls] .ex-row{gap:6px;flex-wrap:wrap}
+  #entropy-export [data-controls] button{font-size:13px}
+  #entropy-export [data-controls] button:disabled{opacity:.5}
+  #entropy-export [data-recipes] small{display:block;margin-top:8px;overflow-wrap:anywhere}
+  #entropy-export [data-saved] section{display:grid;gap:6px;border:1px solid #94664e;background:#2c2522;border-radius:7px;padding:12px}
+  #entropy-export [data-saved] section+section{margin-top:8px}
+  #entropy-export [data-saved] button:first-child{color:#ffbe8e;font-weight:600}
+  #entropy-export [data-sequence],#entropy-export [data-persist]{display:grid;gap:5px}
+  #entropy-export [data-random-4k]{background:#352a24;color:#ffbe8e;border-color:#94664e}
+  #entropy-export [data-sequence] .ex-row{align-items:end}
+  #entropy-export .ex-footer{background:#191b1d;padding-top:8px;border-top:1px solid #393b3e}
+  #entropy-export [data-estimate]{margin-top:0}
+  #entropy-export .ex-actions{margin-top:6px}
+  #entropy-export [data-receipt]:not([hidden]){display:block;color:#ffbe8e;margin-top:6px}
+  #entropy-export output{margin:4px 0}
+  #entropy-export fieldset{padding-bottom:10px}
+  @media(min-height:560px){
+    #entropy-export[open]{display:flex;flex-direction:column}
+    #entropy-export form{display:flex;flex-direction:column;min-height:0}
+    #entropy-export .ex-settings{overflow-y:auto;min-height:96px;scrollbar-width:thin;padding-right:6px}
+  }
+  @media(max-width:520px){#entropy-export{padding:14px}}
   #entropy-export [hidden]{display:none}
   #entropy-export .ex-close{border:0;font-size:20px;line-height:1}
   `;
 
-  function openStudioExport(input,preview={}) {
+  function openStudioExport(input,preview={},quickRecipe) {
     const previousDialog=document.getElementById('entropy-export');
     if (previousDialog?.open) return;
     previousDialog?.remove();
@@ -4739,25 +5992,81 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     dialog.setAttribute('aria-labelledby','entropy-export-title');
     dialog.innerHTML = `<style>${style}</style>
       <div class="ex-head"><h2 id="entropy-export-title">Export image</h2><button class="ex-close" type="button" aria-label="Close">×</button></div>
-      <form><fieldset><div class="ex-row"><label>Resolution<select name="size">
+      <form><div class="ex-settings"><fieldset>
+      <div data-saved hidden></div>
+      <details data-recipes hidden><summary>Export recipes</summary>
+      <div data-controls>
+        <div class="ex-row"><label>Saved recipes<select name="recipe"></select></label><button data-recipe="apply" type="button">Apply</button></div>
+        <div class="ex-row"><label>Recipe name<input name="recipeName" maxlength="48" placeholder="4K wallpaper"></label><button data-recipe="save" type="button">Save new</button></div>
+        <div class="ex-row"><button type="button" data-recipe="favorite">★ Favorite</button><button type="button" data-recipe="rename">Rename</button><button type="button" data-recipe="delete">Delete</button></div>
+      </div><small role="status"></small></details>
+      <div class="ex-row"><label>Resolution<select name="size">
         <option value="1920">Full HD</option><option value="2560">1440p</option><option value="3840">4K</option><option value="5120">5K</option><option value="7680">8K</option><option value="15360">16K</option><option value="custom">Custom</option>
-      </select></label><label>Aspect ratio<select name="aspect"><option value="preview">Canvas</option><option value="1.7777777777777777">16∶9</option><option value="1.5">3∶2</option><option value="1">1∶1</option><option value=".8">4∶5</option><option value=".5625">9∶16</option></select></label></div>
+      </select></label><label>Aspect ratio<select name="aspect"><option value="preview">Canvas</option><option value="1.7777777777777777" selected>16∶9</option><option value="1.5">3∶2</option><option value="1">1∶1</option><option value=".8">4∶5</option><option value=".5625">9∶16</option><option value="2.3333333333333335">21∶9</option></select></label></div>
+      <label>Framing<select name="framing">
+        <option value="native">Recompose for output</option><option value="crop">Crop · fill the frame</option>
+        <option value="fit">Fit · keep the entire canvas</option></select></label>
+      <small data-framing hidden></small>
       <div class="ex-row"><label>Width (px)<input name="width" type="number" min="1" max="15360" required></label><label>Height (px)<input name="height" type="number" min="1" max="15360" required></label></div>
       <div class="ex-row"><label>Format<select name="format"><option value="png">PNG</option><option value="jpg">JPEG</option><option value="webp">WebP</option><option value="svg">SVG · vector</option></select></label><label>Image count<input name="count" type="number" min="1" max="1000" required value="1"></label></div>
+      <label data-quality hidden title="JPEG and WebP default to 100% quality. Use 90% for smaller files."><input name="smaller" type="checkbox">Smaller files (90% quality)</label>
       <label data-alpha hidden>Background<select name="background"><option value="solid">Generator background</option><option value="alpha">Transparent</option></select></label>
       <label>Filename template<input name="template" type="text" maxlength="80" value="{index}-entropy-{generator}-{seed}" required></label>
+      <button type="button" data-random-4k>100 random 4K PNGs</button>
+      <label data-mode hidden>Batch mode<select name="mode"><option value="random">Full random</option><option value="variations">Variations of current artwork</option></select></label>
+      <label data-shuffle hidden class="ex-check" title="Use each eligible world once per round, including the current world. Locks and Random pool still apply."><input name="shuffleWorlds" type="checkbox" aria-describedby="shuffleHelp">Shuffle worlds before repeating</label>
+      <small id="shuffleHelp" hidden>Each round uses every eligible world once. A locked world stays fixed.</small>
       <label data-strength hidden>Variation strength (%)<input name="strength" type="number" min="0" max="100" value="55" required></label>
-      <small>In a batch, the first image is the current artwork. The ZIP includes the variations and their project data.</small></fieldset>
-      <output aria-live="polite"></output><progress hidden></progress><div class="ex-actions"><button type="button" data-stop hidden>Cancel</button><button type="submit">Export</button></div></form>`;
+      <div data-sequence hidden><div class="ex-row"><label>Batch seed<input name="batchSeed" type="number" min="0" max="4294967295" step="1"></label>
+      <button type="button" data-roll title="Choose a new fixed batch seed">New seed</button></div>
+      <small data-seed-help></small></div>
+      <section data-samples hidden aria-label="Batch samples"><div data-strip></div><small aria-live="polite"></small><img alt="" hidden></section>
+      <div data-persist hidden><label class="ex-check"><input type="checkbox" name="recover">Keep progress after reload</label>
+      <small data-cache-help>Temporarily store encoded images on this device. Resume from Export in this browser. Requires space for a second copy.</small></div>
+      <small data-help>In a batch, the first image is the current artwork. The ZIP includes the variations and their project data.</small></fieldset></div>
+      <div class="ex-footer"><div data-estimate role="status"><canvas hidden aria-label="Transparency preview of the first image" role="img"></canvas><strong></strong><small></small></div>
+      <small data-receipt hidden></small><output aria-live="polite"></output><progress hidden></progress><div class="ex-actions"><button type="button" data-stop hidden>Cancel</button><button type="submit">Export</button></div></div></form>`;
     document.body.append(dialog);
     const form = dialog.querySelector('form');
     const field = name=>form.elements.namedItem(name);
     const output = form.querySelector('output');
     const progress = form.querySelector('progress');
     const stop = form.querySelector('[data-stop]');
-    let controller = null;
-    field('count').addEventListener('input',()=>{form.querySelector('[data-strength]').hidden=field('count').valueAsNumber<=1;});
-    const ratio = Number(preview.width) / Number(preview.height);
+    let controller = null, starting=false;
+    // Freeze the selection for estimates, retries and every image of this batch.
+    let pool,poolError;
+    try {pool=globalThis.StudioPool?.current();} catch(error){poolError=error;}
+    function activePool(random) {
+      if(random && poolError) throw poolError;
+      return random ? pool : undefined;
+    }
+    const fullRandom = () => field('count').valueAsNumber>1 && field('mode').value==='random';
+    function updateBatch() {
+      const batch = field('count').valueAsNumber>1;
+      form.querySelector('[data-mode]').hidden=!batch;
+      field('batchSeed').disabled=form.querySelector('[data-sequence]').hidden=!batch;
+      field('shuffleWorlds').disabled=form.querySelector('[data-shuffle]').hidden=!fullRandom();
+      form.querySelector('#shuffleHelp').hidden=!fullRandom() || !field('shuffleWorlds').checked;
+      persistence.hidden=!batch || !cache;
+      form.querySelector('[data-seed-help]').textContent=fullRandom()
+        ? 'Leave blank for a fresh sequence each time. Enter a seed to repeat it with this artwork.'
+        : 'The first image stays unchanged. The batch seed controls the following variations.';
+      field('strength').disabled=form.querySelector('[data-strength]').hidden=!batch || fullRandom();
+      form.querySelector('[data-help]').textContent=fullRandom()
+        ? (pool ? 'Random pool · '+StudioPool.label(pool)+'. ' : '')+'Every image randomizes unlocked settings. Locks are respected. For large batches, choose a ZIP destination in Chrome or Edge.'
+        : 'In a batch, the first image is the current artwork. The ZIP includes the variations and their project data.';
+      updateMax();
+    }
+    field('count').addEventListener('input',()=>{
+      // Keep explicitly selected vector-only settings intact when entering batch mode.
+      if(fullRandom() && (field('format').value==='svg' || field('size').value==='15360' ||
+          (!field('background').disabled && field('background').value==='alpha'))) field('mode').value='variations';
+      updateBatch();
+    });
+    field('mode').addEventListener('change',updateBatch);
+    field('shuffleWorlds').addEventListener('change',updateBatch);
+    const ratio = Number(preview.width) / Number(preview.height) || 16/9;
+    const frameFor=mode=>!mode || mode==='native' ? undefined : {mode,ratio};
     function sizeFromPreset() {
       if (field('size').value === 'custom') return;
       const side = Number(field('size').value);
@@ -4773,85 +6082,689 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     });
     for (const key of ['width','height']) field(key).addEventListener('input',()=>{field('size').value='custom';});
     const supportsSvg=Boolean(globalThis.supportsStudioSVG?.(project));
-    field('format').querySelector('[value="svg"]').disabled=!supportsSvg;
     const supportsStrips=Boolean(globalThis.EntropyGenerators.find(g=>g.id===project.generator)?.prepareRaster && typeof CompressionStream !== 'undefined' && typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined');
     function updateMax() {
-      const allowAlpha=supportsSvg && field('format').value!=='jpg';
+      field('format').querySelector('[value="svg"]').disabled=!supportsSvg || fullRandom();
+      if (fullRandom() && field('format').value==='svg') field('format').value='png';
+      const lossy=['jpg','webp'].includes(field('format').value);
+      form.querySelector('[data-quality]').hidden=!lossy;
+      field('smaller').disabled=!lossy;
+      const allowAlpha=!fullRandom() && supportsSvg && field('format').value!=='jpg';
       form.querySelector('[data-alpha]').hidden=!allowAlpha;
       field('background').disabled=!allowAlpha;
-      const available=(supportsStrips && field('format').value==='png') || (supportsSvg && field('format').value==='svg');
+      const available=!fullRandom() && ((supportsStrips && field('format').value==='png') || (supportsSvg && field('format').value==='svg'));
       field('size').querySelector('[value="15360"]').disabled=!available;
       if (!available && field('size').value==='15360') {field('size').value='7680';sizeFromPreset();}
       field('size').title=available ? '16K is available for this format.' : 'For 16K, use PNG for field generators or SVG for vector generators.';
     }
     field('format').addEventListener('change',updateMax);
-    updateMax();
-    sizeFromPreset();
-    dialog.querySelector('.ex-close').onclick=()=>dialog.close();
-    stop.onclick=()=>controller?.abort();
-    dialog.addEventListener('close',()=>{controller?.abort(); dialog.remove();},{once:true});
+    form.querySelector('[data-random-4k]').onclick=()=>{
+      field('framing').value='native';
+      field('count').value='100';
+      field('batchSeed').value='';
+      randomSeed=undefined;
+      field('format').value='png';
+      field('size').value='3840';
+      field('aspect').value=String(16/9);
+      field('mode').value='random';
+      sizeFromPreset();
+      updateBatch();
+      refreshEstimate();
+    };
+    let randomSeed, timer, estimation;
+    const estimate=form.querySelector('[data-estimate]');
+    const estimateValue=estimate.querySelector('strong');
+    const estimateNote=estimate.querySelector('small');
 
-    form.addEventListener('submit',async event=>{
-      event.preventDefault();
-      if (controller) return;
-      const width = field('width').valueAsNumber, height = field('height').valueAsNumber;
-      const count = field('count').valueAsNumber, extension = field('format').value;
-      const strength=field('strength').valueAsNumber / 100, template=field('template').value;
-      const transparent=!field('background').disabled && field('background').value==='alpha';
-      let worker = null;
-      controller = new AbortController();
-      const {signal} = controller;
+    const cache=globalThis.StudioBatchCache;
+    const savedList=form.querySelector('[data-saved]');
+    const persistence=form.querySelector('[data-persist]');
+    async function showSaved() {
+      if(!cache) return;
       try {
-        if (supportsSvg && Math.max(width,height)/Math.min(width,height)>8)
-          throw new Error('The maximum aspect ratio for vector generators is 8:1.');
-        checkSize(width,height,count,(supportsStrips && extension==='png') || (supportsSvg && extension==='svg'));
+        if(!navigator.locks || !crypto.randomUUID) throw Error();
+        const plans=await cache.list();
+        if (!dialog.isConnected) return;
+        savedList.replaceChildren();
+        for (const plan of plans) {
+          const row=document.createElement('section');
+          const summary=document.createElement('strong');
+          const note=document.createElement('small');
+          const actions=document.createElement('div');
+          actions.className='ex-row';
+          const resume=document.createElement('button'), discard=document.createElement('button');
+          resume.type=discard.type='button';
+          discard.textContent='Discard';
+          try {
+            const job=recoverJob(plan);
+            const {count,width,height,batchSeed,extension}=job;
+            summary.textContent=(job.shuffleWorlds?'Full random · Shuffled rounds':job.randomBatch?'Full random':'Variations')+' · '+count+' × '+width+' × '+height+' '+extension.toUpperCase();
+            const done=plan.done===1 ? '1' : plan.done ? '1–'+plan.done : 'none';
+            const missing=plan.done===count ? 'none' : plan.done===count-1 ? String(count) : (plan.done+1)+'–'+count;
+            note.textContent='Cached '+done+' ('+bytes(plan.bytes)+') · Remaining '+missing+' · Seed '+batchSeed;
+            resume.textContent=plan.done===count ? 'Save ZIP' : 'Resume '+plan.done+' / '+count;
+            resume.onclick=()=>beginBatch(plan);
+          } catch(error) {
+            summary.textContent='Unavailable batch';
+            note.textContent=error.message;
+            resume.hidden=true;
+          }
+          discard.onclick=async ()=>{
+            if(!window.confirm('Discard this saved batch and its cached images?')) return;
+            try { await cache.exclusive(plan.id,()=>cache.remove(plan.id)); await showSaved(); }
+            catch(error) {output.textContent=error.message;}
+          };
+          actions.append(resume,discard);
+          row.append(summary,note,actions);
+          savedList.append(row);
+        }
+        savedList.hidden=!plans.length;
+      } catch {
+        field('recover').checked=false;
+        field('recover').disabled=true;
+        form.querySelector('[data-cache-help]').textContent='Local storage unavailable. Export without recovery.';
+      }
+    }
+
+    async function beginBatch(saved=null) {
+      if(controller || starting) return;
+      const recover=saved || (field('count').valueAsNumber>1 && field('recover').checked);
+      if(!recover) return runExport();
+      starting=true;
+      try {
+        const id=saved?.id ?? crypto.randomUUID();
+        await cache.exclusive(id,async ()=>{
+          if(!dialog.open) return;
+          if(saved) {
+            const current=await cache.get(id);
+            if(!current) throw Error('This batch has already been saved or discarded.');
+            if(dialog.open) await runExport(current);
+          } else await runExport(null,id);
+        });
+      } catch(error) {
+        output.textContent=error.message;
+      } finally {
+        starting=false;
+        if(dialog.open) await showSaved();
+      }
+    }
+
+    form.querySelector('[data-roll]').onclick=()=>{
+      field('batchSeed').value=String(crypto.getRandomValues(new Uint32Array(1))[0]);
+      refreshEstimate();
+    };
+    function readJob() {
+      const width=field('width').valueAsNumber, height=field('height').valueAsNumber;
+      const count=field('count').valueAsNumber, extension=field('format').value;
+      const randomBatch=fullRandom();
+      const quality=extension==='jpg' || extension==='webp' ? (field('smaller').checked ? .9 : 1) : undefined;
+      const fixed=count>1 && field('batchSeed').value!=='';
+      if (randomBatch && !fixed) randomSeed ??= crypto.getRandomValues(new Uint32Array(1))[0];
+      const batchSeed=fixed ? field('batchSeed').valueAsNumber : randomBatch ? randomSeed : project.seed;
+      field('batchSeed').placeholder=(randomBatch ? 'Auto · ' : 'Artwork · ')+batchSeed;
+      return validateJob({project,width,height,count,extension,quality,randomBatch,batchSeed,
+        shuffleWorlds:randomBatch && field('shuffleWorlds').checked,
+        frame:frameFor(field('framing').value),pool:activePool(randomBatch),template:field('template').value,
+        transparent:!field('background').disabled && field('background').value==='alpha',
+        strength:field('strength').disabled ? 1 : field('strength').valueAsNumber/100});
+    }
+
+    function showSize(value,note,warning=false) {
+      estimateValue.textContent=value;
+      estimateNote.textContent=note;
+      estimate.classList.toggle('ex-warning',warning);
+    }
+    // Reuse the encoded preflight samples. A preview never consumes a draw
+    // or renders another frame, including at the largest output sizes.
+    const samples=form.querySelector('[data-samples]');
+    const strip=samples.querySelector('[data-strip]');
+    const enlarged=samples.querySelector('img');
+    const caption=samples.querySelector('small');
+    function clearSamples() {
+      samples.hidden=enlarged.hidden=true;
+      enlarged.removeAttribute('src');
+      for(const img of strip.querySelectorAll('img'))URL.revokeObjectURL(img.src);
+      strip.replaceChildren();
+    }
+    function addSample({blob,index,project,size,scaled}) {
+      const name=globalThis.EntropyGenerators.find(g=>g.id===project.generator).name;
+      const label='#'+(index+1)+' · '+name+' · '+(scaled?'~':'')+bytes(size);
+      const button=document.createElement('button');
+      button.type='button';
+      button.title=label;
+      button.setAttribute('aria-label',label);
+      button.setAttribute('aria-pressed','false');
+      const img=document.createElement('img');
+      img.alt='';
+      img.src=URL.createObjectURL(blob);
+      button.append(img,'#'+(index+1));
+      const hint=scaled?'Scaled samples · Select to enlarge':'Batch samples · Select to enlarge';
+      button.onclick=()=>{
+        const open=button.getAttribute('aria-pressed')!=='true';
+        for(const item of strip.children)item.setAttribute('aria-pressed',String(open && item===button));
+        caption.textContent=open ? label+' · Seed '+project.seed : hint;
+        enlarged.hidden=!open;
+        if(open){
+          enlarged.alt=name;
+          enlarged.src=img.src;
+          enlarged.scrollIntoView({block:'nearest'});
+        } else enlarged.removeAttribute('src');
+      };
+      strip.append(button);
+      if(enlarged.hidden)caption.textContent=hint;
+      samples.hidden=false;
+    }
+    const alphaCanvas=estimate.querySelector('canvas');
+    async function previewAlpha(blob,w,h,signal) {
+      const scale=Math.min(1,168/w,136/h);
+      try {
+        const bitmap=await createImageBitmap(blob,{resizeWidth:Math.max(1,Math.round(w*scale)),resizeHeight:Math.max(1,Math.round(h*scale))});
+        try {
+          if(signal.aborted)return;
+          alphaCanvas.width=bitmap.width;
+          alphaCanvas.height=bitmap.height;
+          alphaCanvas.getContext('2d').drawImage(bitmap,0,0);
+          alphaCanvas.hidden=false;
+        } finally {bitmap.close();}
+      } catch { /* Optional preview. The size estimate is still usable. */ }
+    }
+    function stopEstimate() {
+      clearSamples();
+      alphaCanvas.hidden=true;
+      clearTimeout(timer);
+      estimation?.abort();
+    }
+    function refreshEstimate(keepReceipt=false) {
+      if (controller) return;
+      stopEstimate();
+      delete estimate.dataset.bytes;
+      if (!keepReceipt) {
+        output.textContent='';
+        form.querySelector('[data-receipt]').hidden=true;
+      }
+      let job;
+      form.querySelector('[data-framing]').hidden=true;
+      try {
+        job=readJob();
+      } catch (error) {
+        showSize('Check export settings',error.message,true);
+        return;
+      }
+      const note=form.querySelector('[data-framing]');
+      const rect=frameRect(job.width,job.height,job.frame);
+      note.hidden=!job.frame;
+      note.textContent=!rect ? 'Canvas and output ratios match.' : job.frame.mode==='crop'
+        ? 'Center crop · '+(rect.w-job.width)+' px removed horizontally, '+(rect.h-job.height)+' px vertically.'
+        : 'Artwork · '+rect.w+' × '+rect.h+' px. Margins use '+(job.transparent?'transparency.':'the first palette color.');
+      const route=routeInfo(job);
+      showSize(keepReceipt ? 'Estimating next ZIP…' : 'Estimating size…',route);
+      estimation=new AbortController();
+      const {signal}=estimation;
+      timer=setTimeout(async ()=>{
+        try {
+          const worlds=worldSummary(job);
+          if(worlds) showSize('Estimating ZIP…',worlds+' · '+route);
+          const result=await estimateExport(job,signal,(blob,w,h)=>previewAlpha(blob,w,h,signal),addSample);
+          if (signal.aborted) return;
+          const {total,mean,low,high,scaled}=result;
+          const limit=job.count>1 ? (job.diskBatch ? diskLimit : archiveLimit) : (job.strips ? archiveLimit : Infinity);
+          const risk=high>limit;
+          const label=keepReceipt ? 'Next ZIP estimate' : job.count>1 ? 'Estimated ZIP' : 'Estimated size';
+          const value=(low===high ? '' : '~')+bytes(total);
+          const notes=worlds ? [worlds] : [];
+          if (job.transparent) notes.push('Transparent background');
+          if (low!==high) notes.push(bytes(low)+' – '+bytes(high));
+          if (job.quality!==undefined) notes.push(Math.round(job.quality*100)+'% quality');
+          if (job.count>1) notes.push('~'+bytes(mean)+' per image');
+          if (scaled) notes.push('Scaled samples');
+          if (job.randomBatch) notes.push('Full random sizes may vary widely');
+          notes.push(route);
+          if (risk) notes.push('May exceed the limit. Reduce size or count.');
+          estimate.dataset.bytes=String(Math.round(total));
+          showSize(label+' · '+value,notes.join(' · '),risk);
+        } catch (error) {
+          if (!signal.aborted) {
+            clearSamples();
+            showSize('Estimate unavailable',error.message,true);
+          }
+        }
+      },240);
+    }
+
+    updateBatch();
+    sizeFromPreset();
+    const recipes=globalThis.StudioRecipes;
+    const panel=form.querySelector('[data-recipes]');
+    const message=panel.querySelector('[role=status]');
+    const select=field('recipe');
+    const recipeName=field('recipeName');
+    const recipeButton=action=>panel.querySelector('[data-recipe="'+action+'"]');
+    function showRecipes(library,selected=library.favorite) {
+      select.replaceChildren(...library.items.map(({name})=>
+        new Option((name===library.favorite ? '★ ' : '')+name,name)));
+      if(selected) select.value=selected;
+      for(const action of ['apply','rename','delete','favorite'])
+        recipeButton(action).disabled=!select.value || (action==='favorite' && select.value===library.favorite);
+      select.disabled=!select.value;
+      message.textContent=select.value ? '★ marks the Quick export favorite. To rename a recipe, type its new name and choose Rename.' :
+        'Set up an export below, then name it here. The first recipe becomes your Quick export favorite.';
+    }
+    function applyRecipe(recipe) {
+      const s=recipe.settings;
+      if(s.recover && (!cache || !navigator.locks || field('recover').disabled))
+        throw Error('This recipe needs local batch recovery.');
+      const job=validateJob({...s,project,frame:frameFor(s.framing),batchSeed:project.seed,pool:activePool(s.randomBatch)});
+      if(s.size==='15360' && (s.randomBatch || !((supportsStrips && s.extension==='png') ||
+          (supportsSvg && s.extension==='svg')))) throw Error('16K is unavailable for this artwork and format.');
+      for(const key of ['size','aspect','width','height','count','template']) field(key).value=String(s[key]);
+      field('mode').value=s.randomBatch || s.count===1 ? 'random' : 'variations';
+      field('framing').value=s.framing || 'native';
+      field('format').value=s.extension;
+      field('background').value=s.transparent ? 'alpha' : 'solid';
+      field('smaller').checked=s.quality===.9;
+      field('strength').value=String(Math.round(s.strength*100));
+      field('recover').checked=s.recover;
+      field('shuffleWorlds').checked=job.shuffleWorlds;
+      field('batchSeed').value='';
+      randomSeed=undefined;
+      updateBatch();
+      refreshEstimate();
+      message.textContent='Applied “'+recipe.name+'”. Batch seeds are never saved in recipes.';
+      return job;
+    }
+    function editRecipe(action) {
+      try {
+        const name=select.value;
+        const next=recipeName.value.trim();
+        let settings;
+        if(action==='apply') {
+          const recipe=recipes.read().items.find(item=>item.name===name);
+          if(!recipe) throw Error('Recipe no longer available. Reopen Export.');
+          applyRecipe(recipe);
+          return;
+        }
+        if(action==='save') {
+          if(!form.reportValidity())return;
+          if(field('count').valueAsNumber>1 && field('recover').checked && field('recover').disabled) throw Error('Batch recovery unavailable.');
+          const {width,height,count,extension,quality,randomBatch,shuffleWorlds,template,transparent,strength}=readJob();
+          settings={width,height,count,extension,quality,randomBatch,shuffleWorlds,template,transparent,strength,
+            framing:field('framing').value,size:field('size').value,aspect:field('aspect').value,recover:count>1 && field('recover').checked};
+        }
+        if(action==='delete' && !confirm('Delete “'+name+'” from this browser?'))return;
+        const library=recipes.update(action,name,next,settings);
+        recipeName.value='';
+        showRecipes(library,action==='delete' ? library.favorite : action==='favorite' ? name : next);
+        message.textContent=({save:'Saved locally without the artwork or batch seed.',rename:'Recipe renamed.',
+          favorite:'Quick export favorite updated.',delete:'Recipe deleted.'})[action];
+      } catch(error) {message.textContent=error.message;}
+    }
+    panel.hidden=!recipes;
+    if(recipes) {
+      try {
+        showRecipes(recipes.read());
+        select.onchange=()=>{try {showRecipes(recipes.read(),select.value);} catch {message.textContent='Cannot read local recipes.';}};
+        for(const button of panel.querySelectorAll('button'))button.onclick=()=>editRecipe(button.dataset.recipe);
+        recipeName.onkeydown=event=>{
+          if(event.key==='Enter'){event.preventDefault();editRecipe('save');}
+        };
+      } catch {
+        panel.open=true;
+        panel.querySelector('[data-controls]').hidden=true;
+        message.textContent='Saved recipes are unavailable or damaged. Stored data was left untouched.';
+      }
+    }
+
+    for(const type of ['input','change'])form.addEventListener(type,event=>{
+      // A number or text input also fires change on blur. Rebuilding the
+      // thumbnails then would remove the button the user is about to press.
+      const direct=event.target.matches('input[type=number],input[type=text]');
+      if(!panel.contains(event.target) && type===(direct?'input':'change'))refreshEstimate();
+    });
+    refreshEstimate();
+    const closeButton=dialog.querySelector('.ex-close');
+    closeButton.onclick=()=>dialog.close();
+    // Closing a disk stream commits the destination and cannot be undone.
+    dialog.addEventListener('cancel',event=>{if (closeButton.disabled) event.preventDefault();});
+    stop.onclick=()=>{
+      if (!controller || stop.disabled) return;
+      stop.disabled=true;
+      output.textContent='Canceling export…';
+      controller.abort();
+    };
+    dialog.addEventListener('close',()=>{stopEstimate(); controller?.abort(); dialog.remove();},{once:true});
+
+    form.addEventListener('submit',event=>{
+      event.preventDefault();
+      beginBatch();
+    });
+    async function runExport(saved=null,newId=null) {
+      if (controller) return;
+      stopEstimate();
+      delete estimate.dataset.bytes;
+      const resuming=Boolean(saved);
+      let imageBytes=0;
+      let worker=null, writable=null, completedBatch, job, finished=0, cacheFull=false;
+      controller=new AbortController();
+      const {signal}=controller;
+      try {
+        job=saved ? recoverJob(saved) : readJob();
+        const {width,height,count,extension,transparent,quality,diskBatch,batchSeed}=job;
+        const zipName='entropy-'+batchSeed+'.zip';
+        const mime=formats[extension];
+        const description=mime+(quality===undefined ? '' : ' · '+Math.round(quality*100)+'% quality');
+        form.querySelector('fieldset').disabled=form.querySelector('[type=submit]').disabled=true;
+        form.querySelector('[data-receipt]').hidden=true;
+        output.textContent='';
+        showSize('Preparing export…',routeInfo(job));
+        if (diskBatch) {
+          const handle=await window.showSaveFilePicker({suggestedName:zipName,types:[{description:'ZIP archive',accept:{'application/zip':['.zip']}}]});
+          signal.throwIfAborted();
+          writable=await handle.createWritable();
+          signal.throwIfAborted();
+        }
+        if (newId) {
+          const record={id:newId,version:1,job,done:0,bytes:0};
+          await cache.create(record);
+          saved=record;
+          signal.throwIfAborted();
+        }
+        stop.textContent=saved ? 'Pause' : 'Cancel';
         worker = getWorker(extension==='svg');
         signal.addEventListener('abort',()=>worker?.terminate(),{once:true});
-        form.querySelector('fieldset').disabled = form.querySelector('[type=submit]').disabled = true;
+        showSize('Rendering…',description+' · '+routeInfo(job));
         stop.hidden = progress.hidden = false;
         progress.max = count * 2; progress.value=0;
-        const zip = count>1 ? new Zip() : null;
+        progress.scrollIntoView({block:'center'});
+        const zip = count>1 ? new Zip(writable) : null;
         const images=[];
         for (let i=0;i<count;i++) {
-          const variation = i === 0 ? project : globalThis.StudioModel.randomize(project,'variation',strength,(project.seed+i)>>>0);
-          const basename = fileStem(template,i,variation,count)+'.'+extension;
-          output.textContent = (i+1)+' / '+count+' · Rendering image…';
-          const blob = await renderImage(worker,variation,width,height,formats[extension],transparent,signal,(fraction)=>{
+          const image=plannedImage(job,i);
+          const cached=saved && i<saved.done ? await cache.read(saved.id,i) : null;
+          if(saved && i<saved.done && (!cached || cached.file!==image.file || !(cached.blob instanceof Blob) || cached.blob.type!==mime ||
+              !Number.isInteger(cached.crc))) throw Error('Cached image '+(i+1)+' is missing or incompatible.');
+          output.textContent = (i+1)+' / '+count+(cached ? ' · Restoring image…' : ' · Rendering image…');
+          const blob = cached ? cached.blob : await renderImage(worker,image.project,width,height,mime,transparent,signal,(fraction)=>{
             if (fraction !== undefined) {
               progress.value=2*i+fraction;
               output.textContent=(i+1)+' / '+count+' · Rendering image '+Math.round(100*fraction)+'%';
               return;
             }
             progress.value=2*i+1; output.textContent=(i+1)+' / '+count+' · Encoding image…';
-          });
+          },quality,job.frame);
           signal.throwIfAborted();
           if (zip) {
-            await zip.add(basename,blob,signal);
-            images.push({file:basename,project:variation});
-          } else download(blob,basename);
+            const crc=await zip.add(image.file,blob,signal,cached?.crc);
+            if(saved && !cached && !cacheFull) {
+              try {await cache.append(saved,image,blob,crc);}
+              catch(error) {
+                if(error.name!=='QuotaExceededError') throw error;
+                // Keep the contiguous prefix recoverable, even if this ZIP is paused again.
+                cacheFull=true;
+              }
+            }
+            signal.throwIfAborted();
+            images.push(image);
+            finished=images.length;
+            imageBytes+=blob.size;
+            const mean=imageBytes/finished;
+            const projected=(zip.offset+zip.centralBytes)*count/finished+zipEndSize;
+            const risk=projected>(diskBatch ? diskLimit : archiveLimit);
+            showSize(bytes(zip.offset)+' so far · ~'+bytes(projected)+' total',
+              finished+' / '+count+' complete · Last '+bytes(blob.size)+' · Avg '+bytes(mean)+
+              ' · ~'+bytes(mean*(count-finished))+' remaining · '+routeInfo(job)+(risk ? ' · May exceed the ZIP limit.' : '')+
+              (cacheFull ? ' · Storage full. Continuing with only '+saved.done+' images cached.' : ''),risk || cacheFull);
+          } else {
+            download(blob,image.file);
+            showSize('Image · '+bytes(blob.size),description);
+          }
           progress.value=2*(i+1);
         }
         if (zip) {
-          const manifest = JSON.stringify({version:1,width,height,format:extension,transparent,images},null,2);
+          const manifest = manifestText(job,images);
           await zip.add('manifest.json',new Blob([manifest]),signal);
           signal.throwIfAborted();
-          download(zip.finish(),'entropy-'+project.seed+'.zip');
+          if (writable) {
+            await zip.finish();
+            signal.throwIfAborted();
+            closeButton.disabled=stop.disabled=true;
+            output.textContent=count+' / '+count+' · Saving ZIP…';
+            await writable.close();
+            writable=null;
+          } else download(zip.finish(),zipName);
+          const actual=zip.offset+zip.centralBytes+zipEndSize;
+          const distinct=new Set(images.map(image=>image.project.generator)).size;
+          const summary=count+' images · '+distinct+(distinct===1?' world':' worlds')+' · Avg '+bytes(imageBytes/count);
+
+          showSize('ZIP · '+bytes(actual),summary+' · '+description);
+          if (job.randomBatch && !resuming) {
+            randomSeed=undefined;
+            completedBatch=bytes(actual)+' · '+summary;
+          }
         }
-        output.textContent = 'Download started.';
+        output.textContent = diskBatch ? 'ZIP saved.' : 'Download started.';
+        if(saved) {
+          try {await cache.remove(saved.id);}
+          catch {output.textContent+=' Local copy retained. Use Discard to remove it.';}
+        }
       } catch (e) {
-        output.textContent = signal.aborted ? 'Export canceled.' : String(e.message || e);
+        const canceled=signal.aborted || e.name==='AbortError';
+        stop.disabled=true;
+        const reason=canceled ? (saved ? 'Batch paused.' : 'Export canceled.') :
+          e.name==='QuotaExceededError' ? 'Not enough local storage. Free space or export without recovery.' : String(e.message || e);
+        if (writable) {
+          output.textContent='Discarding unfinished ZIP…';
+          try { await writable.abort(); }
+          catch {
+            showSize('Check the destination file','Could not confirm that the unfinished ZIP was discarded.',true);
+            output.textContent=reason;
+            return;
+          }
+        }
+        const retry=job?.randomBatch ? 'Export again to restart the same random sequence from image 1.' : '';
+        const status=job?.count>1 ? finished+' of '+job.count+' images completed. ' : '';
+        if(saved) showSize(saved.done+' of '+saved.job.count+' cached','Use Resume to rebuild the ZIP and render missing images.',!canceled);
+        else showSize(canceled ? 'Ready to retry' : 'Export failed',status+retry,!canceled);
+        output.textContent=reason;
       } finally {
-        worker?.terminate(); controller=null;
+        worker?.terminate();
+        controller=null; closeButton.disabled=stop.disabled=false;
         form.querySelector('fieldset').disabled=form.querySelector('[type=submit]').disabled=false;
         stop.hidden=progress.hidden=true;
+        if (completedBatch && dialog.open) {
+          const receipt=form.querySelector('[data-receipt]');
+          receipt.textContent='Last ZIP · '+completedBatch;
+          receipt.hidden=false;
+          refreshEstimate(true);
+        }
       }
-    });
+    }
     dialog.showModal();
+    const ready=showSaved();
+    if(quickRecipe) {
+      // Prevent a default export before the saved settings have been validated.
+      form.querySelector('fieldset').disabled=form.querySelector('[type=submit]').disabled=true;
+      ready.then(startQuick);
+    }
+    function startQuick() {
+      if(!dialog.open || controller) return;
+      form.querySelector('fieldset').disabled=form.querySelector('[type=submit]').disabled=false;
+      try {
+        const job=applyRecipe(quickRecipe);
+        if(job.count===1 && job.width*job.height<=3840*2160) form.requestSubmit();
+        else {
+          output.textContent='Review “'+quickRecipe.name+'” and choose Export to continue.';
+          estimate.scrollIntoView({block:'center'});
+        }
+      } catch(error) {
+        panel.open=true;
+        message.textContent='Could not apply “'+quickRecipe.name+'”. '+error.message;
+      }
+    }
   }
   globalThis.StudioExportTools = Object.freeze({Zip, getWorker, renderImage, checkSize});
   globalThis.openStudioExport = openStudioExport;
-  if (typeof module !== 'undefined' && module.exports) module.exports={Zip,checkSize,streamRasterPNG,fileStem};
+  if (typeof module !== 'undefined' && module.exports) module.exports={Zip,checkSize,frameRect,streamRasterPNG,fileStem,plannedImage,sampleIndices,estimateSizes,manifestText};
 })();
+
+</script>
+<script id="quick-picks">
+/* Capture each committed draw, independently of the preview worker's completion order. */
+function createStudioPicks(options) {
+  'use strict';
+  const {open,gallery,ratios,paint}=options;
+  const key='entropy.studio.picks.v1';
+  const root=document.getElementById('picks');
+  const strip=root.querySelector('.pick-strip');
+  const links=root.querySelector('.pick-links');
+  function jump(item) {
+    const target=cards.get(item)?.node.querySelector('button');
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'nearest',inline:'start'});
+  }
+  links.firstElementChild.onclick=()=>jump(items[0]);
+  links.lastElementChild.onclick=()=>jump(items.find(i=>i.pinned));
+  const status=root.querySelector('[role=status]');
+  const names=new Map(EntropyGenerators.map(g=>[g.id,g.name]));
+  const cards=new Map();
+  let items=[], previous=null, dirty=false, timer, blocked=false;
+  function load() {
+    try {
+      previous=localStorage.getItem(key);
+      if(previous===null)return;
+      const data=JSON.parse(previous);
+      if(data?.version!==1 || !Array.isArray(data.items) || data.items.length>30)throw Error();
+      const parsed=data.items.map(({state,ratio,pinned})=>{
+        if(!Object.hasOwn(ratios,ratio) || typeof pinned!=='boolean')throw Error();
+        return {state:StudioModel.validate(state),ratio,pinned};
+      });
+      if(parsed.filter(x=>x.pinned).length>10 || parsed.filter(x=>!x.pinned).length>20)throw Error();
+      items=parsed;
+    } catch {
+      blocked=true;
+      status.textContent='Saved picks unavailable. New picks stay in this tab.';
+    }
+  }
+  function save() {
+    if(!dirty || blocked)return;
+    try {
+      if(localStorage.getItem(key)!==previous) {
+        blocked=true;
+        status.textContent='Picks changed in another tab. New picks stay in this tab.';
+        return;
+      }
+      const raw=JSON.stringify({version:1,items});
+      localStorage.setItem(key,raw);
+      previous=raw;
+      dirty=false;
+      status.textContent='';
+    } catch {status.textContent='Could not save picks. They remain available in this tab.';}
+  }
+  window.addEventListener('pagehide',save);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
+
+  // One small render at a time. Never reuse a canvas for a different pick.
+  let busy=false;
+  function renderNext() {
+    if(busy || !root.open)return;
+    const item=items.find(i=>!cards.get(i).started);
+    if(!item)return;
+    busy=true;
+    const card=cards.get(item);
+    card.started=true;
+    const {canvas}=card;
+    const {width,height}=canvas;
+    const {generator,seed,params}=item.state;
+    const finish=bitmap=>{
+      try {
+        if(cards.has(item)) {
+          if(bitmap)canvas.getContext('2d').drawImage(bitmap,0,0);
+          else paint(canvas,item.state,width,height);
+          canvas.dataset.ready='true';
+        }
+      } catch {canvas.title='Preview unavailable. Click to open.';}
+      finally {
+        bitmap?.close();
+        busy=false;
+        requestAnimationFrame(renderNext);
+      }
+    };
+    dispatchStudioPreview({generator,seed,params,width,height,colors:StudioModel.colors(item.state)},
+      finish,()=>setTimeout(()=>finish(null),0));
+  }
+  function makeCard(item) {
+    const node=document.createElement('article');
+    const {state,ratio}=item;
+    const title=names.get(state.generator)+' · '+state.seed;
+    function action(text,description,fn) {
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=text;
+      button.title=description;
+      button.setAttribute('aria-label',description+' · '+title);
+      button.onclick=fn;
+      node.append(button);
+      return button;
+    }
+    const show=action('', 'Open',()=>open(StudioModel.validate(state),ratio));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.round(160*Math.min(1,ratios[ratio]));
+    canvas.height=Math.round(160/Math.max(1,ratios[ratio]));
+    const label=document.createElement('span');
+    label.textContent=title;
+    show.title=title+' · '+ratio;
+    show.append(canvas,label);
+    const pin=action('Pin','Pin',()=>{
+      if(!item.pinned && items.filter(x=>x.pinned).length>=10) {
+        status.textContent='Ten picks pinned. Unpin one to make room.';
+        return;
+      }
+      item.pinned=!item.pinned;
+      items=[item,...items.filter(x=>x!==item)];
+      update();
+      pin.focus();
+    });
+    action('Save','Save to gallery',()=>gallery(state,ratio));
+    action('×','Remove from picks',()=>{
+      items=items.filter(x=>x!==item);
+      update();
+      (strip.querySelector('button') || root.querySelector('summary')).focus();
+    });
+    return {node,pin,canvas,title};
+  }
+  function update(changed=true) {
+    const pinned=items.filter(i=>i.pinned);
+    const recent=items.filter(i=>!i.pinned).slice(0,20);
+    items=[...recent,...pinned];
+    for(const entry of cards.keys())if(!items.includes(entry))cards.delete(entry);
+    root.querySelector('summary span').textContent=recent.length+' recent · '+pinned.length+' pinned';
+    links.hidden=!pinned.length;
+    root.querySelector('p').hidden=!!items.length;
+    strip.replaceChildren(...items.map(item=>{
+      if(!cards.has(item))cards.set(item,makeCard(item));
+      const {node,pin,title}=cards.get(item);
+      pin.textContent=item.pinned?'Unpin':'Pin';
+      node.classList.toggle('is-pinned',item.pinned);
+      pin.setAttribute('aria-pressed',String(item.pinned));
+      pin.setAttribute('aria-label',pin.textContent+' · '+title);
+      pin.title=pin.textContent;
+      return node;
+    }));
+    if(changed) {
+      dirty=true;
+      clearTimeout(timer);
+      timer=setTimeout(save,180);
+    }
+    requestAnimationFrame(renderNext);
+  }
+  root.ontoggle=renderNext;
+  load();
+  update(false);
+  return (state,ratio)=>{
+    items.unshift({state:StudioModel.validate(state),ratio,pinned:false});
+    update();
+    strip.scrollLeft=0;
+  };
+}
 
 </script>
 <script id="ui">
@@ -4890,7 +6803,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       if (saved.key) $('storageStatus').textContent = forkMessage;
     }
   } catch { loadError = true; }
-  let project = initial, history = model.history(initial), advanced = false;
+  let project = initial, history = model.history(initial,80,restoreRatio), advanced = false;
   let previousWorld, previousPresetKey, frame, noticeTimer;
   let editRevision = 0;
   let zoom = 1, panX = 0, panY = 0;
@@ -4950,7 +6863,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   const settingsKey='entropy.studio.view.v1';
   const ratios={'3:2':1.5,'16:9':16/9,'1:1':1,'4:5':.8,'9:16':9/16};
   const profiles={'Quick':640,'Normal':1000,'Detailed':1600};
-  let view={ratio:'3:2',quality:'Normal',gpu:true};
+  let view={ratio:'16:9',quality:'Normal',gpu:true};
   try {
     const saved=JSON.parse(localStorage.getItem(settingsKey));
     // Older builds stored the displayed Hungarian profile name as the preference.
@@ -5014,7 +6927,12 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     const psel = el('select'); psel.setAttribute('aria-label','Color palette');
     model.palettes.forEach(p => psel.add(new Option(p.name,p.id)));
     if(project.customColors)psel.add(new Option('Custom palette','custom'));
-    psel.value=project.palette; psel.onchange=() => apply(model.setPalette(project,psel.value)); box.append(psel);
+    psel.value=project.palette; psel.onchange=() => apply(model.setPalette(project,psel.value)); const paletteRow = el('div','palette-picker');
+    const poolButton=button('Random pool',()=>StudioPool.open('palettes'),'poolButton','Palette random pool');
+    box.querySelector('.heading strong').after(poolButton);
+    const shuffle = button('RND',() => drawRandom('colors',1),'','Randomize unlocked palette colors');
+    shuffle.disabled = Boolean(project.locks.palette) || model.colorLocks.every(key => project.locks[key]);
+    paletteRow.append(psel,shuffle); box.append(paletteRow);
     const sw=el('div','swatch');
     model.colors(project).forEach((color,i)=>{
       const control=lock(model.colorLocks[i],'Color '+(i+1));
@@ -5033,7 +6951,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
         const randomize=button('⚄',()=>{
           if(project.locks[def.key]) return notify('This parameter is locked.');
           const ticks=Math.round((def.max-def.min)/def.step);
-          apply(model.setParam(project,def.key,def.min+Math.floor(Math.random()*(ticks+1))*def.step));
+          commitRandom(model.setParam(project,def.key,def.min+Math.floor(Math.random()*(ticks+1))*def.step));
         },'tiny',def.label+' randomize');
         randomize.id=id+'-randomize';
         tools.append(reset,randomize);
@@ -5177,6 +7095,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     $('quick').setAttribute('aria-pressed',String(!advanced));$('advanced').setAttribute('aria-pressed',String(advanced));
     if(previousWorld!==g.id)document.querySelectorAll('.gen').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gen===g.id)));
     if(previousPresetKey!==g.id){presets();previousPresetKey=g.id;}
+    $('upgradeCatalog').hidden=model.upgradeRandomCatalog(project)===project;
     previousWorld=g.id;drawInspector();$('undo').disabled=!history.canUndo();$('redo').disabled=!history.canRedo();render();
     if(refocus){const target=focusId?document.getElementById(focusId):Array.from(document.querySelectorAll('.inspector [aria-label]')).find(x=>x.getAttribute('aria-label')===focusLabel);target?.focus({preventScroll:true});}
   }
@@ -5185,7 +7104,82 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   $('search').oninput=library;$('category').onchange=library;
   $('quick').onclick=()=>{advanced=false;sync();};$('advanced').onclick=()=>{advanced=true;sync();};
   $('undo').onclick=()=>{if(history.canUndo())restore(history.undo());};$('redo').onclick=()=>{if(history.canRedo())restore(history.redo());};
-  $('random').onclick=()=>apply(model.randomize(project,$('scope').value,Number($('strength').value)/100*($('scope').value==='variation'?.2:1)));
+  function restoreRatio(ratio) {
+    if(!ratio || view.ratio===ratio)return;
+    view.ratio=ratio;
+    applyView();
+    try {localStorage.setItem(settingsKey,JSON.stringify(view));}
+    catch {notify('View settings apply to this session only.');}
+  }
+  const rememberPick=createStudioPicks({
+    ratios,paint,
+    open(state,ratio) {
+      if(ratio===view.ratio)return apply(state);
+      history.push(state,{before:view.ratio,after:ratio});
+      restoreRatio(ratio);
+      restore(history.current());
+    },
+    gallery:(state,ratio)=>globalThis.openStudioLab('gallery',state,apply,ratios[ratio])
+  });
+  function commitRandom(next) {
+    const before=project;
+    apply(next);
+    if(project!==before)rememberPick(project,view.ratio);
+  }
+  function drawRandom(scope,strength) {
+    try {
+      const pool=['all','colors','generator'].includes(scope) ? StudioPool.current() : undefined;
+      if(!$('skipFlat').checked) {
+        commitRandom(model.randomize(project,scope,strength,undefined,pool));
+        return;
+      }
+      const canvas=document.createElement('canvas'),source=project,ratio=ratios[view.ratio];
+      const width=Math.round(160*Math.min(1,ratio)),height=Math.round(width/ratio);
+      const result=StudioColor.boundedCandidates(1,attempt=>
+        model.randomize({...source,sequence:(source.sequence+attempt)>>>0},scope,strength,undefined,pool),candidate=>{
+          paint(canvas,candidate,width,height);
+          return StudioColor.nonFlat(canvas.getContext('2d').getImageData(0,0,width,height).data);
+        });
+      if(!result.items.length) {
+        notify('No detailed result in '+result.attempts+' attempts. Change the locks, pool or scope, or turn off Skip flat previews.');
+        return;
+      }
+      commitRandom(result.items[0]);
+      notify('Accepted after '+result.attempts+' of 4 attempts · '+result.rejected+' flat preview(s) skipped.');
+    } catch(error) {notify(error.message);}
+  }
+  function showPool() {
+    const badge=$('poolSize');
+    try {
+      const pool=StudioPool.current();
+      badge.hidden=!pool;
+      badge.textContent=pool ? StudioPool.label(pool) : '';
+    } catch {badge.hidden=false;badge.textContent='Review pool';}
+    if(StudioPool.temporary())notify('Random pool is available for this session only.');
+  }
+  $('worldPool').onclick=()=>StudioPool.open('worlds');
+  window.addEventListener('studio-pool',showPool);
+  showPool();
+  function effectiveStrength() {
+    return $('strength').valueAsNumber / 100 * ($('scope').value==='variation' ? .2 : 1);
+  }
+  function showStrength() {
+    const value=Number((100*effectiveStrength()).toFixed(1))+'%';
+    const subtle=$('scope').value==='variation';
+    $('strengthValue').textContent=value;
+    $('strength').setAttribute('aria-valuetext',value+' effective strength');
+    $('strength').parentElement.title=subtle ? 'Subtle variation moves each unlocked parameter up to 20% toward a random target.' : 'Strength of the next random draw';
+  }
+  $('scope').addEventListener('change',showStrength);
+  $('strength').addEventListener('input',showStrength);
+  showStrength();
+  $('random').onclick=()=>drawRandom($('scope').value,effectiveStrength());
+  $('upgradeCatalog').onclick=()=>{
+    apply(model.upgradeRandomCatalog(project));
+    notify('Expanded catalog enabled for future random draws. Undo restores the previous set.');
+    $('random').focus();
+  };
+
   let importRequest = 0;
   $('loadFile').onclick=()=>$('file').click();
   $('file').onchange=async()=>{
@@ -5207,7 +7201,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       return;
     }
     if(incoming.workspaces) {
-      project=incoming.project; history=model.history(project);
+      project=incoming.project; history=model.history(project,80,restoreRatio);
       graphDraft=incoming.workspaces.graph; animationDraft=incoming.workspaces.animation;
       const saving = persist();
       sync();
@@ -5245,7 +7239,26 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     document.body.append(dialog);
     dialog.showModal();
   };
-  $('exportButton').onclick=()=>globalThis.openStudioExport(project,{width:Number(view.ratio.split(':')[0]),height:Number(view.ratio.split(':')[1])});
+  const openExport=recipe=>globalThis.openStudioExport(project,{
+    width:Number(view.ratio.split(':')[0]),height:Number(view.ratio.split(':')[1])
+  },recipe);
+  $('exportButton').onclick=()=>openExport();
+  const quickExport=$('quickExport');
+  function showFavorite() {
+    const favorite=globalThis.StudioRecipes?.favorite();
+    quickExport.hidden=!favorite;
+    if(!favorite) return;
+    const {size,width,height,extension,count}=favorite.settings;
+    const resolution=size==='custom' ? width+'×'+height : {1920:'FHD',2560:'1440p',3840:'4K',5120:'5K',7680:'8K',15360:'16K'}[size];
+    quickExport.textContent='Quick export · '+(count>1 ? count+' × ' : '')+resolution+' '+extension.toUpperCase();
+    quickExport.title=favorite.name+(count>1 ? ' · Review before saving' : '');
+  }
+  quickExport.onclick=()=>openExport(globalThis.StudioRecipes?.favorite());
+  window.addEventListener('studio-recipes',showFavorite);
+  window.addEventListener('storage',event=>{
+    if(event.key===null || event.key===globalThis.StudioRecipes?.key) showFavorite();
+  });
+  showFavorite();
   for(const kind of ['gallery','color','evolution'])$(kind).onclick=()=>globalThis.openStudioLab(kind,project,apply,ratios[view.ratio]);
   $('studio').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
   $('graphButton').onclick=()=>globalThis.openStudioGraph(project,apply,graphDraft,graph=>{graphDraft=graph;return persist();});
@@ -5292,4 +7305,5 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   if(loadError)notify('Could not load the previous session. Opened the default composition.');
 })();
 
-</script></body></html>
+</script>
+<script type="application/json" id="studio-components">{"version":1,"components":[{"source":"src/template.html","sha256":"3ef9fc2f2d995806c6009dcf8950058f5782bc68a8e06496fbb6249c14684526","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/style.css","sha256":"ff0f6623950b2b29c83e93454a2b606fb31a2857e319c77ff96b1eceb09a1b20","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/boot.js","sha256":"2e547c9cb7e55b483ec6eda0ae2721d3d79ef5dfe904e98f228f326d4a4c1326","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/preview.js","sha256":"982b1663daea0e108ca5fc50354ed6e3fab6e12ec4f929aed22d60689353b2c4","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/fields.js","sha256":"19e526c5f57af089c7896e739e642033bb53f390aad5e1756d50ebdda1c84575","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/vectors.js","sha256":"bcb85e483144cca50a23790058059455038b74a77395b1274bde793db5e9e852","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/model.js","sha256":"6de4edd650102295f476974d8c51875812590ca6deed5adf6efb959650c43447","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/autosave.js","sha256":"7029d201f1ec7a4cc0a5141af6029e2a4b3348172e34dfb377634a8b11b98b6f","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/gpu.js","sha256":"5777a1624385132072b64f3a1f26c30bd1758cc6dd2096755060086e7581be91","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/color-math.js","sha256":"6cd4a70dfa3df01086c7253451a611de6ac6f4e804c3ee05fe7af66b47de0897","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/labs.js","sha256":"3a29db673c38dd9e489b5e4499487bb481c23079c62b86c952ba10386582327f","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/graph.js","sha256":"18ba9195579b08f46c67588b9e4c0857f7338461fee005416c2021a2fc7287a1","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/webm.js","sha256":"8b07b49c4c93497558d81a056d306d5db6d2ea2700452ed8ad22daefa0d6ba1c","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/animation.js","sha256":"0f6be19e6af09de7cc1748f3b4ec64ef181cb2c18d9eacd3aa08ca22108d534e","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/svg.js","sha256":"0f0894e9029c477f9d8206b328c5ec834dea2a26729d52a64c7bf1d421cd01ca","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/monitor.js","sha256":"1e9c480fa1dc7ec189373927b4d38019cc71002b9e511317bf4774667836d10c","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/batch-cache.js","sha256":"ae52d3a65477c59536801eb8c3ad47075a76a6d0b6bdd578ff8184d3279cd497","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/random-pool.js","sha256":"bf5f62030458148be6b9f87274e8d7a628b0637a73173bc179401c13a0a5daf2","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/export-recipes.js","sha256":"66973c9bffb15e29917c8694a2ef5f1dc75294fda3462f357de5b73e42406b03","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/export.js","sha256":"fbd120aedfb673cef2a6658d825cbdc81408e3a002eca1ec77df1d5f86d153ed","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/quick-picks.js","sha256":"d4d4ebdcea17f39e5235287fb3ceea377fbae2c0d873099b1f60d735d00c15ec","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/ui.js","sha256":"d64e4a66b51ffbee83dee5772c50d12ef74aab8c1492f768091de9ada855a31e","origin":"ENTROPY STUDIO","license":"NOASSERTION"}]}</script></body></html>

@@ -103,3 +103,66 @@ test('deep blue chroma ramps stay smooth through the second sRGB intersection',(
   }
   assert.equal(StudioColor.toHex(StudioColor.toLab('#0000ff')),'#0000ff');
 });
+
+test('multi-stop OKLab gradients preserve endpoints and stable coincident stops',()=>{
+  const stops=[
+    {position:0,color:'#000000'},
+    {position:50,color:'#ff0000'},
+    {position:100,color:'#ffffff'},
+    {position:50,color:'#0000ff'}
+  ];
+  const before=JSON.stringify(stops), sample=StudioColor.gradientSampler(stops);
+  assert.equal(sample(0),'#000000');
+  assert.equal(sample(100),'#ffffff');
+  assert.equal(sample(50),'#0000ff');
+  assert.equal(sample(49.9999),'#ff0000');
+  assert.deepEqual(StudioColor.gradientPalette(stops),[
+    '#000000',StudioColor.gradient('#000000','#ff0000')[2],
+    '#0000ff',StudioColor.gradient('#0000ff','#ffffff')[2],'#ffffff'
+  ]);
+  assert.equal(JSON.stringify(stops),before);
+  // Moving across an existing stop and back doesn't change tie order.
+  stops[1].position=75;
+  assert.equal(StudioColor.gradientSampler(stops)(50),'#0000ff');
+  stops[1].position=50;
+  assert.equal(StudioColor.gradientSampler(stops)(50),'#0000ff');
+  assert.equal(StudioColor.gradientSampler([stops[0],stops[2]])(50),'#636363');
+  for(const x of [-1,101,NaN,null])assert.throws(()=>sample(x),/position/);
+  for(const invalid of [[],[stops[0],stops[1]], [...stops,{position:0,color:'#123456'}],
+    [...stops,{position:51.5,color:'#123456'}],[...stops,{position:20,color:'red'}],
+    [stops[0],stops[2],...Array.from({length:15},()=>stops[1])]])
+    assert.throws(()=>StudioColor.gradientSampler(invalid),/stop|position/i);
+});
+
+test('visible brightness center mirrors, ignores transparent pixels and handles odd and even sizes',()=>{
+  const white=[255,255,255,255],black=[0,0,0,255],clear=[255,255,255,0];
+  const measure=StudioColor.balanceReport;
+  const left=measure([...white,...black,...clear],3,1);
+  const right=measure([...clear,...black,...white],3,1);
+  assert.ok(Math.abs(left.x+2/3)<1e-12 && Math.abs(right.x-2/3)<1e-12);
+  assert.equal(left.y,0); assert.equal(right.y,0);
+  assert.deepEqual(measure([...black,...white,...black],3,1),{x:0,y:0});
+  assert.deepEqual(measure([...white,...white,...white,...white],2,2),{x:0,y:0});
+  assert.equal(measure([...black,...clear],2,1),null);
+  const partial=measure([...white,255,255,255,85],1,2);
+  assert.ok(Math.abs(partial.y+.25)<1e-12);
+  assert.throws(()=>measure(white,2,1),/size/);
+});
+
+test('flat filter uses visible RGB and opacity, and candidate selection is bounded',()=>{
+  const {nonFlat,boundedCandidates}=StudioColor;
+  for(const color of [[0,0,0,255],[200,100,20,255],[255,255,255,255],[255,0,200,0]]){
+    assert.equal(nonFlat(Array.from({length:16},()=>color).flat()),false);
+  }
+  assert.equal(nonFlat([255,0,0,0,0,255,0,0]),false);
+  assert.equal(nonFlat([0,0,0,255,0,0,0,0]),true);
+  assert.equal(nonFlat([255,0,0,255,0,255,0,255]),true);
+  assert.equal(nonFlat([127,127,127,255,128,128,128,255]),false);
+  let made=0;
+  const reject=boundedCandidates(4,i=>{made++;return i;},()=>false);
+  assert.deepEqual(reject,{items:[],attempts:16,rejected:16});
+  assert.equal(made,16);
+  assert.deepEqual(boundedCandidates(2,i=>i,i=>i%2===1),{items:[1,3],attempts:4,rejected:2});
+  assert.deepEqual(boundedCandidates(2,i=>i,i=>i===2),{items:[2],attempts:8,rejected:7});
+  assert.throws(()=>boundedCandidates(13,()=>0,()=>true),/limit/);
+});

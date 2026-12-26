@@ -1,5 +1,49 @@
 # Fejlesztési ütemterv
 
+2026. december 26. Az X08 körönkénti keverése és a köteg nagyítható mintái elkészültek. Az X10 helyreállítás a mentett készlettel folytatódik. Következő cél a P10, majd D06 további minőségi bővítése.
+
+2026. december 26. F09 és D06 bővült 8 világgal, 24 részletesen ellenőrzött presettel. Következő az X08 opcionális, kiegyensúlyozott világválasztása, majd a P10 és a katalógus folytatása.
+
+2026. december 23. A P10 részleges bővítése 160/250. A következő tartalombővítés fokozatos, a régi random katalógusok külön verzióival.
+
+2026. december 23. P08 ellenőrzött. Következő a P10 kézzel válogatott palettakatalógus bővítése.
+
+2026. december 23. P03 és P09 ellenőrzött, következő a P08 egyhangú jelöltek szűrése.
+
+2026. december 20. F03 és F10 lezárva, a következő szerkesztési feladat P03.
+
+2026. december 20. A négy szerkesztési P0 lezárva, a F03 és F10 alapozó feladat következik.
+
+2026. december 20. A képarány és 8K mérés lezárva, a szerkesztési próbák következnek.
+
+2026. december 18. X01 és X07 teljesült. A következő exportfeladat az X03, utána X06 memória- és időmérés.
+
+2026. december 18. QoL-02 elkészült. Az export minősítését az X01 PNG-próbákkal folytatjuk.
+
+2026. december 16. A köteg alapértékei és az élő méretjelzés elkészültek. A QoL-02 következik.
+
+2026. december 16. QoL-01 kész. A következő válogatási feladat a QoL-02, a legutóbbi húsz véletlen mű visszanyitható előnézetével. Az F03 továbbra is nyitott.
+
+2026. december 16. QoL-03 kész, a következő kötegfejlesztés a QoL-01 kereshető világ- és palettakészlet. Az F03 továbbra is nyitott.
+
+2026. december 16. X08 és X10 teljesült. Következő a QoL-03 mentett exportbeállításokkal és kedvenc recepttel. Az F03 a következő alapozó feladat.
+
+2026. december 16. F01 és F06 ellenőrizve. A következő alapozó feladat az F03 sémavezérelt paraméternormalizálás, majd az F10 függőségjegyzék.
+
+2026. december 16. B15 elkészült. Mind a 11 érintett világ ellenőrizve előnézetben, 4K és 8K méreten. Következő az F01 regisztrációs ellenőrzés.
+
+2026. december 14. X05 teljesült memóriás és lemezes ZIP-pel. Következő a B15 audit, elsőként a Mycelium Flow pontszerű lerakása.
+
+2026. december 14. Az X02 és X04 közös exporttervet használ. A F04 verziókezelése ellenőrzött. Az exportnál az X05 megszakítás és újraindítás következik, a vizuális auditban a B15.
+
+2026. december 13. B12/B14 teljesült. A Rössler és Ikeda képi hibájának javítása a Hénon és De Jong közös pályaszámítására is kiterjed. A B15 audit további hét rácsos generátora nyitott.
+
+2026. december 6. A Dune Light textúrájának finomítása elkészült. A következő vizuális minőségi feladat a két pályasűrűség-alapú világ felbontásának vizsgálata.
+
+2026. december 6. A fő szerkesztőből egy lépésben választható új paletta a meglévő kompozícióhoz.
+
+2026. december 6. A Full random köteg az első képtől kezdve sorsolja a világot, palettát, seedet és paramétereket a lakatok szerint. A 100 random 4K PNGs előbeállítás 100 darab 3840 × 2160-as PNG-t készít egy közvetlenül lemezre írt ZIP-be. A manifest képenként megőrzi a projektet.
+
 B10 javítva: sérült címke vagy gyűjtemény mellett a galéria tovább használható.
 
 A B09 tesztkörnyezeti hiba javítva. Az offline telepítés és a hiányos SwiftShader-gyorsítótár helyreállítása ellenőrzött (TESTING.md).
@@ -12,16 +56,16 @@ Egy seedelt fixture két tiszta buildből újrarajzolható, és egy sérült dok
 
 | Feladat | Eredmény | Prioritás | Állapot | Függőség |
 |---|---|---|---|---|
-| [F01](BACKLOG.md#f01) | Generátorszerződés ellenőrző | P0 | Nyitott | — |
+| [F01](BACKLOG.md#f01) | Generátorszerződés ellenőrző | P0 | Ellenőrzött | — |
 | [F02](BACKLOG.md#f02) | Véletlenforrás verziózása | P0 | Node, Chromium főszál és worker ellenőrzött | — |
-| [F03](BACKLOG.md#f03) | Sémavezérelt normalizálás | P0 | Nyitott | — |
-| [F04](BACKLOG.md#f04) | Projektformátum verziózása | P0 | Nyitott | — |
+| [F03](BACKLOG.md#f03) | Sémavezérelt normalizálás | P0 | Ellenőrzött | — |
+| [F04](BACKLOG.md#f04) | Projektformátum verziózása | P0 | Node-ban ellenőrzött | — |
 | [F05](BACKLOG.md#f05) | Dokumentumméret-korlát | P0 | Ellenőrzött | — |
-| [F06](BACKLOG.md#f06) | Adatbiztos migráció | P0 | Nyitott | — |
+| [F06](BACKLOG.md#f06) | Adatbiztos migráció | P0 | Ellenőrzött | — |
 | [F07](BACKLOG.md#f07) | Tiszta offline build | P0 | Két izolált forrásmásolatból ellenőrzött | — |
-| [F08](BACKLOG.md#f08) | Projektállapot-invariánsok | P0 | Nyitott | — |
-| [F09](BACKLOG.md#f09) | Generátor-fixture készlet | P0 | 71 verziózott alapkonfigurációval ellenőrzött | — |
-| [F10](BACKLOG.md#f10) | Függőségjegyzék | P0 | Nyitott | — |
+| [F08](BACKLOG.md#f08) | Projektállapot-invariánsok | P0 | 1000 seedelt paranccsal ellenőrzött | — |
+| [F09](BACKLOG.md#f09) | Generátor-fixture készlet | P0 | 79 verziózott alapkonfigurációval ellenőrzött | — |
+| [F10](BACKLOG.md#f10) | Függőségjegyzék | P0 | Ellenőrzött | — |
 
 ## M1 · Használható stúdió
 
@@ -29,16 +73,16 @@ Egy seedelt fixture két tiszta buildből újrarajzolható, és egy sérült dok
 
 | Feladat | Eredmény | Prioritás | Állapot | Függőség |
 |---|---|---|---|---|
-| [Q01](BACKLOG.md#q01) | Folyamatos paraméterszerkesztés | P0 | Nyitott | F01 |
+| [Q01](BACKLOG.md#q01) | Folyamatos paraméterszerkesztés | P0 | Ellenőrzött | F01 |
 | [Q02](BACKLOG.md#q02) | Pontos értékbevitel | P0 | Chromiumban ellenőrzött | F01 |
 | [Q03](BACKLOG.md#q03) | Visszaállítás mezőnként | P0 | Chromiumban ellenőrzött | F01 |
-| [Q04](BACKLOG.md#q04) | Randomizálás zárolásokkal | P0 | Nyitott | F01 |
+| [Q04](BACKLOG.md#q04) | Randomizálás zárolásokkal | P0 | Ellenőrzött | F01 |
 | [Q05](BACKLOG.md#q05) | Világváltás védett paraméterrel | P0 | Ellenőrzött | F01 |
-| [Q06](BACKLOG.md#q06) | Finom mutáció | P0 | Nyitott | F01 |
+| [Q06](BACKLOG.md#q06) | Finom mutáció | P0 | Ellenőrzött | F01 |
 | [Q07](BACKLOG.md#q07) | Célzott véletlenítés | P0 | Ellenőrzött | F01 |
 | [Q08](BACKLOG.md#q08) | Presetvizuális böngésző | P0 | Chromiumban ellenőrzött | F01 |
 | [Q09](BACKLOG.md#q09) | Projekt biztonsági másolata, szerkesztés megőrzése import közben | P0 | Chromiumban ellenőrzött | F01 |
-| [Q10](BACKLOG.md#q10) | Magyar kezelőfelület szűk kijelzőn | P0 | Nyitott | F01 |
+| [Q10](BACKLOG.md#q10) | Angol kezelőfelület szűk kijelzőn | P0 | Ellenőrzött | F01 |
 
 ## M2 · Haladó renderelés és alkotás
 
@@ -48,14 +92,14 @@ Legalább 40 világ réteggel és effekttel kompozitálható. GPU-, galéria-, 4
 |---|---|---|---|---|
 | [P01](BACKLOG.md#p01) | OKLab színkeverés | P1 | Chromiumban ellenőrzött | F03 |
 | [P02](BACKLOG.md#p02) | OKLCH gamutkezelés | P1 | Rámpán és Chromiumban ellenőrzött, a telített kék B11 regressziójával | F03 |
-| [P03](BACKLOG.md#p03) | Gradiensszerkesztő | P1 | Nyitott | F03 |
+| [P03](BACKLOG.md#p03) | Gradiensszerkesztő | P1 | Modellben és Chromiumban ellenőrzött | F03 |
 | [P04](BACKLOG.md#p04) | Harmóniakerék | P1 | Modellben és Chromiumban ellenőrzött | F03 |
 | [P05](BACKLOG.md#p05) | Palettakinyerés képből | P1 | Chromiumban ellenőrzött | F03 |
 | [P06](BACKLOG.md#p06) | Paletta-csereformátum | P1 | Unicode fájlpróbával ellenőrzött | F03 |
 | [P07](BACKLOG.md#p07) | Kontrasztjelentés | P1 | Modellben és Chromiumban ellenőrzött | F03 |
-| [P08](BACKLOG.md#p08) | Egyhangú jelöltek szűrése | P1 | Nyitott | F03 |
-| [P09](BACKLOG.md#p09) | Képi egyensúly metrikája | P1 | Nyitott | F03 |
-| [P10](BACKLOG.md#p10) | Palettakatalógus gondozása | P1 | 130 / 250, keresés és családszűrés elérhető | F03 |
+| [P08](BACKLOG.md#p08) | Egyhangú jelöltek szűrése | P1 | Modellben és Chromiumban ellenőrzött | F03 |
+| [P09](BACKLOG.md#p09) | Képi egyensúly metrikája | P1 | Modellben és Chromiumban ellenőrzött | F03 |
+| [P10](BACKLOG.md#p10) | Palettakatalógus gondozása | P1 | 160 / 250, keresés, családszűrés és 30 új kontaktlapos paletta ellenőrzött | F03 |
 | [L01](BACKLOG.md#l01) | Procedurális rétegverem | P1 | Nyitott | F04 |
 | [L02](BACKLOG.md#l02) | Kompozitálási módok | P1 | Nyitott | F04 |
 | [L03](BACKLOG.md#l03) | Rétegcsoport | P1 | Nyitott | F04 |
@@ -76,16 +120,16 @@ Legalább 40 világ réteggel és effekttel kompozitálható. GPU-, galéria-, 4
 | [E08](BACKLOG.md#e08) | Floyd–Steinberg dithering | P1 | Nyitott | L01 |
 | [E09](BACKLOG.md#e09) | Lencsetorzítás | P1 | Nyitott | L01 |
 | [E10](BACKLOG.md#e10) | Effektlánc-preset | P1 | Nyitott | L01 |
-| [X01](BACKLOG.md#x01) | PNG-export hitelesítése | P0 | Nyitott | F04 |
-| [X02](BACKLOG.md#x02) | JPEG és WebP minőség | P0 | Nyitott | F04 |
-| [X03](BACKLOG.md#x03) | Álló és panoráma képarány | P0 | Nyitott | F04 |
-| [X04](BACKLOG.md#x04) | Nagy export erőforrásbecslése | P0 | Nyitott | F04 |
-| [X05](BACKLOG.md#x05) | Exportmegszakítás | P0 | Nyitott | F04 |
-| [X06](BACKLOG.md#x06) | 8K mérethitelesítés | P0 | Nyitott | F04 |
-| [X07](BACKLOG.md#x07) | SVG-kimenet rajzolt világokhoz | P0 | Nyitott | F04 |
-| [X08](BACKLOG.md#x08) | Sorozat vetőmagokkal | P0 | Nyitott | F04 |
+| [X01](BACKLOG.md#x01) | PNG-export hitelesítése | P0 | Chromiumban ellenőrzött | F04 |
+| [X02](BACKLOG.md#x02) | JPEG és WebP minőség | P0 | Chromiumban ellenőrzött | F04 |
+| [X03](BACKLOG.md#x03) | Álló és panoráma képarány | P0 | Ellenőrzött | F04 |
+| [X04](BACKLOG.md#x04) | Nagy export erőforrásbecslése | P0 | Chromiumban ellenőrzött | F04 |
+| [X05](BACKLOG.md#x05) | Exportmegszakítás | P0 | Chromiumban ellenőrzött | F04 |
+| [X06](BACKLOG.md#x06) | 8K mérethitelesítés | P0 | Ellenőrzött | F04 |
+| [X07](BACKLOG.md#x07) | SVG-kimenet rajzolt világokhoz | P0 | Chromiumban ellenőrzött | F04 |
+| [X08](BACKLOG.md#x08) | Sorozat vetőmagokkal | P0 | Keverés és visszajátszás 79 világon ellenőrzött | F04 |
 | [X09](BACKLOG.md#x09) | ZIP-csomagolás | P0 | Chromiumban ellenőrzött | F04 |
-| [X10](BACKLOG.md#x10) | Exportsor helyreállítása | P0 | Nyitott | F04 |
+| [X10](BACKLOG.md#x10) | Exportsor helyreállítása | P0 | Chromiumban ellenőrzött | F04 |
 | [G01](BACKLOG.md#g01) | Atomi automentés | P1 | Ellenőrzött (tárolási hibapróba) | F04 |
 | [G02](BACKLOG.md#g02) | Kvótaelfogyás kezelése | P1 | Chromiumban ellenőrzött | F04 |
 | [G03](BACKLOG.md#g03) | Galéria-előnézet | P1 | Chromiumban ellenőrzött | F04 |
@@ -267,7 +311,7 @@ Mérési adat vagy felhasználói munkafolyamat indokolja a következő bővít�
 | [D03](BACKLOG.md#d03) | SDK példa node | P2 | Nyitott | F01 |
 | [D04](BACKLOG.md#d04) | Shader hibanapló | P2 | Nyitott | F01 |
 | [D05](BACKLOG.md#d05) | Shader erőforráskeret | P2 | Nyitott | F01 |
-| [D06](BACKLOG.md#d06) | Presetgondozás | P2 | Nyitott | F01 |
+| [D06](BACKLOG.md#d06) | Presetgondozás | P2 | Részleges, 237 / 1000, legutóbb 24 ellenőrzött új preset | F01 |
 | [D07](BACKLOG.md#d07) | Effektkatalógus lefedettsége | P2 | Nyitott | F01 |
 | [D08](BACKLOG.md#d08) | Hosszú munkamenet mérése | P2 | Nyitott | F01 |
 | [D09](BACKLOG.md#d09) | Regressziós képek frissítése | P2 | Nyitott | F01 |

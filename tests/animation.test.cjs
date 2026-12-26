@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-globalThis.EntropyGenerators=[];
+require('../src/boot.js');
 require('../src/vectors.js');
 require('../src/fields.js');
 require('../src/model.js');

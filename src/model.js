@@ -2,7 +2,8 @@
 (() => {
   'use strict';
   const VERSION = 1;
-  const RNG_VERSION = 1;
+  const RNG_VERSION = 3;
+  const LEGACY_PALETTE_COUNT = 130;
   const MAX_SEED = 0xffffffff;
   const COLOR_LOCKS = Array.from({length:5}, (_,i) => 'color-'+(i+1));
   const SYSTEM_KEYS = ['generator', 'palette', 'seed', ...COLOR_LOCKS];
@@ -66,10 +67,43 @@
     ['Bioluminescence','ghost-fungus','Ghost Fungus','#181126 #39314e #547575 #9cc9aa #e9f8c7'],
     ['Bioluminescence','lanternfish','Lanternfish','#050e24 #19395b #4d5488 #df6e88 #ffcf95'],
   ].map(([category,id,name,stops]) => ({category,id:'study-'+id,name,colors:stops.split(' ')}));
+  // Hand-authored studies. Keep the v1 catalog's exact preceding order.
+  const expandedPalettes = [
+    ['After Hours','velvet-arcade','Velvet Arcade','#100918 #47204e #a34994 #fd756d #ffcc90'],
+    ['After Hours','electric-rain','Electric Rain','#0b1325 #1c3e69 #3d91b9 #8deddf #fdbd6d'],
+    ['After Hours','red-curtain','Red Curtain','#180a10 #4a101f #af293d #f47860 #ffe3bc'],
+    ['After Hours','ultraviolet-haze','Ultraviolet Haze','#11082b #321568 #713db7 #c982f0 #f7d8f6'],
+    ['After Hours','emerald-city','Emerald City','#091b1a #144c43 #168c62 #94d54f #fff4bb'],
+    ['Geology','amethyst-vein','Amethyst Vein','#191221 #49344f #9979ae #c5acd6 #f4ede3'],
+    ['Geology','obsidian-glass','Obsidian Glass','#101316 #26383c #4d6966 #a2967c #e6d9c4'],
+    ['Geology','iron-oxide','Iron Oxide','#211412 #633120 #a45b33 #e59b52 #fff0c8'],
+    ['Geology','salt-flats','Salt Flats','#524762 #887d9b #c0a9bc #e8cdbf #fff5ed'],
+    ['Geology','malachite','Malachite','#071e1c #154636 #258b62 #91c79b #e6f4ce'],
+    ['Botanical','foxglove','Foxglove','#22213a #603d75 #b76ab1 #eea8c7 #faf3ce'],
+    ['Botanical','fig-leaf','Fig Leaf','#17231b #36543a #738a4c #d0ca7c #fbf0d7'],
+    ['Botanical','poppy-field','Poppy Field','#1e2821 #52603b #b33536 #e85a4d #ffdda4'],
+    ['Botanical','blue-hydrangea','Blue Hydrangea','#223244 #495c8c #7c9fce #bfc6ee #f0e2f1'],
+    ['Botanical','persimmon','Persimmon','#26241d #705135 #c27836 #f0a94b #ffe4a3'],
+    ['Space Weather','solar-flare','Solar Flare','#230920 #661934 #ca3b36 #ff9933 #fff4a8'],
+    ['Space Weather','aurora-arc','Aurora Arc','#061725 #163944 #3169a4 #4ddbb5 #b4f7bd'],
+    ['Space Weather','lunar-eclipse','Lunar Eclipse','#080b16 #28263b #746071 #c3806c #f3c7b1'],
+    ['Space Weather','ion-tail','Ion Tail','#10132e #2b3f84 #4868c8 #82b8fa #ddfcf7'],
+    ['Space Weather','red-nebula','Red Nebula','#170b1c #4f243f #a54b78 #ee8998 #ffd5b5'],
+    ['Retro Print','peacock-ink','Peacock Ink','#16343b #266064 #45908a #d5ab58 #f9edc9'],
+    ['Retro Print','tomato-soda','Tomato Soda','#2c2230 #76535e #cf4751 #ff936a #fce4c1'],
+    ['Retro Print','blue-note','Blue Note','#182c45 #365585 #648cb1 #dfae3e #fff0c0'],
+    ['Retro Print','mint-offset','Mint Offset','#25383b #527275 #91b9a2 #e3c47c #fcf4da'],
+    ['Retro Print','raspberry-poster','Raspberry Poster','#331b35 #7b315c #be5971 #ecaa93 #ffe9cf'],
+    ['High Key','porcelain-sky','Porcelain Sky','#5d7297 #8da7c2 #b3c9df #dfe7ed #fbfaf6'],
+    ['High Key','apricot-mist','Apricot Mist','#8f5e54 #c39082 #e4b7a3 #f2d5b9 #fff6df'],
+    ['High Key','lavender-milk','Lavender Milk','#77718e #a59bbc #c7b9d8 #e3d8e6 #fff4ef'],
+    ['High Key','sage-silk','Sage Silk','#667e72 #94ab91 #bed0b5 #dde3cf #f9f7e9'],
+    ['High Key','peach-ice','Peach Ice','#6c8492 #a3bcca #e3b8b2 #f6d6c6 #fff6ec'],
+  ].map(([category,id,name,stops]) => ({category,id:'study-'+id,name,colors:stops.split(' ')}));
   const palettes = Object.freeze([...classicPalettes,...paletteFamilies.flatMap(([id,category,stops]) =>
     paletteHues.map((hue,index) => ({id:id+'-'+index,name:category+' · '+hue,category,
       colors:stops.map(([offset,s,l])=>hslHex(30*index+offset,s,l))}))),
-    ...outrunPalettes,...studioPalettes
+    ...outrunPalettes,...studioPalettes,...expandedPalettes
   ].map(entry=>Object.freeze({...entry,colors:Object.freeze(entry.colors)})));
   function generator(id) {
     const result = globalThis.EntropyGenerators.find(entry => entry.id === id);
@@ -89,13 +123,40 @@
     const quantized = spec.min + Math.round((within - spec.min) / spec.step) * spec.step;
     return Number(Math.max(spec.min, Math.min(spec.max, quantized)).toFixed(10));
   }
-  function paramsFor(gen, values, strict = false) {
-    if (!object(values)) throw new TypeError('Invalid parameter list.');
+  // Strict at document boundaries. Interactive controls still snap to their step.
+  function normalizeParameter(spec, value, path=spec.key) {
+    const fail=reason=>{throw new RangeError(path+': '+reason);};
+    if(spec.type==='enum') {
+      if(!Array.isArray(spec.options) || !spec.options.length ||
+         !spec.options.every(v=>typeof v==='string' && v.length) ||
+         new Set(spec.options).size!==spec.options.length)fail('Invalid choices.');
+      if(!spec.options.includes(value))fail('Choose one of '+spec.options.join(', ')+'.');
+      return value;
+    }
+    const kind=spec.type ?? 'number';
+    if(!['number','integer','log'].includes(kind))fail('Unknown parameter type.');
+    const {min,max,step}=spec;
+    if(![min,max,step].every(Number.isFinite) || min>=max || step<=0 || step>max-min)
+      fail('Invalid numeric range.');
+    if(kind==='log' && min<=0)fail('Logarithmic bounds must be positive.');
+    if(kind==='integer' && ![min,max,step,value].every(Number.isSafeInteger))fail('A whole number is required.');
+    if(!Number.isFinite(value))fail('A finite number is required.');
+    if(value<min || value>max)fail('Expected a value between '+min+' and '+max+'.');
+    return kind==='log' ? value : snap(value,spec);
+  }
+  function parameterPosition(spec,value) {
+    const n=normalizeParameter(spec,value);
+    if(spec.type==='enum')throw new TypeError(spec.key+': Numeric scale required.');
+    return spec.type==='log' ? (Math.log(n)-Math.log(spec.min))/(Math.log(spec.max)-Math.log(spec.min)) :
+      (n-spec.min)/(spec.max-spec.min);
+  }
+  function paramsFor(gen, values, strict = false, path=gen.id+'.params') {
+    if (!object(values)) throw new TypeError(path+': Invalid parameter list.');
     const params = {};
     for (const spec of gen.params) {
-      const value = Object.hasOwn(values, spec.key) ? values[spec.key] : spec.value;
-      if (strict && (value < spec.min || value > spec.max)) throw new RangeError('Parameter outside its allowed range.');
-      params[spec.key] = snap(value, spec);
+      const fallback = strict ? (spec.legacyValue ?? spec.value) : spec.value;
+      const value = Object.hasOwn(values, spec.key) ? values[spec.key] : fallback;
+      params[spec.key] = strict ? normalizeParameter(spec,value,path+'.'+spec.key) : snap(value,spec);
     }
     return params;
   }
@@ -166,9 +227,9 @@
     if (!object(raw)) throw new TypeError('Invalid project file.');
     if (raw.version === 0) raw = {...raw, version:1, generator:raw.generator ?? raw.world, params:raw.params ?? raw.settings ?? {}, locks:raw.locks ?? {}};
     if (raw.version !== VERSION) throw new RangeError('Unsupported project version.');
-    if (raw.rngVersion !== undefined && raw.rngVersion !== RNG_VERSION) throw new RangeError('Unsupported random source version.');
+    if (raw.rngVersion !== undefined && ![1,2,RNG_VERSION].includes(raw.rngVersion)) throw new RangeError('Unsupported random source version.');
     const gen = generator(raw.generator);
-    const result = {...create(gen.id), seed:uint(raw.seed), palette:ensurePalette(raw.palette, raw.customColors), params:paramsFor(gen, raw.params, true),
+    const result = {...create(gen.id), rngVersion:raw.rngVersion??1, seed:normalizeParameter({key:'seed',type:'integer',min:0,max:MAX_SEED,step:1},raw.seed), palette:ensurePalette(raw.palette, raw.customColors), params:paramsFor(gen, raw.params, true),
       locks:locksFor(gen, raw.locks ?? {}), sequence:uint(raw.sequence ?? 0)};
     if (raw.customColors !== undefined) result.customColors = validateColors(raw.customColors);
     if (raw.colorNames !== undefined) result.colorNames = validateNames(raw.colorNames);
@@ -178,7 +239,7 @@
       if (entry.id === gen.id || !Object.hasOwn(memory, entry.id)) continue;
       const snapshot = memory[entry.id];
       if (!object(snapshot)) throw new TypeError('Invalid generator history entry.');
-      result.memory[entry.id] = {params:paramsFor(entry, snapshot.params, true), locks:locksFor(entry, snapshot.locks)};
+      result.memory[entry.id] = {params:paramsFor(entry, snapshot.params, true,'memory.'+entry.id+'.params'), locks:locksFor(entry, snapshot.locks)};
     }
     return result;
   }
@@ -223,7 +284,7 @@
     return setCustomColors(state,incoming);
   }
   function rng(seed, version=RNG_VERSION) {
-    if (version !== RNG_VERSION) throw new RangeError('Unsupported random source version.');
+    if (![1,2,RNG_VERSION].includes(version)) throw new RangeError('Unsupported random source version.');
     let count = seed >>> 0;
     return () => {
       count = (count + 0x6d2b79f5) >>> 0;
@@ -243,25 +304,80 @@
     if (/offset|shift|center|rotation|angle|scale|zoom|focal|spread|tilt|position|phase/i.test(spec.key)) return 'composition';
     return 'geometry';
   }
-  function randomize(state, scope='all', strength=1, nonce) {
+  function eligibleWorlds(state,pool,batch,includeCurrent=false) {
+    // Older projects retain the catalog used when their batch was created.
+    // An explicit choice of newer worlds opts this pool into those entries.
+    const all=globalThis.EntropyGenerators, version=state.rngVersion??1;
+    const worlds=version===RNG_VERSION ? all :
+      all.filter(g=>(g.catalogVersion??1)<=version || pool?.worlds.includes(g.id));
+    const pinned=Object.keys(state.params).filter(key=>state.locks[key]);
+    // A restricted batch starts each draw at the same artwork. Keep that
+    // artwork eligible, otherwise one selected world would always be missing.
+    const includeSource=includeCurrent || (batch && pool && pool.worlds.length<worlds.length);
+    const candidates=worlds.filter(g=>(!pool || pool.worlds.includes(g.id)) &&
+      (includeSource || g.id!==state.generator) && pinned.every(key=>{
+        const spec=g.params.find(p=>p.key===key);
+        const saved=state.memory[g.id];
+        return spec && snap(state.params[key],spec)===state.params[key] &&
+          (!saved?.locks[key] || saved.params[key]===state.params[key]);
+      }));
+    if(!candidates.length && pool && !pool.worlds.includes(state.generator))
+      throw Error('No world in Random pool fits the locked parameters. Expand the pool or change the locks.');
+    return candidates;
+  }
+
+  function shuffledWorlds(state,pool,batchSeed,count) {
+    if(!Number.isInteger(count) || count<1 || count>1000)throw RangeError('Invalid shuffle length.');
+    if(state.locks.generator)return Array(count).fill(state.generator);
+    const ids=eligibleWorlds(state,pool,true,true).map(g=>g.id);
+    if(!ids.length)throw Error('No eligible world for this batch.');
+    // Independent stream: planning a round never consumes palette or parameter
+    // draws. A longer export with the same seed keeps the shorter one's prefix.
+    const random=rng(hash([state.seed,batchSeed,'rounds-v1',state.generator].join('|')),state.rngVersion??1);
+    const order=[];
+    while(order.length<count){
+      const round=ids.slice();
+      for(let i=round.length-1;i>0;i--){
+        const j=Math.floor(random()*(i+1));
+        [round[i],round[j]]=[round[j],round[i]];
+      }
+      if(round.length>1 && order.at(-1)===round[0]){
+        const j=1+Math.floor(random()*(round.length-1));
+        [round[0],round[j]]=[round[j],round[0]];
+      }
+      order.push(...round);
+    }
+    return order.slice(0,count);
+  }
+
+  function randomize(state, scope='all', strength=1, nonce, pool, plannedWorld) {
     if (!['all','colors','generator','composition','geometry','texture','variation'].includes(scope)) throw new RangeError('Unknown variation mode.');
     if (!Number.isFinite(strength) || strength < 0 || strength > 1) throw new RangeError('Variation strength must be between 0 and 1.');
     if (strength === 0) return state;
-    const random = rng(hash([state.seed,nonce === undefined ? state.sequence : uint(nonce),scope,state.generator].join('|')),state.rngVersion);
+    const random = rng(hash([state.seed,nonce === undefined ? state.sequence : uint(nonce),scope,state.generator].join('|')),state.rngVersion??1);
     let next = state;
     if (['all','generator'].includes(scope) && !state.locks.generator && (strength >= 1 || random() < strength)) {
-      // Only switch automatically when every visible locked control survives with exactly its value.
-      const pinned = Object.keys(state.params).filter(key => state.locks[key]);
-      const candidates = globalThis.EntropyGenerators.filter(g => g.id !== state.generator && pinned.every(key => {
-        const spec = g.params.find(p => p.key === key);
-        const saved = state.memory[g.id];
-        return spec && snap(state.params[key], spec) === state.params[key] && (!saved?.locks[key] || saved.params[key] === state.params[key]);
-      }));
-      if (candidates.length) next = selectGenerator(state, candidates[Math.floor(random()*candidates.length)].id,false);
+      const candidates=eligibleWorlds(state,pool,nonce!==undefined,plannedWorld!==undefined);
+      if (candidates.length) {
+        const draw=candidates[Math.floor(random()*candidates.length)];
+        const target=plannedWorld===undefined ? draw : candidates.find(g=>g.id===plannedWorld);
+        if(!target)throw Error('Planned world conflicts with the pool or locks.');
+        next=selectGenerator(state,target.id,false);
+      }
     }
     if (['all','colors'].includes(scope) && !next.locks.palette && (strength >= 1 || random()<strength)) {
-      const options = palettes.filter(p => p.id !== next.palette);
-      next = setPalette(next, options[Math.floor(random()*options.length)].id);
+      const current = colors(next);
+      // A v1 artwork without an explicit palette pool keeps the original 130
+      // choices. A saved explicit v1 pool also keeps its old full/subset rule.
+      const legacy=(state.rngVersion??1)===1;
+      const oldCatalog=palettes.slice(0,LEGACY_PALETTE_COUNT);
+      const oldPool=legacy && (!pool || pool.palettes.every(id=>oldCatalog.some(p=>p.id===id)));
+      const selection=oldPool?oldCatalog:palettes;
+      const includeSource=nonce!==undefined && pool && pool.palettes.length<selection.length;
+      const options = selection.filter(p => (!pool || pool.palettes.includes(p.id)) &&
+        (includeSource || p.id !== next.palette) && (scope !== 'colors' ||
+        p.colors.some((color,i) => !next.locks[COLOR_LOCKS[i]] && color !== current[i])));
+      if (options.length) next = setPalette(next, options[Math.floor(random()*options.length)].id);
     }
     if (['all','composition'].includes(scope) && !next.locks.seed && (strength >= 1 || random()<strength)) {
       next = setSeed(next, Math.floor(random()*4294967296));
@@ -355,6 +471,30 @@
     "gray-scott": [["Coral Colony","reef",{"morphology":0.12,"steps":730,"scale":0.75},"Interlocking channels in turquoise and coral."],["Cell Islands","orchid",{"morphology":0.97,"steps":940,"scale":1.65},"A dense, mature island pattern in mauve."]],
     "moire-grid": [["Brass Screen","gold",{"density":18,"angle":4},"A dense gold grid with broad beat fields."],["Neon Printing Plate","neon",{"density":9,"angle":17},"Wider line spacing and more closely repeating bright spots."]],
     "orbit-trap": [["Coral Courtyard","reef",{"radius":.31,"straightness":0,"zoom":1.31},"Coral filaments emerge from a circular trap."],["Indigo Horizon","indigo",{"radius":.52,"straightness":1,"zoom":.94},"A straight trap with dense lines and an open background."]],
+    'ringed-giant':[
+      ['Blue Meridian','study-ion-tail',{radius:.73,tilt:.16,phase:.81},'A broad day side above a slim blue ring.'],
+      ['Copper Crescent','study-iron-oxide',{radius:.49,tilt:.45,phase:-.41},'Warm ice dust crosses the night side.']],
+    'aurora-fjord':[
+      ['Violet Sound','study-ultraviolet-haze',{folds:3.2,horizon:.27,lift:.63},'Dense violet curtains and a broad reflection.'],
+      ['Glacial Dawn','glacier',{folds:1.04,horizon:.62,lift:.8},'Long pale rays over a low shoreline.']],
+    'kicked-rotor':[
+      ['Quiet Resonance','lapis',{kick:.65,turns:9,zoom:.88},'An open phase portrait with repeating islands.'],
+      ['Broken Orbits','study-solar-flare',{kick:2.08,turns:18,zoom:1.72},'A close view of chaotic boundaries in hot orange.']],
+    'vortex-hologram':[
+      ['Split Fringe','study-red-curtain',{charge:2,fringes:7,curvature:0},'Two extra red fringes split a parallel pattern.'],
+      ['Golden Spiral','gold',{charge:9,fringes:1,curvature:-2.3},'Nine curved arms wind around a dark center.']],
+    'scallop-brocade':[
+      ['Porcelain Fans','study-blue-hydrangea',{scale:2.1,ribs:19,flare:.94},'Tall arcs with many fine flutes.'],
+      ['Coral Coins','reef',{scale:4.7,ribs:7,flare:.52},'A tight overlap of shallow coral shells.']],
+    'prism-steps':[
+      ['Sunken Brass','gold',{scale:1.32,steps:8,inset:.92},'Deep, close-set brass terraces.'],
+      ['Ice Blocks','study-mint-offset',{scale:3.8,steps:3,inset:.37},'Small blocks with a subtle stepped bevel.']],
+    'cathedral-glass':[
+      ['Amber Cloister','study-persimmon',{petals:6,lead:.024,opening:.32},'Wide petals and heavy amber tracery.'],
+      ['Sea Chapel','abyss',{petals:15,lead:.009,opening:.57},'An intricate outer crown in deep ocean tones.']],
+    'tidal-press':[
+      ['Long Swell','study-blue-note',{rows:5,chop:.42,hatching:9},'Spacious blue waves cut with fine lines.'],
+      ['Storm Print','study-obsidian-glass',{rows:11,chop:1.23,hatching:3},'Short breaking crests in smoky glass tones.']],
     "inversion-garden": [["Glass Flower","reef",{"density":4.0,"offset":0.74},"Loose floral networks with few mirror folds."],["Mirror Chamber","glacier",{"density":8.0,"offset":1.14},"Repeated inversion produces dense blue discs."]],
   };
   function presets(id) {
@@ -380,29 +520,30 @@
     if (state.locks.palette) return updated;
     return preset.palette==='custom' ? setCustomColors(updated,colors(preset),preset.colorNames) : setPalette(updated,preset.palette);
   }
+  const upgradeRandomCatalog=state=>state.rngVersion===RNG_VERSION?state:{...state,rngVersion:RNG_VERSION};
   function serialize(state) { return JSON.stringify(validate(state), null, 2); }
   function deserialize(source) {
     if (typeof source !== 'string' || source.length > 1048576) throw new RangeError('Projects must be 1 MiB or smaller.');
     return validate(JSON.parse(source));
   }
-  function history(initial, limit=80) {
+  function history(initial, limit=80, onRatio=()=>{}) {
     if (!Number.isInteger(limit) || limit < 2 || limit > 1000) throw new RangeError('Invalid history limit.');
-    let entries = [serialize(initial)];
+    let entries = [{text:serialize(initial)}];
     let index = 0;
-    const current = () => deserialize(entries[index]);
+    const current = () => deserialize(entries[index].text);
     return {current, canUndo:()=>index>0, canRedo:()=>index+1<entries.length,
-      push(state) {
+      push(state, ratioChange) {
         const text = serialize(state);
-        if (entries[index] === text) return current();
+        if (entries[index].text === text && !ratioChange) return current();
         entries = entries.slice(0,index+1);
-        entries.push(text);
+        entries.push({text,ratioChange});
         if (entries.length > limit) entries.shift();
         index = entries.length-1;
         return current();
       },
-      undo() { index = Math.max(0,index-1); return current(); },
-      redo() { index = Math.min(entries.length-1,index+1); return current(); },
+      undo() { if(index>0)onRatio(entries[index--].ratioChange?.before); return current(); },
+      redo() { if(index+1<entries.length)onRatio(entries[++index].ratioChange?.after); return current(); },
     };
   }
-  globalThis.StudioModel = Object.freeze({palettes, colorLocks:Object.freeze(COLOR_LOCKS), colors, setCustomColors, setColorNames, create, validate, selectGenerator, setParam, setSeed, setPalette, toggleLock, randomize, presets, applyPreset, serialize, deserialize, history, rng, paramGroup});
+  globalThis.StudioModel = Object.freeze({normalizeParameter, parameterPosition, upgradeRandomCatalog, palettes, colorLocks:Object.freeze(COLOR_LOCKS), colors, setCustomColors, setColorNames, create, validate, selectGenerator, setParam, setSeed, setPalette, toggleLock, randomize, shuffledWorlds, presets, applyPreset, serialize, deserialize, history, rng, paramGroup});
 })();

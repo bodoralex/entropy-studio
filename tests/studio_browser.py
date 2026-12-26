@@ -202,6 +202,15 @@ with sync_playwright() as pw:
         orbit = json.loads(downloaded.value.path().read_bytes())['artwork']
         assert orbit['generator']=='orbit-trap'
         page.wait_for_function(matches_canvas, arg=orbit)
+        page.get_by_role('combobox', name='Visual world', exact=True).select_option('dune-light')
+        grain = page.get_by_role('slider', name='Grain', exact=True)
+        expect(grain).to_have_value('20')
+        grain.press('Home')
+        expect(grain).to_have_value('0')
+        with page.expect_download() as downloaded: page.locator('#saveFile').click()
+        smooth = json.loads(downloaded.value.path().read_bytes())['artwork']
+        assert smooth['params']['grain'] == 0
+        page.wait_for_function(matches_canvas, arg=smooth)
         page.set_viewport_size({'width':390,'height':844})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         assert not errors, errors

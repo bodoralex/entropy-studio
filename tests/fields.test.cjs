@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
-globalThis.EntropyGenerators=[];
+require('../src/boot.js');
 const {stepGrayScott,orbitTrapDistance}=require('../src/fields.js');
 const palette=['#111120','#2f3055','#408181','#e6a668','#fff2bc'];
 const width=96,height=61;
@@ -28,7 +28,7 @@ test('Unique IDs and default raster compositions',()=>{
     ids.add(g.id);
     digests.add(crypto.createHash('sha256').update(pixels(g,Object.fromEntries(g.params.map(p=>[p.key,p.value])))).digest('hex'));
   }
-  assert.equal(ids.size,46);
+  assert.equal(ids.size,54);
   assert.equal(digests.size,ids.size);
 });
 for(const g of EntropyGenerators){
@@ -48,6 +48,14 @@ for(const g of EntropyGenerators){
     }
   });
 }
+test('Dune Light preserves the v45 sand texture at full grain or with legacy parameters',()=>{
+  const entry=EntropyGenerators.find(g=>g.id==='dune-light');
+  const params={scale:3,warp:.7};
+  for(const settings of [params,{...params,grain:100}]){
+    const digest=crypto.createHash('sha256').update(pixels(entry,settings)).digest('hex');
+    assert.equal(digest,'4c62175af7e8b9b37751c435829cdd691d02a90a98a66be4ec0152d0c203b9fe');
+  }
+});
 test('CPU visual reference images stay within a one-level per-channel tolerance',()=>{
   const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib');
   const colors=['#13162c','#353650','#8a4562','#e67f65','#ffe0ab'];
@@ -177,4 +185,83 @@ test('Burning Ship folds complex coordinates before each squaring',()=>{
     const orbit=burningShipOrbit(-.5,-.5,index+1);
     assert.deepEqual([orbit.x,orbit.y,orbit.steps],[x,y,index+1]);
   }
+});
+
+test('orbit detail zero and archived parameters match the four v47 rasters',()=>{
+  const references = {
+    'rossler-coil':'ae26801554f81474bc4ea779930c20b12eb9031f45cc39f57d0a8316f1afa715',
+    'henon-fold':'d7c9cf0a00cbe556df9f0256da3325051d4a9ee8a0882bca15a38046b43357eb',
+    'ikeda-knot':'6ba0a0a8e6a000b6789476d89f4d9e845182ac1ac1e0f117ec5e6c6415636b7d',
+    'dejong-smoke':'48012bd1a098d4bdc663f26c6a90f329c0140d9d04d9bd194bc43115a5b6e002'
+  };
+  const {artworks}=require('./fixtures/catalog-artworks-v1.json');
+  for(const [id,digest] of Object.entries(references)){
+    const entry=EntropyGenerators.find(g=>g.id===id);
+    const params=artworks[id].params;
+    for(const settings of [params,{...params,orbitDetail:0}])
+      assert.equal(crypto.createHash('sha256').update(pixels(entry,settings)).digest('hex'),digest,id);
+  }
+});
+
+test('orbit resolution follows the final canvas, keeps the sample control live and bounds memory',()=>{
+  const {orbitPlan}=require('../src/fields.js');
+  for(const continuous of [true,false]){
+    let previous=0;
+    for(const w of [768,3840,7680,15360]){
+      const h=w*9/16;
+      const plan=orbitPlan(w,h,100,48000,continuous);
+      const bins=plan.width*plan.height;
+      assert.ok(bins<=16_000_000);
+      assert.ok(bins>previous || w===15360);
+      assert.ok(orbitPlan(w,h,100,49000,continuous).points>plan.points);
+      previous=bins;
+    }
+  }
+  const g=EntropyGenerators.find(g=>g.id==='ikeda-knot');
+  const params=Object.fromEntries(g.params.map(p=>[p.key,p.value]));
+  const paint=g.prepareRaster(params,310,palette);
+  function stripe(draw,w,h,y,rows){
+    let result;
+    draw({
+      createImageData:(width,height)=>({data:new Uint8ClampedArray(width*height*4)}),
+      putImageData:image=>{result=image.data;}
+    },w,h,0,y,w,rows);
+    return result;
+  }
+  stripe(paint,320,180,0,9);
+  const a=stripe(paint,960,540,121,7);
+  const b=stripe(g.prepareRaster(params,310,palette),960,540,0,540);
+  assert.deepEqual(a,b.subarray(121*960*4,128*960*4));
+});
+
+test('Mycelium Flow retains the v51 texture, including projects with no detail field',()=>{
+  const entry=EntropyGenerators.find(g=>g.id==='mycelial-flow');
+  const params=require('./fixtures/catalog-artworks-v1.json').artworks[entry.id].params;
+  for (const settings of [params,{...params,threadDetail:0}]) {
+    const hash=crypto.createHash('sha256').update(pixels(entry,settings)).digest('hex');
+    assert.equal(hash,'9be67029a82a2e3e25d516bb019852f2f90424d8bc350b4fcb603e417a21d07c');
+  }
+});
+
+test('Mycelium Flow resolves fine strands at output scale and reuses the correct camera across strips',()=>{
+  const g=EntropyGenerators.find(g=>g.id==='mycelial-flow');
+  const defaults=Object.fromEntries(g.params.map(p=>[p.key,p.value]));
+  const crop=(paint,w,h,x,y,tw,th)=>{
+    let data;
+    paint({createImageData:(a,b)=>({data:new Uint8ClampedArray(a*b*4)}),putImageData:im=>data=im.data},w,h,x,y,tw,th);
+    return Buffer.from(data);
+  };
+  const make=threadDetail=>g.prepareRaster({...defaults,threadDetail},71519,palette);
+  const draw=make(100);
+  crop(draw,480,270,10,5,17,45);
+  const patch=crop(draw,3840,2160,1710,980,420,200);
+  const strips=Buffer.concat([crop(draw,3840,2160,1710,980,420,97),crop(draw,3840,2160,1710,1077,420,103)]);
+  assert.deepEqual(patch,strips);
+  assert.deepEqual(patch,crop(make(100),3840,2160,1710,980,420,200));
+  function variation(data){
+    let delta=0;
+    for(let i=4;i<data.length;i+=4) if(i%(420*4)) delta+=Math.abs(data[i]-data[i-4]);
+    return delta;
+  }
+  assert.ok(variation(patch)>2*variation(crop(make(0),3840,2160,1710,980,420,200)));
 });

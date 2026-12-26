@@ -33,7 +33,7 @@
       if (saved.key) $('storageStatus').textContent = forkMessage;
     }
   } catch { loadError = true; }
-  let project = initial, history = model.history(initial), advanced = false;
+  let project = initial, history = model.history(initial,80,restoreRatio), advanced = false;
   let previousWorld, previousPresetKey, frame, noticeTimer;
   let editRevision = 0;
   let zoom = 1, panX = 0, panY = 0;
@@ -93,7 +93,7 @@
   const settingsKey='entropy.studio.view.v1';
   const ratios={'3:2':1.5,'16:9':16/9,'1:1':1,'4:5':.8,'9:16':9/16};
   const profiles={'Quick':640,'Normal':1000,'Detailed':1600};
-  let view={ratio:'3:2',quality:'Normal',gpu:true};
+  let view={ratio:'16:9',quality:'Normal',gpu:true};
   try {
     const saved=JSON.parse(localStorage.getItem(settingsKey));
     // Older builds stored the displayed Hungarian profile name as the preference.
@@ -157,7 +157,12 @@
     const psel = el('select'); psel.setAttribute('aria-label','Color palette');
     model.palettes.forEach(p => psel.add(new Option(p.name,p.id)));
     if(project.customColors)psel.add(new Option('Custom palette','custom'));
-    psel.value=project.palette; psel.onchange=() => apply(model.setPalette(project,psel.value)); box.append(psel);
+    psel.value=project.palette; psel.onchange=() => apply(model.setPalette(project,psel.value)); const paletteRow = el('div','palette-picker');
+    const poolButton=button('Random pool',()=>StudioPool.open('palettes'),'poolButton','Palette random pool');
+    box.querySelector('.heading strong').after(poolButton);
+    const shuffle = button('RND',() => drawRandom('colors',1),'','Randomize unlocked palette colors');
+    shuffle.disabled = Boolean(project.locks.palette) || model.colorLocks.every(key => project.locks[key]);
+    paletteRow.append(psel,shuffle); box.append(paletteRow);
     const sw=el('div','swatch');
     model.colors(project).forEach((color,i)=>{
       const control=lock(model.colorLocks[i],'Color '+(i+1));
@@ -176,7 +181,7 @@
         const randomize=button('⚄',()=>{
           if(project.locks[def.key]) return notify('This parameter is locked.');
           const ticks=Math.round((def.max-def.min)/def.step);
-          apply(model.setParam(project,def.key,def.min+Math.floor(Math.random()*(ticks+1))*def.step));
+          commitRandom(model.setParam(project,def.key,def.min+Math.floor(Math.random()*(ticks+1))*def.step));
         },'tiny',def.label+' randomize');
         randomize.id=id+'-randomize';
         tools.append(reset,randomize);
@@ -320,6 +325,7 @@
     $('quick').setAttribute('aria-pressed',String(!advanced));$('advanced').setAttribute('aria-pressed',String(advanced));
     if(previousWorld!==g.id)document.querySelectorAll('.gen').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gen===g.id)));
     if(previousPresetKey!==g.id){presets();previousPresetKey=g.id;}
+    $('upgradeCatalog').hidden=model.upgradeRandomCatalog(project)===project;
     previousWorld=g.id;drawInspector();$('undo').disabled=!history.canUndo();$('redo').disabled=!history.canRedo();render();
     if(refocus){const target=focusId?document.getElementById(focusId):Array.from(document.querySelectorAll('.inspector [aria-label]')).find(x=>x.getAttribute('aria-label')===focusLabel);target?.focus({preventScroll:true});}
   }
@@ -328,7 +334,82 @@
   $('search').oninput=library;$('category').onchange=library;
   $('quick').onclick=()=>{advanced=false;sync();};$('advanced').onclick=()=>{advanced=true;sync();};
   $('undo').onclick=()=>{if(history.canUndo())restore(history.undo());};$('redo').onclick=()=>{if(history.canRedo())restore(history.redo());};
-  $('random').onclick=()=>apply(model.randomize(project,$('scope').value,Number($('strength').value)/100*($('scope').value==='variation'?.2:1)));
+  function restoreRatio(ratio) {
+    if(!ratio || view.ratio===ratio)return;
+    view.ratio=ratio;
+    applyView();
+    try {localStorage.setItem(settingsKey,JSON.stringify(view));}
+    catch {notify('View settings apply to this session only.');}
+  }
+  const rememberPick=createStudioPicks({
+    ratios,paint,
+    open(state,ratio) {
+      if(ratio===view.ratio)return apply(state);
+      history.push(state,{before:view.ratio,after:ratio});
+      restoreRatio(ratio);
+      restore(history.current());
+    },
+    gallery:(state,ratio)=>globalThis.openStudioLab('gallery',state,apply,ratios[ratio])
+  });
+  function commitRandom(next) {
+    const before=project;
+    apply(next);
+    if(project!==before)rememberPick(project,view.ratio);
+  }
+  function drawRandom(scope,strength) {
+    try {
+      const pool=['all','colors','generator'].includes(scope) ? StudioPool.current() : undefined;
+      if(!$('skipFlat').checked) {
+        commitRandom(model.randomize(project,scope,strength,undefined,pool));
+        return;
+      }
+      const canvas=document.createElement('canvas'),source=project,ratio=ratios[view.ratio];
+      const width=Math.round(160*Math.min(1,ratio)),height=Math.round(width/ratio);
+      const result=StudioColor.boundedCandidates(1,attempt=>
+        model.randomize({...source,sequence:(source.sequence+attempt)>>>0},scope,strength,undefined,pool),candidate=>{
+          paint(canvas,candidate,width,height);
+          return StudioColor.nonFlat(canvas.getContext('2d').getImageData(0,0,width,height).data);
+        });
+      if(!result.items.length) {
+        notify('No detailed result in '+result.attempts+' attempts. Change the locks, pool or scope, or turn off Skip flat previews.');
+        return;
+      }
+      commitRandom(result.items[0]);
+      notify('Accepted after '+result.attempts+' of 4 attempts · '+result.rejected+' flat preview(s) skipped.');
+    } catch(error) {notify(error.message);}
+  }
+  function showPool() {
+    const badge=$('poolSize');
+    try {
+      const pool=StudioPool.current();
+      badge.hidden=!pool;
+      badge.textContent=pool ? StudioPool.label(pool) : '';
+    } catch {badge.hidden=false;badge.textContent='Review pool';}
+    if(StudioPool.temporary())notify('Random pool is available for this session only.');
+  }
+  $('worldPool').onclick=()=>StudioPool.open('worlds');
+  window.addEventListener('studio-pool',showPool);
+  showPool();
+  function effectiveStrength() {
+    return $('strength').valueAsNumber / 100 * ($('scope').value==='variation' ? .2 : 1);
+  }
+  function showStrength() {
+    const value=Number((100*effectiveStrength()).toFixed(1))+'%';
+    const subtle=$('scope').value==='variation';
+    $('strengthValue').textContent=value;
+    $('strength').setAttribute('aria-valuetext',value+' effective strength');
+    $('strength').parentElement.title=subtle ? 'Subtle variation moves each unlocked parameter up to 20% toward a random target.' : 'Strength of the next random draw';
+  }
+  $('scope').addEventListener('change',showStrength);
+  $('strength').addEventListener('input',showStrength);
+  showStrength();
+  $('random').onclick=()=>drawRandom($('scope').value,effectiveStrength());
+  $('upgradeCatalog').onclick=()=>{
+    apply(model.upgradeRandomCatalog(project));
+    notify('Expanded catalog enabled for future random draws. Undo restores the previous set.');
+    $('random').focus();
+  };
+
   let importRequest = 0;
   $('loadFile').onclick=()=>$('file').click();
   $('file').onchange=async()=>{
@@ -350,7 +431,7 @@
       return;
     }
     if(incoming.workspaces) {
-      project=incoming.project; history=model.history(project);
+      project=incoming.project; history=model.history(project,80,restoreRatio);
       graphDraft=incoming.workspaces.graph; animationDraft=incoming.workspaces.animation;
       const saving = persist();
       sync();
@@ -388,7 +469,26 @@
     document.body.append(dialog);
     dialog.showModal();
   };
-  $('exportButton').onclick=()=>globalThis.openStudioExport(project,{width:Number(view.ratio.split(':')[0]),height:Number(view.ratio.split(':')[1])});
+  const openExport=recipe=>globalThis.openStudioExport(project,{
+    width:Number(view.ratio.split(':')[0]),height:Number(view.ratio.split(':')[1])
+  },recipe);
+  $('exportButton').onclick=()=>openExport();
+  const quickExport=$('quickExport');
+  function showFavorite() {
+    const favorite=globalThis.StudioRecipes?.favorite();
+    quickExport.hidden=!favorite;
+    if(!favorite) return;
+    const {size,width,height,extension,count}=favorite.settings;
+    const resolution=size==='custom' ? width+'×'+height : {1920:'FHD',2560:'1440p',3840:'4K',5120:'5K',7680:'8K',15360:'16K'}[size];
+    quickExport.textContent='Quick export · '+(count>1 ? count+' × ' : '')+resolution+' '+extension.toUpperCase();
+    quickExport.title=favorite.name+(count>1 ? ' · Review before saving' : '');
+  }
+  quickExport.onclick=()=>openExport(globalThis.StudioRecipes?.favorite());
+  window.addEventListener('studio-recipes',showFavorite);
+  window.addEventListener('storage',event=>{
+    if(event.key===null || event.key===globalThis.StudioRecipes?.key) showFavorite();
+  });
+  showFavorite();
   for(const kind of ['gallery','color','evolution'])$(kind).onclick=()=>globalThis.openStudioLab(kind,project,apply,ratios[view.ratio]);
   $('studio').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
   $('graphButton').onclick=()=>globalThis.openStudioGraph(project,apply,graphDraft,graph=>{graphDraft=graph;return persist();});

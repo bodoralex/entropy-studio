@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
-globalThis.EntropyGenerators=[];
+require('../src/boot.js');
 require('../src/fields.js');
 require('../src/model.js');
 function crc32(data) {
@@ -26,10 +26,10 @@ const palette=['#13162c','#353650','#8a4562','#e67f65','#ffe0ab'];
 const costs={'gray-scott':'négy koncentrációérték bilineáris interpolációja','glass-cells':'9 szomszéd','gabor-weave':'9 hullámmag','mandelbrot-coast':'legfeljebb 58 iteráció','julia-filaments':'legfeljebb 46 iteráció','inversion-garden':'2–9 hajtás','quasicrystal':'3–11 hullám','moire-grid':'hat koszinusz','orbit-trap':'legfeljebb 36 komplex iteráció'};
 Object.assign(costs,{
   'synthwave-outrun':'két gerincprofil, napmaszk vagy talajvetület és soronként metszett pálmapoligonok',
-  'rossler-coil':'mintavétel 256²-es pályasűrűségből',
-  'henon-fold':'mintavétel 256²-es simított pályasűrűségből',
-  'ikeda-knot':'mintavétel 256²-es pályasűrűségből',
-  'dejong-smoke':'mintavétel 256²-es pályasűrűségből',
+  'rossler-coil':'felbontásfüggő pályasűrűség, legfeljebb 16 millió cella',
+  'henon-fold':'felbontásfüggő pályasűrűség, legfeljebb 16 millió cella',
+  'ikeda-knot':'felbontásfüggő pályasűrűség, legfeljebb 16 millió cella',
+  'dejong-smoke':'felbontásfüggő pályasűrűség, legfeljebb 16 millió cella',
   'turing-activator':'mintavétel 64²-es szimulációrácsból',
   'brusselator-cells':'mintavétel 64²-es szimulációrácsból',
   'excitable-waves':'mintavétel 64²-es szimulációrácsból',
@@ -38,7 +38,7 @@ Object.assign(costs,{
   'faceted-nucleation':'kilenc szomszédos mag anizotrop távolsága',
   'airy-aperture':'interpoláció 2048 tagú intenzitástáblából',
   'talbot-grating':'hat térfrekvencia',
-  'mycelial-flow':'mintavétel 256²-es nyomvonalrácsból',
+  'mycelial-flow':'folytonos részecskeívek, legfeljebb 16 millió sűrűségcella',
   'cell-membranes':'kilenc sejtközéppont mezője',
 });
 Object.assign(costs,{'newton-basins':'legfeljebb 40 Newton-lépés','burning-ship':'legfeljebb 72 iteráció'});
@@ -46,8 +46,8 @@ const limits={
   'newton-basins':'A három köbgyök befogási tartománya. A pólus és a lépéshatáron belül nem konvergáló pont sötét.',
   'burning-ship':'A komplex komponensek abszolútértéke utáni négyzetes iteráció. A lépéshatáron belül nem kilépő pontok sötétek.',
   'synthwave-outrun':'A nap és a horizont a képhez igazodik. Két zajprofil adja a hegygerinceket. A talajsík perspektivikus távolságából számolt vonalak a horizontnál elhalványulnak. A pálmák fogazott levélpoligonok, a teljes kompozíció globális koordinátákon, PNG-sávonként is kirajzolható.',
-  'rossler-coil':'Euler-integrálás 0,035-ös időlépéssel, ferde síkvetület. Az első 800 állapot kimarad. A sűrűségi rács felbontása a részletesség felső határa.',
-  'henon-fold':'42 000 diszkrét pályapont. A keresztirányú nagyítás kiemeli a hajtásokat. Az 1–12 cellás simítás a keskeny pálya rajzolata körül szétteríti az intenzitást.',
+  'rossler-coil':'Euler-integrálás 0,035-ös időlépéssel, ferde síkvetület. Az első 800 állapot kimarad. Az egymást követő pályapontokat folytonos ívként mintavételezzük.',
+  'henon-fold':'42 000 alapminta, a képmérethez igazított mintaszámmal. A keresztirányú nagyítás kiemeli a hajtásokat. Az 1–12 cellás simítás a keskeny pálya rajzolata körül szétteríti az intenzitást.',
   'ikeda-knot':'A távoli medencébe kilépő pálya a korlátos ághoz választott kezdőpontról folytatódik, így a távoli fixpont nem tölti ki a képet.',
   'dejong-smoke':'A sűrű felhő kizárólag a periodikus leképezés látogatott pontjainak gyakoriságát mutatja.',
   'turing-activator':'Periodikus rács, lokális köbös aktiváció, öt szomszédpontos diffúzió. A képnagyítás interpolációt használ.',
@@ -61,12 +61,32 @@ const limits={
   'talbot-grating':'A négyszögszerű rács amplitúdójának hat felharmonikusa szerepel. A terjedési távolság a kép egyik tengelye mentén változik.',
   'moire-zone':'Az összegzett képen a különbségi fázis és az egyes zónalemezek finomabb struktúrája együtt látszik.',
   'polarized-stress':'A két szabályozott mérőpont körüli mező optikai közelítés. A tónus a helyi szögből és a fáziskésleltetésből adódik.',
-  'mycelial-flow':'Az örvénylő sebesség zajmező véges differenciáiból készül. Minden részecske legfeljebb 52 lépést tesz.',
+  'mycelial-flow':'Az örvénylő sebesség zajmező véges differenciáiból készül. Minden részecske legfeljebb 52 lépést tesz. A pályapontokat Catmull–Rom ívek kötik össze. A Thread detail 0 az eredeti 256²-es pontrácsot használja.',
   'leaf-venation':'A főér és oldalerek növényi geometriát közelítő analitikus mezők. A levél kontúrja lezárja a mezőt.',
   'cell-membranes':'A sejtközéppontok Gauss-mezői csak a környező kilenc cellából járulnak hozzá. A két összehasonlítható súlyú mag határán erősödik a hártya.',
   'lichen-colonies':'Zajküszöbbel és peremvastagsággal leírt geometria. A legfinomabb szemcse kis előnézeten összemosódhat.',
   'siphonophore':'A kamrák közös, ívelt tengelyen sorakoznak. A fény a kamrahatárt és a sávozott belsőt rajzolja ki.',
 };
+Object.assign(costs,{
+  'ringed-giant':'egy gömbmetszet vagy vetített gyűrű és sávos zaj',
+  'aurora-fjord':'két függöny és rétegezett hegyprofil',
+  'kicked-rotor':'4–24 standard leképezés az érintővektorral',
+  'vortex-hologram':'egy komplex nyalábpár intenzitása',
+  'scallop-brocade':'legfeljebb két kagylósor és egy helyi polármező',
+  'prism-steps':'három sorból a legközelebbi középpont és három lehetséges lap',
+  'cathedral-glass':'négy ívtávolság és három koncentrikus kör',
+  'tidal-press':'legfeljebb négy egymást takaró hullámfront',
+});
+Object.assign(limits,{
+  'ringed-giant':'A gyűrűk és a bolygó láthatósága analitikus. Az árnyék közelítő, álló képen a gyűrű széle kilóghat.',
+  'aurora-fjord':'A víztükör zajjal eltolt függőleges mintavétel, a part helye rögzített a seed forgatásakor is.',
+  'kicked-rotor':'A standard leképezés véges idejű nyúlását ábrázolja. Nem aszimptotikus Ljapunov-kitevő. Erős nyúlásnál a finom rajzolat kontrasztja csökken.',
+  'vortex-hologram':'A hullámok intenzitása skaláris. A magasabb töltés az origó közelében nagy felbontást igényel.',
+  'scallop-brocade':'Az átfedés soronként történik. Sűrű bordázatnál a kis előnézetben interferencia jelenhet meg.',
+  'prism-steps':'A három rombuszlap a térhatás illúzióját adja, a nézőpont izometrikus és rögzített.',
+  'cathedral-glass':'A tükrözött körívek síkbeli mintázatot alkotnak. Vastag ólomkeretnél az apró rekeszek bezáródhatnak.',
+  'tidal-press':'A rétegeket analitikus hullámprofilok határolják. A sűrű karcolás kisméretű előnézeten összemosódhat.',
+});
 const lines=['# Raszteres mezők','',
 'Az előnézetek a tényleges alapbeállításokkal és a 310-es seeddel készültek. A skalármezők a rövidebb képszélen normalizált globális koordinátákat használnak. Eltérő képaránynál több látszik a kompozícióból a hosszabb tengely mentén. A képpontok függetlenek, ezért a mezők sávokban is számolhatók. A skalármezők 1024 elemű sRGB színtáblát használnak, az Outrun tájkép pedig öt külön szerepet rendel a színekhez. Nagy frekvencián a kisméretű előnézetben aliasing jelentkezhet.',''];
 for(const g of EntropyGenerators){

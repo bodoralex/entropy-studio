@@ -45,6 +45,7 @@ Család: Landscapes. Pixelenkénti költség: rögzített számú aritmetikai é
 
 - **Scale** (0.5…9, alapérték 3). Size of the pattern along the shorter image edge.
 - **Distortion** (0…1.8, alapérték 0.7). Amplitude of the internal displacement.
+- **Grain** (0…100, alapérték 20). Sand texture strength. Set to 0 for smooth dunes or 100 for the original texture.
 
 ## Folded Silk
 
@@ -267,13 +268,14 @@ A z ← z² + c pálya kezdőpontja a képpont komplex koordinátája. A seed a 
 
 Oblique projection of the spiral trajectory of the Rössler system.
 
-Család: Simulation. Pixelenkénti költség: mintavétel 256²-es pályasűrűségből.
+Család: Simulation. Pixelenkénti költség: felbontásfüggő pályasűrűség, legfeljebb 16 millió cella.
 
 - **Zoom** (0.55…1.8, alapérték 0.81). Magnification of the simulated orbit or grid.
 - **Feedback** (4.8…6.2, alapérték 5.7). Damping of the third state variable.
-- **Orbit points** (12000…100000, alapérték 48000). Number of orbit points plotted after the initial transient.
+- **Orbit points** (12000…100000, alapérték 48000). Base sample budget after warm-up. Large images use additional samples.
+- **Orbit detail** (0…100, alapérték 100). Higher values resolve finer paths at export size. Set to 0 for the original 256 × 256 rendering.
 
-Euler-integrálás 0,035-ös időlépéssel, ferde síkvetület. Az első 800 állapot kimarad. A sűrűségi rács felbontása a részletesség felső határa.
+Euler-integrálás 0,035-ös időlépéssel, ferde síkvetület. Az első 800 állapot kimarad. Az egymást követő pályapontokat folytonos ívként mintavételezzük.
 
 ## Hénon Fold
 
@@ -281,13 +283,14 @@ Euler-integrálás 0,035-ös időlépéssel, ferde síkvetület. Az első 800 á
 
 A quadratic discrete map creates nested orbit branches.
 
-Család: Simulation. Pixelenkénti költség: mintavétel 256²-es simított pályasűrűségből.
+Család: Simulation. Pixelenkénti költség: felbontásfüggő pályasűrűség, legfeljebb 16 millió cella.
 
 - **Zoom** (0.55…1.8, alapérték 0.77). Magnification of the simulated orbit or grid.
 - **Fold** (1.25…1.4, alapérték 1.4). Coefficient of the quadratic term.
 - **Line width** (1…12, alapérték 4). Smoothing radius of the density grid.
+- **Orbit detail** (0…100, alapérték 100). Higher values resolve finer paths at export size. Set to 0 for the original 256 × 256 rendering.
 
-42 000 diszkrét pályapont. A keresztirányú nagyítás kiemeli a hajtásokat. Az 1–12 cellás simítás a keskeny pálya rajzolata körül szétteríti az intenzitást.
+42 000 alapminta, a képmérethez igazított mintaszámmal. A keresztirányú nagyítás kiemeli a hajtásokat. Az 1–12 cellás simítás a keskeny pálya rajzolata körül szétteríti az intenzitást.
 
 ## Ikeda Knot
 
@@ -295,11 +298,12 @@ Család: Simulation. Pixelenkénti költség: mintavétel 256²-es simított pá
 
 An optical cavity map rotates the field by an intensity-dependent phase.
 
-Család: Simulation. Pixelenkénti költség: mintavétel 256²-es pályasűrűségből.
+Család: Simulation. Pixelenkénti költség: felbontásfüggő pályasűrűség, legfeljebb 16 millió cella.
 
 - **Zoom** (0.55…1.8, alapérték 0.82). Magnification of the simulated orbit or grid.
 - **Feedback** (0.83…0.92, alapérték 0.89). Amplitude of the returning field.
-- **Orbit points** (12000…100000, alapérték 48000). Number of orbit points plotted after the initial transient.
+- **Orbit points** (12000…100000, alapérték 48000). Base sample budget after warm-up. Large images use additional samples.
+- **Orbit detail** (0…100, alapérték 100). Higher values resolve finer paths at export size. Set to 0 for the original 256 × 256 rendering.
 
 A távoli medencébe kilépő pálya a korlátos ághoz választott kezdőpontról folytatódik, így a távoli fixpont nem tölti ki a képet.
 
@@ -309,11 +313,12 @@ A távoli medencébe kilépő pálya a korlátos ághoz választott kezdőpontr�
 
 Sine and cosine maps build a dense cloud of orbit points.
 
-Család: Simulation. Pixelenkénti költség: mintavétel 256²-es pályasűrűségből.
+Család: Simulation. Pixelenkénti költség: felbontásfüggő pályasűrűség, legfeljebb 16 millió cella.
 
 - **Zoom** (0.55…1.8, alapérték 0.92). Magnification of the simulated orbit or grid.
 - **Torsion** (1.6…2.1, alapérték 1.83). Feedback of one sine term.
-- **Orbit points** (12000…100000, alapérték 48000). Number of orbit points plotted after the initial transient.
+- **Orbit points** (12000…100000, alapérték 48000). Base sample budget after warm-up. Large images use additional samples.
+- **Orbit detail** (0…100, alapérték 100). Higher values resolve finer paths at export size. Set to 0 for the original 256 × 256 rendering.
 
 A sűrű felhő kizárólag a periodikus leképezés látogatott pontjainak gyakoriságát mutatja.
 
@@ -471,13 +476,14 @@ A két szabályozott mérőpont körüli mező optikai közelítés. A tónus a 
 
 Particles leave threads in a divergence-free flow derived from noise.
 
-Család: Organic. Pixelenkénti költség: mintavétel 256²-es nyomvonalrácsból.
+Család: Organic. Pixelenkénti költség: folytonos részecskeívek, legfeljebb 16 millió sűrűségcella.
 
 - **Zoom** (0.55…1.8, alapérték 0.91). Magnification of the simulated orbit or grid.
 - **Flow scale** (1.2…5.4, alapérték 2.8). Number of cells in the noise-derived velocity field.
 - **Threads** (400…2400, alapérték 1300). Number of independent particle trails.
+- **Thread detail** (0…100, alapérték 100). Resolve continuous threads at export size. Lower for faster renders or set to 0 for the original dotted texture.
 
-Az örvénylő sebesség zajmező véges differenciáiból készül. Minden részecske legfeljebb 52 lépést tesz.
+Az örvénylő sebesség zajmező véges differenciáiból készül. Minden részecske legfeljebb 52 lépést tesz. A pályapontokat Catmull–Rom ívek kötik össze. A Thread detail 0 az eredeti 256²-es pontrácsot használja.
 
 ## Leaf Veins
 
@@ -573,6 +579,118 @@ Család: Fractals. Pixelenkénti költség: legfeljebb 40 Newton-lépés.
 - **Magnification** (0.55…4, alapérték 1.1). Magnify the boundary near the center of the three basins.
 
 A három köbgyök befogási tartománya. A pólus és a lépéshatáron belül nem konvergáló pont sötét.
+
+## Ringed Giant
+
+![Ringed Giant](field-previews/ringed-giant.png)
+
+A grazing light reveals the cloud belts of a planet between the near and far sides of an icy ring.
+
+Család: Space. Pixelenkénti költség: egy gömbmetszet vagy vetített gyűrű és sávos zaj.
+
+- **Planet radius** (0.29…0.87, alapérték 0.61). Size of the planet relative to half the short edge.
+- **Ring opening** (0.09…0.61, alapérték 0.29). Open the projected ring plane towards the viewer.
+- **Light phase** (-0.78…0.95, alapérték 0.42). Move the terminator across the cloud deck.
+
+A gyűrűk és a bolygó láthatósága analitikus. Az árnyék közelítő, álló képen a gyűrű széle kilóghat.
+
+## Aurora Fjord
+
+![Aurora Fjord](field-previews/aurora-fjord.png)
+
+Ribbons of polar light and a distant ridgeline ripple in a dark inlet.
+
+Család: Landscapes. Pixelenkénti költség: két függöny és rétegezett hegyprofil.
+
+- **Curtain folds** (0.65…4.2, alapérték 1.8). Gather the curtains into tighter folds.
+- **Waterline** (0.07…0.75, alapérték 0.45). Balance the sky and its reflection.
+- **Curtain height** (0.15…0.85, alapérték 0.53). Extend the rays above the lower rim.
+
+A víztükör zajjal eltolt függőleges mintavétel, a part helye rögzített a seed forgatásakor is.
+
+## Kicked Rotor
+
+![Kicked Rotor](field-previews/kicked-rotor.png)
+
+Repeated momentum kicks reveal stable islands inside a chaotic sea on the phase plane.
+
+Család: Chaos. Pixelenkénti költség: 4–24 standard leképezés az érintővektorral.
+
+- **Kick strength** (0.28…3.8, alapérték 1.36). Control how strongly the rotor changes momentum.
+- **Iterations** (4…24, alapérték 14). Follow each trajectory for this many kicks.
+- **Magnification** (0.6…2.4, alapérték 1.28). Zoom in around the central stable island.
+
+A standard leképezés véges idejű nyúlását ábrázolja. Nem aszimptotikus Ljapunov-kitevő. Erős nyúlásnál a finom rajzolat kontrasztja csökken.
+
+## Vortex Hologram
+
+![Vortex Hologram](field-previews/vortex-hologram.png)
+
+A tilted reference beam splits into forked fringes around a spiral wavefront.
+
+Család: Optics. Pixelenkénti költség: egy komplex nyalábpár intenzitása.
+
+- **Vortex charge** (1…12, alapérték 5). Number of extra fringes around the dark core.
+- **Reference tilt** (1…12, alapérték 4). Increase the number of interference bands.
+- **Wave curvature** (-4…4, alapérték 1.45). Bend straight fringes into open or closed rings.
+
+A hullámok intenzitása skaláris. A magasabb töltés az origó közelében nagy felbontást igényel.
+
+## Scallop Brocade
+
+![Scallop Brocade](field-previews/scallop-brocade.png)
+
+Overlapping shells carry radiating ribs, growth lines and a pale nacre rim.
+
+Család: Organic. Pixelenkénti költség: legfeljebb két kagylósor és egy helyi polármező.
+
+- **Scale** (1.3…6, alapérték 3.1). Size of the pattern along the shorter image edge.
+- **Radial ribs** (4…24, alapérték 12). Number of ridges across each shell.
+- **Shell flare** (0.46…0.98, alapérték 0.79). Curve the scalloped lower edges.
+
+Az átfedés soronként történik. Sűrű bordázatnál a kis előnézetben interferencia jelenhet meg.
+
+## Prism Steps
+
+![Prism Steps](field-previews/prism-steps.png)
+
+Three rhombus faces fold into an isometric grid of stepped reliefs with alternating depths.
+
+Család: Geometry. Pixelenkénti költség: három sorból a legközelebbi középpont és három lehetséges lap.
+
+- **Scale** (0.95…5, alapérték 2.2). Size of the pattern along the shorter image edge.
+- **Terraces** (2…10, alapérték 5). Carve nested ledges into each diamond.
+- **Recess depth** (0.05…0.96, alapérték 0.68). Deepen the center and shade the terrace edges.
+
+A három rombuszlap a térhatás illúzióját adja, a nézőpont izometrikus és rögzített.
+
+## Cathedral Glass
+
+![Cathedral Glass](field-previews/cathedral-glass.png)
+
+Mirror sectors turn offset circles into a rose window with lead seams and jewel-like panes.
+
+Család: Geometry. Pixelenkénti költség: négy ívtávolság és három koncentrikus kör.
+
+- **Rose petals** (4…18, alapérték 9). Number of mirrored lobes around the center.
+- **Lead width** (0.004…0.045, alapérték 0.014). Widen the dark outlines of each pane.
+- **Inner rose** (0.18…0.7, alapérték 0.41). Move the inner row of circular arches.
+
+A tükrözött körívek síkbeli mintázatot alkotnak. Vastag ólomkeretnél az apró rekeszek bezáródhatnak.
+
+## Tidal Press
+
+![Tidal Press](field-previews/tidal-press.png)
+
+Stacked wave profiles break into fine engraved foam lines towards the foreground.
+
+Család: Landscapes. Pixelenkénti költség: legfeljebb négy egymást takaró hullámfront.
+
+- **Wave rows** (4…15, alapérték 8). Layer more swells between the top and bottom.
+- **Choppiness** (0.14…1.3, alapérték 0.83). Sharpen and lift the windward crests.
+- **Engraved lines** (2…11, alapérték 6). Cut more fine lines into each wave.
+
+A rétegeket analitikus hullámprofilok határolják. A sűrű karcolás kisméretű előnézeten összemosódhat.
 
 A Reakciókert 64 × 64-es periodikus rácson integrálja a Gray–Scott-egyenleteket. Az A és B koncentráció diffúziós együtthatója 0,16 és 0,08. Az AB² reakció az első anyagot fogyasztja, a másodikat termeli. Egy Euler-lépés időegysége 1. A reakcióarány a betáplálást 0,025–0,046 és a lebomlást 0,054–0,064 között összekapcsolva vezérli. A seed a kezdeti foltok helyét, méretét és koncentrációját választja ki. A rácsot egy rendereléshez egyszer számoljuk ki, majd az export minden sávja ugyanazt mintavételezi. A nagyítás megőrzi a mintát, a szimuláció részletességét a fix rács korlátozza.
 

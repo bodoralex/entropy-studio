@@ -1,5 +1,9 @@
 # Eredet és licencek
 
+## Kiadási jegyzék
+
+A HTML-ben a `studio-components` azonosítójú JSON a sablont, a stílust és 20 saját JavaScript-modult sorol fel. A forrásváltozat azonosítója a fájl SHA-256 értéke. Az eredet ENTROPY STUDIO. A `NOASSERTION` azt jelzi, hogy nincs megadott nyilvános licenc. A `python3 scripts/test_inventory.py` összeveti a jegyzéket a forrásokkal és a beágyazott kóddal. A tesztelési csomagok verzióit a tests/requirements.txt és a package-lock.json rögzíti, nem kerülnek a HTML-be.
+
 ## Terjesztett alkalmazás
 
 Az offline HTML a projekt saját JavaScript-, HTML- és CSS-forrásaiból épül. A felület rendszeren elérhető betűkészleteket használ. A kiadásban nincs külön betűkészlet, külső JavaScript-csomag vagy letöltött stockfotó. A katalógus képei a generátorok saját renderelt kimenetei, a felületi képernyőképek a stúdiót mutatják. A MASTER_SPEC.md a felhasználó által átadott termékspecifikáció.

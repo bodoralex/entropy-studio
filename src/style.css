@@ -21,3 +21,56 @@
 @media(max-width:850px){nav{overflow-x:auto;gap:16px;scrollbar-width:thin}nav button{white-space:nowrap;flex-shrink:0}.offline{display:none}}
 .view-option{display:flex;align-items:center;justify-content:space-between;margin:16px 0;gap:12px}.view-option input[type=checkbox]{width:auto;margin:0}.viewport{margin-inline:auto}.entropy-command>button{margin:4px 8px 0 0}
 button svg{vertical-align:-2px}header button svg{margin-left:3px}.gen:focus-visible{outline-offset:-2px}.viewTools{align-items:center}.workspace .accent{display:inline-flex;align-items:center;gap:3px}
+
+.palette-picker{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45rem;align-items:center}
+#quickExport{color:#ffbe8e;border-color:#94664e;font-size:12px}
+@media(max-width:760px){
+  header:has(#quickExport:not([hidden])){height:auto;flex-wrap:wrap;gap:8px;padding-block:10px}
+  .headerActions:has(#quickExport:not([hidden])){flex-wrap:wrap}
+  #quickExport{font-size:11px}
+}
+#worldPool,.poolButton{color:#ffbe8e;font-size:12px;padding:5px 8px}
+#worldPool{width:100%;margin-top:7px}
+.poolButton{margin-left:auto;margin-right:4px}
+#poolSize{color:inherit;margin-left:6px;white-space:normal}
+#poolPicker{width:min(440px,94vw);padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink)}
+#poolPicker::backdrop{background:#0009}
+#poolPicker .poolLine{display:flex;gap:6px;align-items:center;justify-content:space-between}
+#poolPicker h2{margin:0}
+#poolPicker p,#poolPicker small{display:block;color:#c2c0bc;line-height:1.45;margin:10px 0}
+#poolPicker button{padding:7px 10px;font-size:13px}
+#poolPicker button[data-kind]{flex:1}
+#poolPicker [aria-pressed=true]{color:#ffbe8e;background:#352a24;border-color:#94664e}
+#poolPicker [type=search]{width:100%;margin:12px 0}
+.poolItems{margin-top:10px;overflow:auto;height:min(38vh,340px);background:#191a1b;padding:5px;border-radius:6px}
+.poolItems label{display:flex;align-items:center;gap:8px;cursor:pointer;padding:7px 4px;font-size:13px}
+.poolItems label:hover{background:#303132}
+.poolItems span{height:13px;width:62px;border-radius:3px}
+.poolItems input{height:16px;width:16px;flex-shrink:0}
+#picks{padding:12px 0;border-bottom:1px solid var(--line);min-width:0}
+#picks summary{cursor:pointer;font-weight:600}
+#picks summary span,#picks p{font-size:12px;color:var(--soft);font-weight:400}
+#picks summary span{margin-left:8px}
+#picks small{color:#ffbe8e}
+.pick-strip{display:flex;gap:10px;overflow-x:auto;scrollbar-width:thin}
+.pick-strip article{flex:0 0 146px;display:grid;grid-template-columns:1fr 1fr 30px;gap:4px;padding:10px 0}
+.pick-strip button{min-width:0;font-size:12px;padding:5px 3px}
+.pick-strip button:first-child{grid-column:1/-1;text-align:left}
+.pick-strip button:focus-visible{outline-offset:-2px}
+.pick-strip canvas{width:100%;height:78px;display:block;object-fit:contain;background:#121314}
+.pick-strip span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:5px 2px 0}
+.pick-strip [aria-pressed=true]{color:#ffbe8e;border-color:#94664e}
+
+.pick-links{margin-top:8px}
+.pick-links button+button{margin-left:6px;color:#ffbe8e}
+.pick-strip .is-pinned button:first-child{border-color:#94664e}
+#strengthValue{min-width:4ch;font-variant-numeric:tabular-nums;color:#ffbe8e}
+@media(max-width:768px){
+  .actions #random,.actions select,.headerActions button,.pick-strip button{min-height:40px}
+  .strength input{height:36px;width:92px}
+  .inspector input[type=range]{min-height:32px}
+}
+
+.random-filter{display:inline-flex;align-items:center;gap:6px;color:var(--soft);font-size:12px;min-height:34px;cursor:pointer}
+.random-filter input{margin:0;width:17px;height:17px;accent-color:var(--orange)}
+@media(max-width:768px){.random-filter{min-height:40px}}

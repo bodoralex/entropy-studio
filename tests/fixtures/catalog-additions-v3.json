@@ -1,0 +1,125 @@
+{
+  "version": 3,
+  "artworks": {
+    "ringed-giant": {
+      "version": 1,
+      "rngVersion": 3,
+      "generator": "ringed-giant",
+      "seed": 71519,
+      "palette": "study-lunar-eclipse",
+      "params": {
+        "radius": 0.61,
+        "tilt": 0.29,
+        "phase": 0.42
+      },
+      "locks": {},
+      "sequence": 0,
+      "memory": {}
+    },
+    "aurora-fjord": {
+      "version": 1,
+      "rngVersion": 3,
+      "generator": "aurora-fjord",
+      "seed": 71519,
+      "palette": "study-aurora-arc",
+      "params": {
+        "folds": 1.8,
+        "horizon": 0.45,
+        "lift": 0.53
+      },
+      "locks": {},
+      "sequence": 0,
+      "memory": {}
+    },
+    "kicked-rotor": {
+      "version": 1,
+      "rngVersion": 3,
+      "generator": "kicked-rotor",
+      "seed": 71519,
+      "palette": "study-malachite",
+      "params": {
+        "kick": 1.36,
+        "turns": 14,
+        "zoom": 1.28
+      },
+      "locks": {},
+      "sequence": 0,
+      "memory": {}
+    },
+    "vortex-hologram": {
+      "version": 1,
+      "rngVersion": 3,
+      "generator": "vortex-hologram",
+      "seed": 71519,
+      "palette": "study-electric-rain",
+      "params": {
+        "charge": 5,
+        "fringes": 4,
+        "curvature": 1.45
+      },
+      "locks": {},
+      "sequence": 0,
+      "memory": {}
+    },
+    "scallop-brocade": {
+      "version": 1,
+      "rngVersion": 3,
+      "generator": "scallop-brocade",
+      "seed": 71519,
+      "palette": "study-peacock-ink",
+      "params": {
+        "scale": 3.1,
+        "ribs": 12,
+        "flare": 0.79
+      },
+      "locks": {},
+      "sequence": 0,
+      "memory": {}
+    },
+    "prism-steps": {
+      "version": 1,
+      "rngVersion": 3,
+      "generator": "prism-steps",
+      "seed": 71519,
+      "palette": "study-blue-note",
+      "params": {
+        "scale": 2.2,
+        "steps": 5,
+        "inset": 0.68
+      },
+      "locks": {},
+      "sequence": 0,
+      "memory": {}
+    },
+    "cathedral-glass": {
+      "version": 1,
+      "rngVersion": 3,
+      "generator": "cathedral-glass",
+      "seed": 71519,
+      "palette": "study-ultraviolet-haze",
+      "params": {
+        "petals": 9,
+        "lead": 0.014,
+        "opening": 0.41
+      },
+      "locks": {},
+      "sequence": 0,
+      "memory": {}
+    },
+    "tidal-press": {
+      "version": 1,
+      "rngVersion": 3,
+      "generator": "tidal-press",
+      "seed": 71519,
+      "palette": "marine",
+      "params": {
+        "rows": 8,
+        "chop": 0.83,
+        "hatching": 6
+      },
+      "locks": {},
+      "sequence": 0,
+      "memory": {}
+    }
+  }
+}

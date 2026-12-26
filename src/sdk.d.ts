@@ -7,6 +7,7 @@ interface NumericParameter {
   step: number;
   help: string;
   continuous?: boolean;
+  legacyValue?: number;
 }
 interface GeneratorEntry {
   id: string;
@@ -22,3 +23,6 @@ interface GeneratorEntry {
 interface PreviewInput {
   generator:string; params:Record<string,number>; seed:number; colors:string[]; width:number; height:number;
 }
+
+declare var EntropyGenerators: GeneratorEntry[];
+declare var registerEntropyGenerators: (entries: GeneratorEntry[]) => void;

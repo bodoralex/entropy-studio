@@ -55,6 +55,30 @@ def check_competing_tabs(browser):
     finally:
         context.close()
 
+def check_future_snapshot(browser):
+    context = browser.new_context(offline=True)
+    try:
+        page = context.new_page()
+        page.goto(url)
+        set_seed(page, 285)
+        wait_for_seed(page, 285)
+        previous = page.evaluate('key=>localStorage.getItem(key)', key)
+        future = '{"kind":"entropy-studio","version":3,"unknown":"retain this"}'
+        page.evaluate("""([k,old,next])=>{
+            localStorage.setItem(k+'.previous',old);
+            localStorage.setItem(k,next);
+        }""", [key,previous,future])
+        page.reload()
+        expect(page.get_by_role('spinbutton', name='Seed', exact=True)).to_have_value('285')
+        set_seed(page, 419)
+        expect(page.locator('#storageStatus')).to_contain_text('separate autosave')
+        page.reload()
+        expect(page.get_by_role('spinbutton', name='Seed', exact=True)).to_have_value('419')
+        assert page.evaluate('k=>[localStorage.getItem(k),localStorage.getItem(k+".previous")]',key)==[future,previous]
+        print('PASS unreadable future snapshot preserved across fallback, edit and reload')
+    finally:
+        context.close()
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH','/usr/bin/chromium'), args=['--no-sandbox'])
     page = browser.new_page()
@@ -73,4 +97,5 @@ with sync_playwright() as pw:
         page.locator('#saveFile').click()
     assert json.loads(Path(download.value.path()).read_text())['artwork'] == json.loads(first)
     check_competing_tabs(browser)
+    check_future_snapshot(browser)
     browser.close()

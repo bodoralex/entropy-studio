@@ -1,22 +1,4 @@
 /** @param {GeneratorEntry[]} entries */
-function checkGeneratorRegistry(entries) {
-  const ids = new Set();
-  for (const entry of entries) {
-    if (!entry.id || ids.has(entry.id) || typeof entry.render !== 'function') {
-      throw new Error('Invalid generator: '+entry.id);
-    }
-    ids.add(entry.id);
-    const keys = new Set();
-    for (const p of entry.params) {
-      if (keys.has(p.key) || !p.key || ![p.min,p.max,p.step,p.value].every(Number.isFinite)
-        || p.min >= p.max || p.step <= 0 || p.value < p.min || p.value > p.max) {
-        throw new Error('Invalid parameter: '+entry.id+'/'+p.key);
-      }
-      keys.add(p.key);
-    }
-  }
-}
-/** @param {GeneratorEntry[]} entries */
 function startPreviewWorker(entries) {
   /** @param {MessageEvent<PreviewInput>} event */
   self.onmessage = event => {

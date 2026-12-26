@@ -64,6 +64,13 @@
       .lab-buttons button{font-size:12px;min-height:32px}.lab-chip{height:22px;display:flex;margin-bottom:6px;border-radius:3px;overflow:hidden}.lab-chip i{flex:1}
       .lab-palette{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:12px}
       .lab-stop{display:inline-flex;align-items:flex-end;gap:4px}.lab-stop input[type=color]{width:49px;padding:3px}.lab-color-actions{margin-top:10px}
+      .lab-gradient{margin:12px 0;padding:12px;border:1px solid #474842;border-radius:6px;max-width:100%}
+      .lab-gradient canvas{display:block;width:100%;height:28px;border-radius:4px;margin:10px 0}
+      .lab-gradient-row{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;margin:6px 0}
+      .lab-gradient-row input[type=color]{width:49px;padding:3px}
+      .lab-gradient-row input[type=number]{width:85px}
+      .lab-gradient-samples{display:flex;height:25px;border-radius:4px;overflow:hidden;margin:6px 0}
+      .lab-gradient-samples i{flex:1}
       .lab-palette button{text-align:left}.lab-preview{max-height:43vh;object-fit:contain;background:#101210;margin:14px 0}
       .lab-note{color:#c4c6bc;font-size:13px}.lab-links{margin:12px 0;display:grid;gap:4px}.lab-links button{text-align:left}
       @media(max-width:550px){.lab-heading,.lab-body{padding:12px}.lab-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.lab-buttons{gap:4px}.lab-buttons button{padding:4px}.lab-card .lab-buttons,.lab-headrow{padding:5px 5px 0}.lab-caption{margin:4px 5px}}
@@ -570,12 +577,20 @@
     chart.setAttribute('role','img');
     chart.setAttribute('aria-label','Relative luminance histogram, from dark to light');
     const summary=node('p',null,'lab-note');
-    panel.append(node('summary','Preview tones'),chart,summary);
+    const balance=node('output',null,'lab-note');
+    balance.style.display='block';
+    panel.append(node('summary','Preview tones'),chart,summary,balance);
     let canvas, measured;
     function update() {
       if (!panel.open || canvas===measured || !canvas) return;
       const ctx=canvas.getContext('2d');
-      const report=StudioColor.toneReport(ctx.getImageData(0,0,canvas.width,canvas.height).data);
+      const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+      const report=StudioColor.toneReport(pixels);
+      const center=StudioColor.balanceReport(pixels,canvas.width,canvas.height);
+      const axis=(value,negative,positive)=>Math.abs(value)<.0005 ? 'centered' :
+        (Math.abs(value)*100).toFixed(1)+'% '+(value<0?negative:positive);
+      balance.textContent=center ? 'Brightness center · '+axis(center.x,'left','right')+' · '+axis(center.y,'up','down') :
+        'Brightness center unavailable (no visible light).';
       measured=canvas;
       chart.hidden=!report;
       if (!report) {summary.textContent='No visible pixels.';return;}
@@ -595,12 +610,104 @@
     return {panel,reset() {
       canvas=measured=null;
       chart.hidden=true;
-      summary.textContent='Waiting for preview pixels.';
+      summary.textContent='Waiting for preview pixels.'; balance.textContent='';
     },painted(result) {
       canvas=result;
       if (canvas) update();
-      else {chart.hidden=true;summary.textContent='Preview tones unavailable.';}
+      else {chart.hidden=true;summary.textContent='Preview tones unavailable.';balance.textContent='';}
     }};
+  }
+
+  function gradientEditor(getDraft,apply,say) {
+    const panel=node('details',null,'lab-gradient');
+    const content=node('div');
+    panel.append(node('summary','Gradient editor'),content);
+    let stops=[],nextId=0;
+    function reset() {
+      stops=model().colors(getDraft()).map((color,i)=>({id:++nextId,position:i*25,color,
+        endpoint:i===0 || i===4}));
+    }
+    function open() {
+      content.replaceChildren();
+      if(!panel.open)return;
+      if(!stops.length)reset();
+      const ramp=node('canvas');
+      ramp.width=401; ramp.height=1;
+      ramp.setAttribute('role','img');
+      ramp.setAttribute('aria-label','OKLab gradient preview');
+      const samples=node('div',null,'lab-gradient-samples');
+      samples.setAttribute('role','img');
+      const rows=node('div');
+      const note=node('p','Move interior stops from 1–99%. Stops at the same position make a hard edge. The five sampled colors keep any locked swatches.','lab-note');
+      const add=button('Add stop',()=>{
+        const sorted=ordered();
+        let gap=-1,position=50;
+        for(let i=1;i<sorted.length;i++) {
+          const delta=sorted[i].position-sorted[i-1].position;
+          if(delta>gap){gap=delta;position=Math.max(1,Math.min(99,Math.round((sorted[i].position+sorted[i-1].position)/2)));}
+        }
+        stops.push({id:++nextId,position,color:StudioColor.gradientSampler(stops)(position),endpoint:false});
+        renderRows(nextId,'position');
+      });
+      const reload=button('Reset from current palette',()=>{reset();renderRows();reload.focus();});
+      const use=button('Use gradient colors',()=>{
+        if(getDraft().locks.palette)return;
+        apply(StudioColor.gradientPalette(stops));
+        say('Gradient sampled into five colors. Apply palette to use them on the canvas.');
+      },'lab-primary');
+      const actions=node('div',null,'lab-toolbar');
+      actions.append(add,reload,use);
+      content.append(note,ramp,samples,actions,rows);
+      function ordered(){return [...stops].sort((a,b)=>a.position-b.position || a.id-b.id);}
+      function paint(){
+        const sample=StudioColor.gradientSampler(stops), context=ramp.getContext('2d');
+        for(let i=0;i<ramp.width;i++){
+          context.fillStyle=sample(100*i/(ramp.width-1));
+          context.fillRect(i,0,1,1);
+        }
+        const draft=getDraft(), prior=model().colors(draft);
+        const colors=StudioColor.gradientPalette(stops).map((hex,i)=>
+          draft.locks.palette || draft.locks[model().colorLocks[i]] ? prior[i] : hex);
+        samples.replaceChildren(...colors.map(hex=>{const swatch=node('i');swatch.style.backgroundColor=hex;return swatch;}));
+        samples.setAttribute('aria-label','Five resulting swatches: '+colors.join(', '));
+        add.disabled=stops.length===16;
+        use.disabled=Boolean(draft.locks.palette) || model().colorLocks.every(k=>draft.locks[k]);
+      }
+      function renderRows(focusId,control) {
+        rows.replaceChildren();
+        for(const [index,stop] of ordered().entries()){
+          const row=node('div',null,'lab-gradient-row');
+          row.dataset.stop=String(stop.id);
+          const title=stop.endpoint?(stop.position===0?'Start':'End'):'Stop '+(index+1);
+          const color=input(stop.color,'color');
+          color.dataset.gradientControl='color';
+          color.oninput=()=>{stop.color=color.value;paint();};
+          const pos=input(String(stop.position),'number');
+          pos.min=stop.endpoint?String(stop.position):'1';pos.max=stop.endpoint?String(stop.position):'99';pos.step='1';
+          pos.dataset.gradientControl='position';
+          pos.disabled=stop.endpoint;
+          pos.onchange=()=>{
+            if(pos.value!=='' && Number.isInteger(Number(pos.value)))
+              stop.position=Math.max(1,Math.min(99,Number(pos.value)));
+            const focused=document.activeElement===pos;
+            renderRows(focused?stop.id:undefined,'position');
+          };
+          const remove=button('Remove',()=>{
+            stops=stops.filter(s=>s!==stop);renderRows();add.focus();
+          });
+          remove.disabled=stop.endpoint;
+          remove.setAttribute('aria-label','Remove '+title.toLowerCase());
+          row.append(field(title+' color',color),field(title+' position (%)',pos),remove);
+          rows.append(row);
+        }
+        paint();
+        if(focusId)rows.querySelector('[data-stop="'+focusId+'"] [data-gradient-control="'+control+'"]')?.focus();
+      }
+      renderRows();
+      panel.refresh=paint;
+    }
+    panel.ontoggle=open;
+    return {panel,refresh(){if(panel.open)panel.refresh?.();}};
   }
 
   function colors(body,state,use,say) {
@@ -642,6 +749,9 @@
       edits.append(stop);
       return picker;
     });
+    const gradient=gradientEditor(()=>draft,colors=>{
+      draft=model().setCustomColors(draft,colors);draw();
+    },say);
     const blend = button('Create OKLab gradient', () => {
       const stops = palette(draft).colors;
       draft = model().setCustomColors(draft,StudioColor.gradient(stops[0],stops[4]));
@@ -725,6 +835,7 @@
       const c = thumbnail(draft,768,undefined,undefined,tones.painted); c.className = 'lab-preview';
       preview.replaceChildren(c);
       desc.textContent = palette(draft).name + ' · ' + palette(draft).colors.join('  ');
+      gradient.refresh();
       drawList();
     }
     function drawList() {
@@ -746,7 +857,7 @@
       if (!list.children.length) list.append(node('p','No matches.','lab-note'));
     }
     search.oninput = category.onchange = drawList;
-    body.append(toolbar,recipe,preview,tones.panel,desc,custom,list); draw();
+    body.append(toolbar,recipe,preview,tones.panel,desc,custom,gradient.panel,list); draw();
   }
   function rng(seed) {
     let x = seed >>> 0;
@@ -809,6 +920,8 @@
     const strength = input('35','range'); strength.min=1; strength.max=100;
     const strengthLabel = field('Mutation · 35%',strength);
     strength.oninput = () => strengthLabel.firstChild.textContent = 'Mutation · '+strength.value+'%';
+    const skipFlat=input('','checkbox');
+    skipFlat.title='Reject flat previews. Up to four tries per requested child; fewer results are possible.';
     const goal = select([['contrast','Contrast'],['color','Color saturation'],['detail','Horizontal edge energy']],'contrast');
     const toolbar = node('div',null,'lab-toolbar');
     const grid = node('div',null,'lab-grid');
@@ -827,23 +940,34 @@
       const choices = [...selected];
       if (!choices.length) {say('Select at least one parent.'); return;}
       const r = rng((state.seed ^ Math.imul(populations.length,2654435761) ^ Math.imul(index+1,3266489917)) >>> 0);
-      const children = [], pairs = [];
-      while(children.length < Number(size.value)) {
+      const make=()=>{
         const a = choices[Math.floor(r()*choices.length)];
         const others = choices.filter(i => i !== a);
         const b = others.length ? others[Math.floor(r()*others.length)] : a;
-        pairs.push(a===b ? [a] : [a,b]);
-        children.push(offspring(parent.items[a],parent.items[b],Number(strength.value)/100,r));
+        return {pair:a===b ? [a] : [a,b],child:offspring(parent.items[a],parent.items[b],Number(strength.value)/100,r)};
+      };
+      let result;
+      try {
+        result=StudioColor.boundedCandidates(Number(size.value),make,entry=>{
+          if(!skipFlat.checked)return true;
+          const canvas=renderThumbnail(entry.child,128);
+          return StudioColor.nonFlat(canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data);
+        },skipFlat.checked?4:1);
+      } catch(error) {say('Candidate preview failed: '+error.message);return;}
+      if(!result.items.length) {
+        say('No detailed children in '+result.attempts+' attempts. The current generation is unchanged. Turn off Skip flat previews or select other parents.');
+        return;
       }
-      populations.push({parent:index,parents:choices,pairs,items:children});
+      populations.push({parent:index,parents:choices,pairs:result.items.map(x=>x.pair),items:result.items.map(x=>x.child)});
       index=populations.length-1; selected=new Set([0]); draw(); persist();
+      if(skipFlat.checked)say(result.items.length+' of '+size.value+' children accepted · '+result.rejected+' skipped in '+result.attempts+' attempts.');
     }
     const breedBtn = button('Next generation',breed,'lab-primary');
     const auto = button('Automatic selection',() => {
       selected = new Set(canvases.map((c,i) => [i,evaluate(c,goal.value)]).sort((a,b)=>b[1]-a[1]).slice(0,2).map(p=>p[0]));
       breed();
     });
-    toolbar.append(field('Population',size),strengthLabel,breedBtn,field('Selection goal',goal),auto);
+    toolbar.append(field('Population',size),strengthLabel,breedBtn,field('Selection goal',goal),auto,field('Skip flat previews',skipFlat));
     const label = node('h3');
     body.append(toolbar,label,grid,history);
     if (!populations.length) {

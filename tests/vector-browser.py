@@ -11,6 +11,7 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or which('chromium'), args=['--no-sandbox'])
     page = browser.new_page(viewport={"width": 800, "height": 520})
     page.set_content('<canvas width="192" height="128"></canvas>')
+    page.add_script_tag(path=str(root / 'src/boot.js'))
     page.add_script_tag(path=str(root / 'src/vectors.js'))
     start = perf_counter()
     results = page.evaluate("""() => {

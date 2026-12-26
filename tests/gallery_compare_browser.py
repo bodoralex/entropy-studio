@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     canvas = page.get_by_role('img', name='Comparison of Landscape and Portrait')
     expect(canvas).to_be_visible()
     stored = page.evaluate("JSON.parse(localStorage.getItem('entropy.studio.gallery.v1'))")
-    assert [item['aspectRatio'] for item in stored] == [9/16, 1.5]
+    assert [item['aspectRatio'] for item in stored] == [9/16, 16/9]
     assert stored[0]['state']['seed'] == 821
 
     # Compare every output pixel against each complete side at the same zoom.

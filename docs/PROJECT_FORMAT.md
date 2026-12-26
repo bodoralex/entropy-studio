@@ -16,6 +16,8 @@ A hordozható dokumentum UTF-8 JSON. A fájl a jelenlegi kompozíciót és a meg
 
 A beolvasó a hiányzó paramétereknél az adott séma alapértékét alkalmazza. Az ismeretlen paramétereket elhagyja. Hibás verzió, ismeretlen aktív generátor vagy paletta, érvénytelen szám, aktuális tartományon kívüli érték és UTF-8 kódolással 1 MiB-nál nagyobb kompozíciószöveg hibát ad. A v0 fejlesztői tesztformátum a world és settings mezőket használta. A beolvasás ezt generator és params alakra migrálja.
 
+A négy pályasűrűséget használó világban a hiányzó `params.orbitDetail` értéke importkor 0. Ez a v47-es pályaszámítást adja a tárolt világbeállításokban, a gráfban és az idővonalon is. A pozitív értékek felbontásfüggő számítást választanak. Új művek és gyári presetek alapértéke 100. A Dune Light hiányzó `grain` értéke importkor 100, új műnél 20.
+
 ## Lakatok és visszajátszás
 
 A globális Random csak olyan másik generátort választhat, amely valamennyi jelenleg zárolt paraméter értékét pontosan képes megjeleníteni. Ha nincs ilyen, az aktuális generátor marad kiválasztva. A zárolt paletta, seed és generátor érintetlen marad. A színenkénti lakat őrzi az adott helyen lévő színt a katalógus, Random, preset, procedurális paletta és képes színkinyerés használata közben. A vegyes eredmény saját palettaként mentődik. A korábbi fájlokban a hiányzó kulcsok feloldott színeket jelentenek. Kézi generátorváltásnál a rendszer külön menti az elhagyott generátor beállításait.
@@ -45,3 +47,7 @@ A Megnyitás először mindhárom részt ellenőrzi. Hibás gráf, idővonal vag
 Palette exchange v2 stores exactly five ordered `swatches`, each with a six-digit `hex` color and a single-line `name` (up to 80 UTF-16 code units). Legacy v1 `colors` arrays import with empty names. Artwork accepts the optional five-element `colorNames` array. Existing projects open with unnamed swatches. Palette imports retain locked swatches and reject invalid files before applying any changes.
 
 Artwork records the numeric random stream version in `rngVersion`. Missing values in older artwork select version 1. Version 1 uses the existing Mulberry32 stream for model randomization and procedural palette draws. Its integer samples are the returned values multiplied by 2³². Unsupported versions are rejected on import. Renderer-specific noise and Evolution's parent-selection stream retain their own algorithms.
+
+A Mycelium Flow hiányzó `params.threadDetail` értéke betöltéskor 0, ezzel a v51 képe változatlan marad. Az új képek és mindhárom gyári preset alapértéke 100. A beállítás a világ memóriájában, a gráfban és az idővonalon is érvényes. A fájlformátum verziója változatlan.
+
+A migráció a beolvasott adatokból új állapotot készít. Az első sikeres módosításkor a korábbi érvényes szöveg változtatás nélkül kerül a biztonsági mentésbe. Ha a másolat vagy a fő mentés írása megszakad, a fő kulcsból újraindítható a migráció. Az alkalmazás a teljes, de nem támogatott JSON-dokumentumot a fő és az előző mentés helyén is védi, ilyenkor az új szerkesztés külön kulcsot kap. A szintaktikailag sérült JSON továbbra is javítható az utolsó érvényes példányból. Tárhelyhiba esetén a Save project gombbal hordozható fájl tölthető le.

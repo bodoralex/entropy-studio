@@ -131,6 +131,11 @@ with sync_playwright() as pw:
         upload(target,{**project,'animation':{'version':9}})
         expect(target.locator('#notice')).to_contain_text('Could not')
         assert download(target)==project
+        art=project['artwork']
+        key=next(iter(art['params']))
+        upload(target,{**project,'artwork':{**art,'params':{**art['params'],key:None}}})
+        expect(target.locator('#notice')).to_contain_text(art['generator']+'.params.'+key)
+        assert download(target)==project
         target.locator('#file').set_input_files({
             'name':'large.entropy', 'mimeType':'application/json', 'buffer':b' ' * (4 * 1024 * 1024 + 1)
         })
@@ -144,10 +149,18 @@ with sync_playwright() as pw:
         clean.goto(url)
         fixture = Path(__file__).with_name('fixtures') / 'catalog-artworks-v1.json'
         artworks = json.loads(fixture.read_text())['artworks']
+        artworks.update(json.loads(fixture.with_name('catalog-additions-v3.json').read_text())['artworks'])
         for generator, artwork in artworks.items():
             upload(clean, artwork, generator + '.entropy')
             clean.wait_for_function("""id => StudioAutosave.read(localStorage)?.project.generator === id""",
                                     arg=generator)
-            assert clean.evaluate('StudioAutosave.read(localStorage).project') == artwork, generator
+            expected = {**artwork, 'params': dict(artwork['params'])}
+            if generator == 'mycelial-flow':
+                expected['params']['threadDetail'] = 0
+            if generator == 'dune-light':
+                expected['params']['grain'] = 100
+            if generator in ('rossler-coil','ikeda-knot','henon-fold','dejong-smoke'):
+                expected['params']['orbitDetail'] = 0
+            assert clean.evaluate('StudioAutosave.read(localStorage).project') == expected, generator
         assert download(clean)['artwork'] == artwork
         print(f'PASS {len(artworks)} versioned catalog artworks through offline file import and autosave')

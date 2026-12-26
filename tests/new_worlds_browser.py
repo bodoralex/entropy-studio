@@ -83,5 +83,52 @@ with sync_playwright() as pw:
                     ref.width,ref.height,state.params,state.seed,StudioModel.colors(state));
                 return art.toDataURL()===ref.toDataURL();
             }""",arg=state)
+        page.locator('#advanced').click()
+        orbits = ['rossler-coil', 'henon-fold', 'ikeda-knot', 'dejong-smoke']
+        grids = orbits + ['mycelial-flow', 'gray-scott', 'turing-activator', 'brusselator-cells',
+                          'excitable-waves', 'snowflake-front', 'dendritic-front']
+        for world in grids:
+            if world in orbits or world=='mycelial-flow':
+                page.locator('#world select').select_option(world)
+                label = 'Thread detail' if world=='mycelial-flow' else 'Orbit detail'
+                detail = page.get_by_role('slider', name=label, exact=True)
+                expect(detail).to_have_value('100')
+                detail.press('Home')
+                page.wait_for_function("""id => {
+                    const state = StudioAutosave.read(localStorage).project;
+                    const key = id==='mycelial-flow' ? 'threadDetail' : 'orbitDetail';
+                    return state.generator === id && state.params[key] === 0;
+                }""", arg=world)
+                page.locator('#undo').click()
+                expect(detail).to_have_value('100')
+            page.evaluate("""async id => {
+                const g = EntropyGenerators.find(g => g.id === id);
+                const canvas = document.createElement('canvas');
+                const width = canvas.width = 480, height = canvas.height = 288;
+                const ctx = canvas.getContext('2d');
+                const cases = StudioModel.presets(id).map(p => p.state);
+                const spec=g.params.find(p=>p.key==='zoom'||p.key==='scale');
+                for (const [seed,zoom] of [[333,spec.min],[4294967295,spec.max]])
+                    cases.push(StudioModel.setParam(StudioModel.setSeed(cases[0],seed),spec.key,zoom));
+                for (const state of cases) {
+                    const {params,seed} = state;
+                    const colors = StudioModel.colors(state);
+                    g.render(ctx,width,height,params,seed,colors);
+                    const reference = canvas.toDataURL();
+                    const paint = g.prepareRaster(params,seed,colors);
+                    ctx.clearRect(0,0,width,height);
+                    for (let y=0;y<height;y+=31)
+                        paint(ctx,width,height,0,y,width,Math.min(31,height-y));
+                    if (canvas.toDataURL() !== reference) throw Error(id+' strip mismatch at '+seed);
+                    const bitmap = await new Promise((resolve,reject) => {
+                        dispatchStudioPreview({generator:id,params,seed,colors,width,height},
+                            resolve, () => reject(Error(id+' worker failed')));
+                    });
+                    ctx.drawImage(bitmap,0,0);
+                    bitmap.close();
+                    if (canvas.toDataURL() !== reference) throw Error(id+' worker mismatch at '+seed);
+                }
+            }""", world)
+        print('PASS 55 grid renders across main thread, preview workers and 31-row strips')
         assert not errors, errors
         print('PASS 22 distinct offline Chromium renders, reaction-diffusion and fractal presets, preview and save')

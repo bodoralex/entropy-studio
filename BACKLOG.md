@@ -1,5 +1,49 @@
 # Fejlesztési backlog
 
+2026. december 26. X08 és X10 bővítése elkészült. Keverés körönként, visszajátszható sorrend, nagyítható előnézet. A változatos világok fájlmérete eltérhet a mintavétel becslésétől. A P10 és D06 továbbra is részleges.
+
+2026. december 26. F09 frissítve. D06 részleges, 237 / 1000 preset, 79 / 100 világ. A katalógus céljához 21 világ, 763 preset és 90 paletta hiányzik. A 30 korábban ellenőrzött P0 változatlan.
+
+2026. december 23. P10 160/250. A további 90 paletta nyitott. A 30 új színkészlet kontaktlapja, duplikátumszűrése és katalógusverziója ellenőrzött.
+
+2026. december 23. P08 ellenőrzött. A szűrés alapból kikapcsolt, az eredeti mű és a lakatok megmaradnak elutasításkor.
+
+2026. december 23. P03, P09 ellenőrzött. P08 következő; nincs nyitott P0.
+
+2026. december 20. F03 és F10 ellenőrzött. A 30 P0 sor közül nincs nyitott. A P1 feladatok és a natív hardveres mérések külön folytatódnak.
+
+2026. december 20. Q01, Q04, Q06 és Q10 ellenőrizve. Két nyitott P0, F03 és F10.
+
+2026. december 20. X03 és X06 igazolt. Hat P0 maradt nyitva.
+
+2026. december 18. X01 és X07 Chromiumban ellenőrzött. A táblázatban 8 nyitott P0 maradt. Az X03 a kompozíció különböző arányú megjelenítésére vonatkozik.
+
+2026. december 18. QoL-02 ellenőrizve, ezzel a Page mindhárom QoL feladata elkészült. A repó táblázatában 10 P0 nyitott.
+
+2026. december 16. A közvetlen képszám-emelés variációs alapmódja javítva. X02 és X04 újraellenőrizve. A görgetés közben látható méretjelzés és a 16∶9 alapérték kész. 10 nyitott P0.
+
+2026. december 16. A Page QoL-01 feladata ellenőrizve. A sorsolási készlet a kötegre és a paletta RND gombjára is érvényes. QoL-02 nyitott. A repó táblázatában 10 nyitott P0 maradt.
+
+2026. december 16. A Page QoL-03 feladata Chromiumban ellenőrzött. Az egyedi exportreceptek és a gyorsindítás elkészült. A repó saját táblázatában 10 P0 nyitott.
+
+2026. december 16. X08 és X10 Chromiumban ellenőrzött. Az ismételt sorozat és az újratöltés utáni helyreállítás dekódolt képekkel igazolt. 10 P0 maradt nyitva.
+
+2026. december 16. F01 és F06 teljesült. A hibás modul elutasítása, a félbeszakított migráció és a nem támogatott dokumentum megőrzése tesztelve. 12 P0 nyitott, következő az F03.
+
+2026. december 16. B15 audit lezárva. A Mycelium Flow folyamatos pályát kapott, a hat diszkrét szimuláció léptéke és növekedése változatlan. Az F01 következik. A nyitott P0 tételek száma 14.
+
+2026. december 14. X05 ellenőrizve. A táblázatban 14 P0 maradt nyitva. Az X10 a munkamenetek közötti sorhelyreállításra vonatkozik, ez külön feladat.
+
+2026. december 14. X02 és X04 elkészült. F04 ellenőrizve két régi és egy jövőbeli fájllal. A BACKLOG táblázataiban 15 P0 maradt nyitva.
+
+2026. december 13. B12 és B14 lezárva, a négy pályasűrűségi világ ellenőrizve. B15 továbbra is nyitott a Mycelium Flow, a négy reakció-diffúziós és a két kristályosodási világ részletes vizsgálatáig.
+
+2026. december 6. B13 elkészült. A felhasználó 0–100 között állíthatja a Dune Light szemcsézettségét. B12 és B14 nyitva.
+
+2026. december 6. Elkészült a fő palettaválasztó RND gombja.
+
+2026. december 6. A Full random köteg az első képtől kezdve sorsolja a világot, palettát, seedet és paramétereket a lakatok szerint. A 100 random 4K PNGs előbeállítás 100 darab 3840 × 2160-as PNG-t készít egy közvetlenül lemezre írt ZIP-be. A manifest képenként megőrzi a projektet.
+
 B10 javítva: sérült címke vagy gyűjtemény mellett a galéria tovább használható.
 
 A B09 tesztkörnyezeti hiba javítva. Az offline telepítés és a hiányos SwiftShader-gyorsítótár helyreállítása ellenőrzött (TESTING.md).
@@ -12,31 +56,31 @@ P0 az adatbiztonságot vagy a fő alkotási útvonalat érinti, P1 mérföldkő-
 
 | Azonosító | Feladat | Prioritás | Állapot | Függőség | Elfogadás | Kötelező ellenőrzés |
 |---|---|---|---|---|---|---|
-| <a id="f01"></a>F01 | Generátorszerződés ellenőrző | P0 | Nyitott | — | Dupla azonosítót, hiányzó rajzolót és hibás paraméterhatárt regisztráláskor jelez. | Három hibás modult és egy érvényeset tölts be. |
+| <a id="f01"></a>F01 | Generátorszerződés ellenőrző | P0 | Ellenőrzött | — | Dupla azonosítót, hiányzó rajzolót és hibás paraméterhatárt regisztráláskor jelez. | Három hibás modult és egy érvényeset tölts be. |
 | <a id="f02"></a>F02 | Véletlenforrás verziózása | P0 | Node, Chromium főszál és worker ellenőrzött | — | Eltett seedsorozat minden támogatott futtatóban azonos mintákat ad. | Hasonlíts össze 32 rögzített kimenetet. |
-| <a id="f03"></a>F03 | Sémavezérelt normalizálás | P0 | Nyitott | — | Az egész, lebegő, enum és log skála sérült adatai mezőszintű hibát kapnak. | Próbáld a határokat, nullát, NaN-t és ismeretlen enumot. |
-| <a id="f04"></a>F04 | Projektformátum verziózása | P0 | Nyitott | — | Olvasható az aktuális és az előző verzió, újabb verziónál az eredeti adat megmarad. | Két régi és egy jövőbeli fixture importja. |
+| <a id="f03"></a>F03 | Sémavezérelt normalizálás | P0 | Ellenőrzött | — | Az egész, lebegő, enum és log skála sérült adatai mezőszintű hibát kapnak. | Próbáld a határokat, nullát, NaN-t és ismeretlen enumot. |
+| <a id="f04"></a>F04 | Projektformátum verziózása | P0 | Node-ban ellenőrzött | — | Olvasható az aktuális és az előző verzió, újabb verziónál az eredeti adat megmarad. | Két régi és egy jövőbeli fixture importja. |
 | <a id="f05"></a>F05 | Dokumentumméret-korlát | P0 | Ellenőrzött | — | A túl nagy projekt olvasás előtt érthető hibát ad. | Próbálj határ alatti és feletti blobot. |
-| <a id="f06"></a>F06 | Adatbiztos migráció | P0 | Nyitott | — | A migráció másolaton fut, hiba esetén az eredeti bájtok megmaradnak. | Félbeszakított migrációból visszaállítás. |
+| <a id="f06"></a>F06 | Adatbiztos migráció | P0 | Ellenőrzött | — | A migráció másolaton fut, hiba esetén az eredeti bájtok megmaradnak. | Félbeszakított migrációból visszaállítás. |
 | <a id="f07"></a>F07 | Tiszta offline build | P0 | Két izolált forrásmásolatból ellenőrzött | — | Üres kimeneti mappából újra előáll a kiadás hálózat nélkül. | Tiltsd a hálózatot, hasonlíts össze két buildet. |
-| <a id="f08"></a>F08 | Projektállapot-invariánsok | P0 | Nyitott | — | A szerkesztési parancsok után minden hivatkozás élő objektumra mutat. | Futtass 1000 kevert parancsot rögzített seeddel. |
-| <a id="f09"></a>F09 | Generátor-fixture készlet | P0 | 71 verziózott alapkonfigurációval ellenőrzött | — | A katalógus minden tagjához verziózott alapkonfiguráció tartozik. | Katalógus és fixture-kulcsok halmazegyezése. |
-| <a id="f10"></a>F10 | Függőségjegyzék | P0 | Nyitott | — | Minden csomagolt komponens verziója, eredete és licence visszakereshető. | Hasonlítsd össze az elkészült csomagot a jegyzékkel. |
+| <a id="f08"></a>F08 | Projektállapot-invariánsok | P0 | 1000 seedelt paranccsal ellenőrzött | — | A szerkesztési parancsok után minden hivatkozás élő objektumra mutat. | Futtass 1000 kevert parancsot rögzített seeddel. |
+| <a id="f09"></a>F09 | Generátor-fixture készlet | P0 | 79 verziózott alapkonfigurációval ellenőrzött | — | A katalógus minden tagjához verziózott alapkonfiguráció tartozik. | Katalógus és fixture-kulcsok halmazegyezése. |
+| <a id="f10"></a>F10 | Függőségjegyzék | P0 | Ellenőrzött | — | Minden csomagolt komponens verziója, eredete és licence visszakereshető. | Hasonlítsd össze az elkészült csomagot a jegyzékkel. |
 
 ## M1 · Gyors alkotás
 
 | Azonosító | Feladat | Prioritás | Állapot | Függőség | Elfogadás | Kötelező ellenőrzés |
 |---|---|---|---|---|---|---|
-| <a id="q01"></a>Q01 | Folyamatos paraméterszerkesztés | P0 | Nyitott | F01 | Húzás alatt látni az előnézetet és egy húzás egy előzménybejegyzés. | Egy húzás, undo, redo és kép-összevetés. |
+| <a id="q01"></a>Q01 | Folyamatos paraméterszerkesztés | P0 | Ellenőrzött | F01 | Húzás alatt látni az előnézetet és egy húzás egy előzménybejegyzés. | Egy húzás, undo, redo és kép-összevetés. |
 | <a id="q02"></a>Q02 | Pontos értékbevitel | P0 | Chromiumban ellenőrzött | F01 | Számmezővel elérhető a teljes megengedett tartomány és működik az Enter, Escape. | Szélsőérték és félbehagyott beírás böngészőteszt. |
 | <a id="q03"></a>Q03 | Visszaállítás mezőnként | P0 | Chromiumban ellenőrzött | F01 | Egyetlen mező alapértékre tehető szomszédos változtatások megtartásával. | Módosíts három mezőt, állítsd vissza a középsőt. |
-| <a id="q04"></a>Q04 | Randomizálás zárolásokkal | P0 | Nyitott | F01 | Vegyes lakatok mellett az érintett értékek bitazonosak maradnak. | Ellenőrizd a generátor-, seed-, szín- és számlakat 100 kombinációját. |
+| <a id="q04"></a>Q04 | Randomizálás zárolásokkal | P0 | Ellenőrzött | F01 | Vegyes lakatok mellett az érintett értékek bitazonosak maradnak. | Ellenőrizd a generátor-, seed-, szín- és számlakat 100 kombinációját. |
 | <a id="q05"></a>Q05 | Világváltás védett paraméterrel | P0 | Ellenőrzött | F01 | Ütköző paramétersémánál ismert és megőrzött a rögzített érték jelentése. | Válts két eltérő paramétersémájú világ között oda-vissza. |
-| <a id="q06"></a>Q06 | Finom mutáció | P0 | Nyitott | F01 | A felület állítható erejű variációt ad a működő tartományon belül. | Három erősségre mérj eloszlást a normalizált változáson. |
+| <a id="q06"></a>Q06 | Finom mutáció | P0 | Ellenőrzött | F01 | A felület állítható erejű variációt ad a működő tartományon belül. | Három erősségre mérj eloszlást a normalizált változáson. |
 | <a id="q07"></a>Q07 | Célzott véletlenítés | P0 | Ellenőrzött | F01 | Szín-, geometria- és kompozíciómódban csak a kijelölt csoport változik. | Teljes projektkülönbség ellenőrzése mindhárom módban. |
 | <a id="q08"></a>Q08 | Presetvizuális böngésző | P0 | Chromiumban ellenőrzött | F01 | A név, kategória és reprodukálható bélyegkép alapján betölthető egy összeállítás. | Keresés, választás és betöltött konfiguráció összevetése. |
 | <a id="q09"></a>Q09 | Projekt biztonsági másolata | P0 | Chromiumban ellenőrzött | F01 | Helyi fájl letölthető és üres munkamenetben azonos képet állít helyre. Beolvasás közben végzett szerkesztés megmarad. | Letöltés, tároló ürítése, újraimport és szerkesztés késleltetett beolvasás közben. |
-| <a id="q10"></a>Q10 | Magyar kezelőfelület szűk kijelzőn | P0 | Nyitott | F01 | A Random, a vászon és a mentés 360 px széles nézetben elérhető. | Billentyűzetes és érintéses bejárás 360 és 768 px mellett. |
+| <a id="q10"></a>Q10 | Angol kezelőfelület szűk kijelzőn | P0 | Ellenőrzött | F01 | A Random, a vászon és a mentés 360 px széles nézetben elérhető. | Billentyűzetes és érintéses bejárás 360 és 768 px mellett. |
 
 ## M2 · Színek és képelemzés
 
@@ -44,14 +88,14 @@ P0 az adatbiztonságot vagy a fő alkotási útvonalat érinti, P1 mérföldkő-
 |---|---|---|---|---|---|---|
 | <a id="p01"></a>P01 | OKLab színkeverés | P1 | Chromiumban ellenőrzött | F03 | Két végpont között perceptuális átmenet választható. | Ismert RGB-végpontok oda-vissza konverziója. |
 | <a id="p02"></a>P02 | OKLCH gamutkezelés | P1 | Rámpán és Chromiumban ellenőrzött, a telített kék B11 regressziójával | F03 | Gamuton kívüli szín megjeleníthető a tónus folytonosságával. | Telítettségi rámpán mérj kiugrásokat. |
-| <a id="p03"></a>P03 | Gradiensszerkesztő | P1 | Nyitott | F03 | Megállók felvehetők, törölhetők és mozgathatók stabil sorrenddel. | Azonos pozíciójú megállók és végpontok vizsgálata. |
+| <a id="p03"></a>P03 | Gradiensszerkesztő | P1 | Modellben és Chromiumban ellenőrzött | F03 | Megállók felvehetők, törölhetők és mozgathatók stabil sorrenddel. | Azonos pozíciójú megállók és végpontok vizsgálata. |
 | <a id="p04"></a>P04 | Harmóniakerék | P1 | Modellben és Chromiumban ellenőrzött | F03 | Analóg, triád és tetrád készlet szögei a megadott alapszínt követik. | Mérd az árnyalatszögeket körbefordulásnál. |
 | <a id="p05"></a>P05 | Palettakinyerés képből | P1 | Chromiumban ellenőrzött | F03 | Helyi képből gyakori árnyalatok menthetők, átlátszó pixelek kihagyásával. | Ismert színarányú áttetsző fixture. |
 | <a id="p06"></a>P06 | Paletta-csereformátum | P1 | Unicode fájlpróbával ellenőrzött | F03 | Az elnevezett színek és sorrendjük exportálhatók és visszatölthetők. | Nem ASCII névvel végzett fájl round-trip. |
 | <a id="p07"></a>P07 | Kontrasztjelentés | P1 | Modellben és Chromiumban ellenőrzött | F03 | Az előnézet hisztogramja mellé tónusterjedelem és átlag számolható. | Egyszínű, rámpa és kétszínű tesztkép. |
-| <a id="p08"></a>P08 | Egyhangú jelöltek szűrése | P1 | Nyitott | F03 | Választható szűrő véges újrapróbálkozás mellett elveti a konstans képet. | Üres és részletes jelöltsor, ellenőrzött próbálkozásszámmal. |
-| <a id="p09"></a>P09 | Képi egyensúly metrikája | P1 | Nyitott | F03 | A képközépponthoz mért súlypont aszimmetriát jelez. | Tükrözésnél ellenkező vízszintes előjel. |
-| <a id="p10"></a>P10 | Palettakatalógus gondozása | P1 | 130 / 250, keresés és családszűrés elérhető | F03 | 250 névvel és kategóriával ellátott, áttekintett paletta kereshető. | Duplikátumszűrés és kiválasztott világokon kontaktlapos bírálat. |
+| <a id="p08"></a>P08 | Egyhangú jelöltek szűrése | P1 | Modellben és Chromiumban ellenőrzött | F03 | Választható szűrő véges újrapróbálkozás mellett elveti a konstans képet. | Üres és részletes jelöltsor, ellenőrzött próbálkozásszámmal. |
+| <a id="p09"></a>P09 | Képi egyensúly metrikája | P1 | Modellben és Chromiumban ellenőrzött | F03 | A képközépponthoz mért súlypont aszimmetriát jelez. | Tükrözésnél ellenkező vízszintes előjel. |
+| <a id="p10"></a>P10 | Palettakatalógus gondozása | P1 | 160 / 250, keresés, családszűrés és 30 új kontaktlapos paletta ellenőrzött | F03 | 250 névvel és kategóriával ellátott, áttekintett paletta kereshető. | Duplikátumszűrés és kiválasztott világokon kontaktlapos bírálat. |
 
 ## M2 · Rétegezés
 
@@ -87,16 +131,16 @@ P0 az adatbiztonságot vagy a fő alkotási útvonalat érinti, P1 mérföldkő-
 
 | Azonosító | Feladat | Prioritás | Állapot | Függőség | Elfogadás | Kötelező ellenőrzés |
 |---|---|---|---|---|---|---|
-| <a id="x01"></a>X01 | PNG-export hitelesítése | P0 | Nyitott | F04 | Az export megőrzi a méretet, képarányt és átlátszóságot. | PNG dekódolás és sarokpixelek vizsgálata. |
-| <a id="x02"></a>X02 | JPEG és WebP minőség | P0 | Nyitott | F04 | A minőség befolyásolja a méretet, a valódi MIME látható. | Két minőség és kódolószignatúra formátumonként. |
-| <a id="x03"></a>X03 | Álló és panoráma képarány | P0 | Nyitott | F04 | Azonos kompozícióhoz explicit vágás vagy illesztés választható. | Négy képarányon geometriai referencia. |
-| <a id="x04"></a>X04 | Nagy export erőforrásbecslése | P0 | Nyitott | F04 | A méretfoglalás előtt megjelenik az érvényes átlépési korlát. | Határ alatti és feletti méret tesztje. |
-| <a id="x05"></a>X05 | Exportmegszakítás | P0 | Nyitott | F04 | Folyamatban lévő munka állapota és megszakítása elérhető. | Megszakítás félúton, majd rögtön új export. |
-| <a id="x06"></a>X06 | 8K mérethitelesítés | P0 | Nyitott | F04 | 7680×4320 képponttal készül állomány a deklarált világokhoz. | Dekódolt PNG méret, mért memória és idő. |
-| <a id="x07"></a>X07 | SVG-kimenet rajzolt világokhoz | P0 | Nyitott | F04 | Exportált vektor megőrzi az útvonalakat és a viewBoxot. | SVG visszaraszterizálása két méretben. |
-| <a id="x08"></a>X08 | Sorozat vetőmagokkal | P0 | Nyitott | F04 | Megadott induló seed és szekvencia visszajátszható. | Két tízképes sorozat manifestje és pixelhash-e. |
+| <a id="x01"></a>X01 | PNG-export hitelesítése | P0 | Chromiumban ellenőrzött | F04 | Az export megőrzi a méretet, képarányt és átlátszóságot. | PNG dekódolás és sarokpixelek vizsgálata. |
+| <a id="x02"></a>X02 | JPEG és WebP minőség | P0 | Chromiumban ellenőrzött | F04 | A minőség befolyásolja a méretet, a valódi MIME látható. | Két minőség és kódolószignatúra formátumonként. |
+| <a id="x03"></a>X03 | Álló és panoráma képarány | P0 | Ellenőrzött | F04 | Azonos kompozícióhoz explicit vágás vagy illesztés választható. | Négy képarányon geometriai referencia. |
+| <a id="x04"></a>X04 | Nagy export erőforrásbecslése | P0 | Chromiumban ellenőrzött | F04 | A méretfoglalás előtt megjelenik az érvényes átlépési korlát. | Határ alatti és feletti méret tesztje. |
+| <a id="x05"></a>X05 | Exportmegszakítás | P0 | Chromiumban ellenőrzött | F04 | Folyamatban lévő munka állapota és megszakítása elérhető. | Megszakítás félúton, majd rögtön új export. |
+| <a id="x06"></a>X06 | 8K mérethitelesítés | P0 | Ellenőrzött | F04 | 7680×4320 képponttal készül állomány a deklarált világokhoz. | Dekódolt PNG méret, mért memória és idő. |
+| <a id="x07"></a>X07 | SVG-kimenet rajzolt világokhoz | P0 | Chromiumban ellenőrzött | F04 | Exportált vektor megőrzi az útvonalakat és a viewBoxot. | SVG visszaraszterizálása két méretben. |
+| <a id="x08"></a>X08 | Sorozat vetőmagokkal | P0 | Keverés és visszajátszás 79 világon ellenőrzött | F04 | Megadott induló seed és szekvencia visszajátszható. | Két tízképes sorozat manifestje és pixelhash-e. |
 | <a id="x09"></a>X09 | ZIP-csomagolás | P0 | Chromiumban ellenőrzött | F04 | A sorozat fájlnevei ütközésmentesek és manifest kapcsolódik hozzájuk. | Kicsomagolt archívum CRC-, név- és darabszámvizsgálata. |
-| <a id="x10"></a>X10 | Exportsor helyreállítása | P0 | Nyitott | F04 | Félbeszakított sorból ismert a kész és a még hiányzó tételek listája. | Újratöltés közvetlenül egy sikeres tétel után. |
+| <a id="x10"></a>X10 | Exportsor helyreállítása | P0 | Chromiumban ellenőrzött | F04 | Félbeszakított sorból ismert a kész és a még hiányzó tételek listája. | Újratöltés közvetlenül egy sikeres tétel után. |
 
 ## M2 · Helyi galéria
 
@@ -204,7 +248,7 @@ A Synthwave / Outrun világ három kész kompozíciója és a 60 FPS-es animáci
 | <a id="d03"></a>D03 | SDK példa node | P2 | Nyitott | F01 | Példacsomópont sémával és porttípusokkal bővíti a gráfot. | A példához sikeres kötés és típushiba. |
 | <a id="d04"></a>D04 | Shader hibanapló | P2 | Nyitott | F01 | Sorszámozott fordítási hiba mellett megmarad az utolsó jó kép. | Szándékos szintaktikai hiba és javítás. |
 | <a id="d05"></a>D05 | Shader erőforráskeret | P2 | Nyitott | F01 | Beállított korlát felett leállítható a render és újratölthető az állapot. | Véges, költséges fixture és műveletmegszakítás. |
-| <a id="d06"></a>D06 | Presetgondozás | P2 | Nyitott | F01 | 1000 címkézett, kézzel áttekintett összeállítás reprodukálható. | Duplumkeresés, kontaktlapos bírálat és migráció. |
+| <a id="d06"></a>D06 | Presetgondozás | P2 | Részleges, 237 / 1000, legutóbb 24 ellenőrzött új preset | F01 | 1000 címkézett, kézzel áttekintett összeállítás reprodukálható. | Duplumkeresés, kontaktlapos bírálat és migráció. |
 | <a id="d07"></a>D07 | Effektkatalógus lefedettsége | P2 | Nyitott | F01 | 60 különböző hatás paraméterei, korlátai és példái elérhetők. | Egyedi referenciafixture minden effektcsaládra. |
 | <a id="d08"></a>D08 | Hosszú munkamenet mérése | P2 | Nyitott | F01 | Megkülönböztethető a stabil cache-méret és a folyamatos növekedés. | Ismételj munkaterületváltást és exportot 30 percig. |
 | <a id="d09"></a>D09 | Regressziós képek frissítése | P2 | Nyitott | F01 | Jóváhagyott új alapképpel együtt visszanézhető a régi kép és a különbség. | Ismert geometriaváltozás és eltérő rasterizer-zaj elkülönítése. |

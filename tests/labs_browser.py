@@ -16,7 +16,7 @@ with tempfile.TemporaryDirectory() as temporary, sync_playwright() as pw:
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.goto(path.as_uri())
-    page.evaluate('window.current = StudioModel.create()')
+    page.evaluate('window.current = {...StudioModel.create(),rngVersion:1}')
     def lab(kind):
         page.locator('dialog').wait_for(state='detached')
         page.evaluate("kind=>{openStudioLab(kind,current,x=>window.current=x)}",kind)

@@ -114,3 +114,60 @@ test('file templates preserve Unicode and prevent subdirectories, device names a
   assert.ok(!fileStem('../a/b',0,p,1).includes('/'));
   assert.notEqual(fileStem('{seed}',0,p,2),fileStem('{seed}',1,p,2));
 });
+
+test('disk ZIP output matches the buffered archive without retaining image blobs', async()=>{
+  const parts=[];
+  const disk=new Zip({write:async part=>{parts.push(part);}});
+  const buffered=new Zip();
+  const signal=new AbortController().signal;
+  for (const z of [disk,buffered]) {
+    await z.add('001.png',new Blob(['sample PNG payload']),signal);
+    await z.add('manifest.json',new Blob(['{}']),signal);
+  }
+  await disk.finish();
+  assert.equal(disk.parts.length,0);
+  assert.deepEqual(await new Blob(parts).arrayBuffer(),await buffered.finish().arrayBuffer());
+  checkSize(3840,2160,100,false,1000,1_000_000_000);
+  assert.throws(()=>checkSize(3840,2160,121,false,1000,1_000_000_000));
+});
+
+test('batch samples span the actual plan and the complete estimate accounts for every UTF-8 ZIP byte',async()=>{
+  const {sampleIndices,estimateSizes,manifestText}=require('../src/export.js');
+  assert.deepEqual(sampleIndices(1),[0]);
+  assert.deepEqual(sampleIndices(40),[0,8,16,23,31,39]);
+  assert.deepEqual(sampleIndices(100),[0,20,40,59,79,99]);
+  const job={count:2,width:120,height:80,extension:'jpg',quality:.9,transparent:false};
+  const images=['kő','fény'].map((name,i)=>({file:name+'.jpg',project:{seed:i}}));
+  const sizes=[321,700];
+  const signal=new AbortController().signal;
+  const zip=new Zip();
+  for (const [i,image] of images.entries()) await zip.add(image.file,new Blob([new Uint8Array(sizes[i])]),signal);
+  await zip.add('manifest.json',new Blob([manifestText(job,images)]),signal);
+  const estimate=estimateSizes(job,images,sizes,false);
+  assert.equal(estimate.total,zip.finish().size);
+  assert.equal(estimate.low,estimate.high);
+  const projected=estimateSizes({...job,count:100,randomBatch:true},images,sizes,true);
+  assert.ok(projected.low<projected.total && projected.total<projected.high);
+  assert.equal(estimateSizes({count:1},[images[0]],[321],false).total,321);
+});
+
+test('direct batch export enforces the billion pixel boundary',()=>{
+  checkSize(4000,2500,100,false,1000,1e9);
+  assert.throws(()=>checkSize(4000,2501,100,false,1000,1e9),/1000 megapixels/);
+});
+
+test('a damaged cached image is rejected before writing to the destination',async()=>{
+  const writes=[];
+  const zip=new Zip({write:data=>writes.push(data)});
+  await assert.rejects(zip.add('image.png',new Blob(['changed']),new AbortController().signal,0),/checksum/);
+  assert.equal(writes.length,0);
+  assert.equal(zip.offset,0);
+});
+
+test('framing stays centered with odd margins and preserves native dimensions',()=>{
+  const {frameRect}=require('../src/export.js');
+  assert.equal(frameRect(1920,1080,{mode:'fit',ratio:16/9}),null);
+  assert.equal(frameRect(100,300),null);
+  assert.deepEqual(frameRect(101,60,{mode:'crop',ratio:1}),{w:101,h:101,x:0,y:-21});
+  assert.deepEqual(frameRect(101,60,{mode:'fit',ratio:1}),{w:60,h:60,x:20,y:0});
+});

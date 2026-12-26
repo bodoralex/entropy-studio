@@ -11,6 +11,42 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH','/usr/bin/chromium'), args=['--no-sandbox'])
     page = browser.new_page()
     page.goto((Path(__file__).resolve().parents[1]/'Entropy-Studio.html').as_uri())
+    shuffle = page.get_by_role('button', name='Randomize unlocked palette colors')
+    page.get_by_role('button', name='Color 1 lock', exact=True).click()
+    page.wait_for_function('() => StudioAutosave.read(localStorage)?.project.locks[StudioModel.colorLocks[0]]')
+    state = lambda: page.evaluate('StudioAutosave.read(localStorage).project')
+    initial_state = state()
+    page.wait_for_function("() => document.querySelector('#performance').textContent.includes('ms')")
+    image_before = page.locator('#art').evaluate('c => c.toDataURL()')
+    shuffle.press('Enter')
+    page.wait_for_function('s => StudioAutosave.read(localStorage).project.sequence !== s', arg=initial_state['sequence'])
+    changed = state()
+    for key in ('generator','params','seed','memory','locks'):
+        assert changed[key] == initial_state[key], key
+    old_colors, new_colors = page.evaluate('states => states.map(s => StudioModel.colors(s))', [initial_state,changed])
+    assert old_colors[0] == new_colors[0] and old_colors != new_colors
+    page.wait_for_function("before => document.querySelector('#art').toDataURL() !== before", arg=image_before)
+    expect(shuffle).to_be_focused()
+    page.locator('#undo').click()
+    page.wait_for_function('s => StudioAutosave.read(localStorage).project.sequence === s', arg=initial_state['sequence'])
+    assert state() == initial_state
+    page.locator('#redo').click()
+    page.wait_for_function('s => StudioAutosave.read(localStorage).project.sequence === s', arg=changed['sequence'])
+    page.reload()
+    assert state() == changed
+    palette_lock = page.get_by_role('button', name='Color palette lock', exact=True)
+    palette_lock.click()
+    expect(shuffle).to_be_disabled()
+    palette_lock.click()
+    for index in range(2,6):
+        page.get_by_role('button', name=f'Color {index} lock', exact=True).click()
+    expect(shuffle).to_be_disabled()
+    for index in range(1,6):
+        page.get_by_role('button', name=f'Color {index} lock', exact=True).click()
+    expect(shuffle).to_be_enabled()
+    page.close()
+    page = browser.new_page()
+    page.goto((Path(__file__).resolve().parents[1]/'Entropy-Studio.html').as_uri())
     page.locator('#color').click()
     page.get_by_text('Edit, import or export a palette').click()
     pickers = page.locator('dialog input[type=color]')
@@ -71,7 +107,7 @@ with sync_playwright() as pw:
         expect(main_lock).to_have_attribute('aria-pressed','true')
         page.locator('#color').click()
         dialog = page.get_by_role('dialog', name='Color lab')
-        expect(dialog.locator('.lab-palette button')).to_have_count(130)
+        expect(dialog.locator('.lab-palette button')).to_have_count(160)
         for family in ('Darkroom','Ceramic','Bioluminescence'):
             dialog.get_by_label('Palette family').select_option(family)
             expect(dialog.locator('.lab-palette button')).to_have_count(5)
@@ -150,7 +186,7 @@ with sync_playwright() as pw:
         artwork = json.loads(downloaded.value.path().read_bytes())['artwork']
         assert artwork['customColors']==expected
         assert artwork['locks']['color-2'] and artwork['locks']['color-4']
-        print('PASS 130 palettes, keyboard color locks, image extraction and project persistence')
+        print('PASS 160 palettes, keyboard color locks, image extraction and project persistence')
 
         page.locator('#color').click()
         dialog.get_by_text('Edit, import or export a palette').click()

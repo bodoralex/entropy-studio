@@ -175,6 +175,40 @@ test('versioned model random streams match legacy reference words', () => {
   assert.equal(M.validate(legacy).rngVersion,1);
   assert.deepEqual(M.randomize(legacy).params,M.randomize(M.validate(legacy)).params);
   assert.equal(M.deserialize(M.serialize(legacy)).rngVersion,1);
-  assert.throws(()=>M.validate({...legacy,rngVersion:2}),/random source version/);
-  assert.throws(()=>M.rng(0,2),/random source version/);
+  assert.equal(M.validate({...legacy,rngVersion:2}).rngVersion,2);
+  assert.throws(()=>M.validate({...legacy,rngVersion:4}),/random source version/);
+  assert.throws(()=>M.rng(0,4),/random source version/);
+});
+
+test('restricted random pools preserve the old full-catalog sequence and respect locks',()=>{
+  const state=M.create();
+  const full={worlds:EntropyGenerators.map(g=>g.id),palettes:M.palettes.map(p=>p.id)};
+  const one={worlds:['grid'],palettes:['abyss']};
+  const fixed=M.toggleLock(M.toggleLock(state,'generator'),'palette');
+  const colored=M.toggleLock(state,'color-1');
+  for(let i=0;i<100;i++) {
+    assert.deepEqual(M.randomize(state,'all',1,i,full),M.randomize(state,'all',1,i));
+    const locked=M.randomize(fixed,'all',1,i,one);
+    assert.equal(locked.generator,state.generator);
+    assert.equal(locked.palette,state.palette);
+    const next=M.randomize(colored,'all',1,i,one);
+    assert.equal(next.generator,'grid');
+    assert.deepEqual(M.colors(next),[M.colors(state)[0],...M.colors(M.setPalette(state,'abyss')).slice(1)]);
+    const again=M.randomize(next,'all',1,i,one);
+    assert.equal(again.generator,'grid');
+  }
+  assert.throws(()=>M.randomize(M.toggleLock(state,'twist'),'all',1,5,one),/locked parameters/);
+});
+
+test('seeded selection and 100 planned batch images stay in the selected pool',()=>{
+  const {plannedImage}=require('../src/export.js');
+  const pool={worlds:['silk','grid','spiral'],palettes:['abyss','glacier']};
+  const job={project:M.create(),randomBatch:true,batchSeed:4294967280,template:'{index}',count:100,extension:'png',pool};
+  for(let i=0;i<100;i++) {
+    const direct=M.randomize(job.project,'all',1,(job.batchSeed+i)>>>0,pool);
+    assert.ok(pool.worlds.includes(direct.generator) && pool.palettes.includes(direct.palette));
+    assert.deepEqual(plannedImage(job,i).project,direct);
+    assert.deepEqual(plannedImage({...job,pool:undefined},i).project,
+      M.randomize(job.project,'all',1,(job.batchSeed+i)>>>0));
+  }
 });

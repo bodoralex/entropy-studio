@@ -1,5 +1,51 @@
 # Átadás · studio ág
 
+2026. december 26. v67. X08 és X10. A Full random új Shuffle worlds before repeating kapcsolója alapból kikapcsolt. A StudioModel.shuffledWorlds az rngVersion, a forrás, a seed, a készlet és a lakatok alapján épít sorrendet. A validateJob visszaállításkor újraszámol, a gyorsítótár sorrendjét nem fogadja el. A recept a kapcsolót menti, a manifest csak bekapcsolva tartalmazza a shuffleWorlds jelzőt. A legfeljebb hat mintát a becslés meglévő képeiből vesszük. Következő a P10 és D06, újabb katalógusbővítés előtt a v3 sorsolás rögzítésével.
+
+2026. december 26. v66. Nyolc új raszteres világ, 24 egyedi preset. A random katalógus most 3-as, a v1 és v2 projekt a korábbi 71 világot használja, amíg a felhasználó nem választ új világot a poolban vagy nem vált át a Use expanded catalog gombbal. A v2 referencia a 987dcef commitból készült. A következő feladat az opcionális, ismétlést kerülő világválasztás kötegekhez, a régi tervek változatlan visszajátszásával.
+
+2026. december 23. P10 részleges bővítés, 160/250. A 30 új paletta hat családban a v1 130 változatát követi. Az rngVersion 1 a korábbi katalógust használja explicit új készlet nélkül; a 2 az új alap. A régi munkán az Use expanded palette set visszavonható átváltás. A már mentett köteg önálló verziója megmarad. További katalógusbővítéskor rögzíteni kell a v2 első 160 azonosítóját és külön verziót adni.
+
+2026. december 23. P08 kész. A Skip flat previews alapból kikapcsolt, a Random és RND legfeljebb 4 mintát vizsgál az eredeti állapotból egymást követő sequence értékekkel. Az Evolution legfeljebb a kért populáció négyszeresét vizsgálja, nulla találat esetén nem léptet generációt. A batch export változatlan. Következő P10 bővítés, a régi random sorozatok kompatibilitásával.
+
+2026. december 23. P03 és P09 kész. A Color lab 2–16 OKLab megállóval dolgozik, a 0 és 100% végpont fix helyű, az egybeeső köztes megállóknál a későbbi nyer. A projektbe az öt mintavételezett szín kerül, a megállók szerkesztési munkapéldánya csak a párbeszédablakban él. A Preview tones a látható lineáris fénysűrűség súlypontját mutatja. Következő P08.
+
+2026. december 20. F03 és F10 kész. A StudioModel a sérült mező pontos helyét jelzi. A build 22 komponens adatait ágyazza a HTML-be. A licenc nincs kijelölve. Következő a P03 gradiensszerkesztő, különösen az azonos helyre mozgatott megállók sorrendje.
+
+2026. december 20. Q01, Q04, Q06 és Q10. A Strength a tényleges erősséget mutatja, Subtle variation módban 0,2–20%. Az angol felület az irányadó a korábbi Q10 magyar megnevezése helyett. Következő F03 és F10.
+
+2026. december 20. X03 és X06 kész. A Framing megmarad a receptben és a sorban is. A 8K próba a BENCHMARKS.md két világára vonatkozik. Következő a Q01, Q04, Q06 és Q10.
+
+2026. december 18. X01 és X07 ellenőrizve. A PNG előnézet ugyanazt a kódolt mintát használja, mint a méretbecslés. Az SVG-t két méretben ellenőrzi a teszt. Következő az X03, a képarányváltáskori vágás és illesztés külön választásával. A geometriai egyezés önálló feladat maradt.
+
+2026. december 18. QoL-02 kész. A src/quick-picks.js kezeli a húsz friss és tíz rögzített művet. A helyi tároló kulcsa entropy.studio.picks.v1. A helyreállítás a meglévő undo útvonalat használja a képaránnyal együtt. Következő az X01, PNG képarány és átlátszóság ellenőrzése.
+
+2026. december 16. Az új képkötegek alapmódja Full random. Az export és az új vászon aránya 16∶9. A mentett beállítás, a lakatok és a külön kiválasztott variációs mód megmarad. Az előzetes világ- és méretjelzés, a folyamatjelzés és a minőségek ellenőrizve. Következő a QoL-02, a repó táblázatában 10 P0 nyitott.
+
+2026. december 16. QoL-01 elkészült. A Random pool mindkét listája kereshető, a korlátozás csak a sorsolást érinti. Újrageneráláskor a forrás, a seed, a készlet és a beállítások együtt szükségesek. Folytatáskor a sor saját listája érvényes. A következő kapcsolódó feladat a QoL-02 Random History / Quick Picks. Az F03 és tíz nyitott P0 továbbra is szerepel a backlogban.
+
+2026. december 16. QoL-03 kész. Az Export recipes névvel ment, a Quick export a kedvencet használja az aktuális művel. A receptből indított 100 × 4K sorozat újratöltés és később felvett palettalakat mellett is végigment. A következő kötegfejlesztés a QoL-01 közös világ- és palettaszűrő. Meg kell őrizni a korábbi exporttervek eredeti sorsolását.
+
+2026. december 16. X08 és X10 elkészült. A Batch seed újrajátszható, a Keep progress after reload helyi, opcionális sorhelyreállítást ad. A gyári 100 random 4K PNGs előbeállítás változatlan. Az újratöltéses 100 × 4K teszt OPFS fájlba írt. A natív mentésválasztó kézi ellenőrzése még hátra van. Következő a QoL-03, mentett exportbeállítások és gyorsindítás.
+
+2026. december 16. Az F01 és F06 ellenőrizve. A boot.js a modulokat egyben ellenőrzi regisztrálás előtt. Ha a teljes JSON-t a jelenlegi kiadás nem tudja értelmezni, az új munka külön automentést kap. Következő az F03, a sémavezérelt normalizálás mezőszintű hibákkal és enum/log próbákkal. A táblázatban 12 nyitott P0 van.
+
+2026. december 16. B15 ellenőrizve. A Mycelium Flow Thread detail értéke új műnél 100, régi mentésnél 0. Az audit a docs/grid-audit.csv adataival és a scripts/grid-audit.py futtatóval megismételhető. Részletek és korlátok a BENCHMARKS.md végén. Következő az F01, a generátorok regisztrációjának ellenőrzése.
+
+2026. december 14. X05 ellenőrizve. A Full random újraindítás a nyitott ablakban őrzi a sorsolást. A böngésző újranyitása utáni folytatás külön X10 feladat. Következő a B15 vizuális audit, elsőként a Mycelium Flow 256 × 256-os lerakása. A részletes mérésekhez lásd a PROGRESS.md első bejegyzését.
+
+2026. december 14. X02/X04 és F04 ellenőrizve. A közös exportterv legfeljebb hat mintát használ, az új Full random sorozatot csak az előző sikeres mentése után sorsolja. Mérések a BENCHMARKS.md végén. Mind a 126 Node-teszt és a 21 Chromium 158 program sikeres, a 16K PNG és 1000 képes köteg is. Következő az X05 félúton megszakított lemezes és memóriás köteg újraindítása, majd a B15 rácsvizsgálat.
+
+2026. december 13. B12 és B14 elkészült. A négy világ közös pályasűrűség-számítása a végső képméretből indul ki. Az Advanced → Orbit detail alapértéke 100, a v47-es mentésekhez 0. Képi összevetés a docs/orbit-comparison.png fájlban, mérések a BENCHMARKS.md végén. Következő az X02/X04 JPEG és WebP minőségválasztás és méretbecslés. A B15 audit hét további világot érint. Mind a 20 Chromium 158 tesztprogram sikeres, a 16K PNG és az 1000 képes köteg is.
+
+2026. december 13. F08 teljesült. A következő feladat a négy közös pályasűrűség-renderelő vizuális javítása (B12/B14). A v45 és a v47 50 soros számítási blokkja azonos.
+
+2026. december 6. B13 lezárva. A Dune Light új alapértéke 20, a korábbi projektfájlok 100-as Grain értékkel nyílnak meg. Az azonos seedű összehasonlítás a docs/dune-grain.png fájlban látható. Következő: a Rössler Coil és Ikeda Knot rácsfelbontásának vizsgálata (B12/B14). Mind a 120 Node-teszt és 20 Chromium-tesztprogram sikeres, a 16K PNG és 1000 képes köteg is. A lint, a típusellenőrzés és a külön célkönyvtárba épített HTML egyezése ellenőrzött.
+
+2026. december 6. A fő szerkesztő RND gombja csak a feloldott színeket sorsolja. 118 Node-teszt és a Chromium színkezelési tesztje sikeres. Következő a Dune Light szemcsézettsége (B13).
+
+2026. december 6. A Full random köteg az első képtől kezdve sorsolja a világot, palettát, seedet és paramétereket a lakatok szerint. A 100 random 4K PNGs előbeállítás 100 darab 3840 × 2160-as PNG-t készít egy közvetlenül lemezre írt ZIP-be. A manifest képenként megőrzi a projektet. Chromium 158 alatt 53 világból 100 különböző 4K PNG készült, a 466 585 498 bájtos ZIP minden képét ellenőriztük. A teszt a mentési ablakot helyettesítette. 118 Node-teszt és 20 Chromium-tesztprogram sikeres, a 16K PNG és az 1000 képes köteg is. Következő: a külön paletta-RND gomb.
+
 2026. december 4. F09 — Mind a 71 generátor eredeti beállításait külön v1 referencia rögzíti a seeddel, a palettával és minden paraméterrel. A teszt ellenőrzi a katalógus teljes lefedettségét, a projektfájl visszaolvasását, az alapállapotot és az eredeti presetet. Mind a 117 Node-teszt sikeres. Chromiumban a fájlválasztóból mind a 71 mű megnyílt és automentés után megegyezett a referenciával. Következő: a vegyes szerkesztési parancsok állapotellenőrzése (F08).
 
 2026. december 4. F02 — A műhely véletlenítésének forrásverzióját a projekt rögzíti. Régebbi műveknél az eredeti v1 sorozat érvényes; ismeretlen verziót a beolvasó elutasít. Négy seed első 32 egész mintája rögzített, összesen 128 referenciaérték. Mind a 116 Node-teszt és 19 Chromium-program sikeres. A régi evolúciós előzmény legutóbbi generációja újranyitható. Következő: a katalógus generátorainak alapkonfigurációi (F09).

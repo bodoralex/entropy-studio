@@ -42,7 +42,10 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         page.get_by_role('button',name='Close').click()
     show()
     assert page.locator('[name=width]').input_value() == '1920'
-    assert page.locator('[name=height]').input_value() == '1280'
+    assert page.locator('[name=height]').input_value() == '1080'
+    assert page.locator('[name=aspect]').input_value()==str(16/9)
+    page.locator('[name=aspect]').select_option('preview')
+    assert page.locator('[name=height]').input_value()=='1280'
     assert page.locator('[name=size] option[value="15360"]').evaluate('el => el.disabled')
     for fmt in ['png','jpg','webp']:
         with Image.open(io.BytesIO(image(fmt,300,200))) as im:
@@ -56,6 +59,8 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     assert rgba.getchannel('A').getextrema()[0]==0
     assert rgba.getchannel('A').getextrema()[1]>0
     page.locator('[name=background]').select_option('solid')
+    page.locator('[name=count]').fill('3')
+    page.locator('[name=mode]').select_option('variations')
     chunks=image('png',160,100,3)
     with zipfile.ZipFile(io.BytesIO(chunks)) as z:
         assert z.testzip() is None
@@ -126,6 +131,8 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         assert data[-8:-4]==b'IEND'
         print(f'16K {world} PNG {time.perf_counter()-t:.2f} s; {len(data)/1048576:.1f} MiB')
         t=time.perf_counter()
+        page.locator('[name=count]').fill('1000')
+        page.locator('[name=mode]').select_option('variations')
         with zipfile.ZipFile(io.BytesIO(image('png',48,32,1000))) as z:
             assert len(z.namelist())==1001 and len(set(z.namelist()))==1001
             assert z.testzip() is None

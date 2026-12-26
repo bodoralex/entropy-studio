@@ -108,3 +108,51 @@ test('tabs without Web Locks never overwrite another document’s autosave key',
   const keyAfterDenial = await denied.save(s,third);
   assert.equal(store.readFork(s,keyAfterDenial).project.seed,33);
 });
+
+test('interrupted v0 migration preserves original bytes and reopens after a fresh session',async()=>{
+  const text=fs.readFileSync(require.resolve('./fixtures/legacy-v0.entropy'),'utf8');
+  const locks={request:async(key,task)=>task()};
+  for (const fail of [backup,primary]){
+    const s=storage();
+    s.setItem(primary,text);
+    const session=store.createSession(locks,()=> 'migration');
+    const migrated=session.open(s).project;
+    assert.equal(migrated.version,1);
+    const write=s.setItem;
+    s.setItem=(key,value)=>{
+      if(key===fail) throw Error('interrupted');
+      write(key,value);
+    };
+    await assert.rejects(session.save(s,model.setSeed(migrated,41)),/interrupted/);
+    assert.equal(s.getItem(primary),text);
+    s.setItem=write;
+    const resumed=store.createSession(locks,()=> 'reload');
+    assert.equal(model.serialize(resumed.open(s).project),model.serialize(migrated));
+    assert.equal(await resumed.save(s,model.setSeed(migrated,41)),null);
+    assert.equal(s.getItem(backup),text);
+    assert.equal(store.read(s).project.seed,41);
+  }
+});
+
+test('unsupported projects and failed migrations cannot be overwritten by a fallback edit',async()=>{
+  const locks={request:async(key,task)=>task()};
+  for(const raw of ['{"kind":"entropy-studio","version":3,"name":"őrzött"}',
+    '{"version":0,"world":"missing","seed":52,"settings":{},"palette":"ember"}',
+    JSON.stringify({...first,rngVersion:999})]){
+    for (const protectedKey of [primary,backup]){
+      const s=storage();
+      s.setItem(primary,model.serialize(first));
+      s.setItem(backup,model.serialize(first));
+      s.setItem(protectedKey,raw);
+      const before=[s.getItem(primary),s.getItem(backup)];
+      const session=store.createSession(locks,()=> 'fork1');
+      assert.equal(session.open(s).project.seed,first.seed);
+      assert.throws(()=>store.write(s,second),/unsupported/);
+      const key=await session.save(s,second);
+      assert.ok(key);
+      assert.equal(await session.save(s,third),key);
+      assert.equal(store.createSession(locks,()=> 'restart').open(s,key).project.seed,33);
+      assert.deepEqual([s.getItem(primary),s.getItem(backup)],before);
+    }
+  }
+});

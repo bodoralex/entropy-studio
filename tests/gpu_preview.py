@@ -9,8 +9,7 @@ with sync_playwright() as pw:
         executable_path=os.environ.get('CHROMIUM_BIN') or None,
         args=['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
     page = browser.new_page()
-    page.evaluate('globalThis.EntropyGenerators=[]')
-    for name in ['fields', 'gpu']:
+    for name in ['boot','fields', 'gpu']:
         page.add_script_tag(path=str(root / 'src' / (name+'.js')))
     result=page.evaluate("""async () => {
       const rows=[],ids=['chladni-plate','saddle-grid','egg-carton','polar-lace','caustic-network','folded-silk'];

@@ -1,5 +1,51 @@
 # Változások
 
+2026. december 26. A Full random export új Shuffle worlds before repeating kapcsolója egy körben egyszer használ minden elérhető világot. A beállítás receptekben menthető. A becsléshez elkészült képek most nagyíthatók. Javítva az első kattintás elvesztése egy számmező elhagyásakor.
+
+2026. december 26. Új világok három-három presettel — Ringed Giant, Aurora Fjord, Kicked Rotor, Vortex Hologram, Scallop Brocade, Prism Steps, Cathedral Glass és Tidal Press. A régi sorsolások megmaradnak. Az új katalógus kézzel is bekapcsolható.
+
+2026. december 23. 30 kézzel összeállított paletta: After Hours, Geology, Botanical, Space Weather, Retro Print és High Key. A régebbi seedelt sorsolások az eredeti katalógust használják, a kibővített készlet visszavonhatóan engedélyezhető.
+
+2026. december 23. Opcionális Skip flat previews a Random és Evolution vezérlőkben, véges próbálkozás és pontos elfogadási visszajelzés.
+
+2026. december 23. A Color lab többpontos OKLab gradiensszerkesztőt és az előnézet világossági egyensúlymutatóját kapott.
+
+2026. december 20. Pontosabb projektbetöltési hibaüzenetek és ellenőrizhető, beágyazott forrásjegyzék. A mentett projektek formátuma változatlan.
+
+2026. december 20. Látható a következő sorsolás tényleges erőssége, keskeny képernyőn nagyobbak az érintési célok.
+
+2026. december 20. Az Export Framing mezőjében választható középre vágás vagy a teljes kép megtartása. Új 21∶9 képarány.
+
+2026. december 18. A Transparent PNG export sakktáblán mutatja meg az átlátszó részeket. A sakktábla nem kerül bele a fájlba.
+
+2026. december 18. A Random history sávban visszanyithatók az utolsó sorsolások. A Pin megőrzi a kiválasztott képet, a Jump to pinned a rögzített képekhez ugrik. A Save megnyitja a galéria mentőablakát.
+
+2026. december 16. Új export és új vászon 16∶9 aránnyal indul. A képszám emelése alapból a világot is sorsolja. Az előzetes becslés mellett látható a világok száma. A kész és a hátralévő képek mérete export közben követhető.
+
+2026. december 16. A Random pool segítségével kijelölhető, mely világokból és palettákból válogasson a Random, az RND és a Full random export. A lakatok elsőbbséget élveznek. A kézi választás továbbra is a teljes katalógusból történik.
+
+2026. december 16. Az Export recipes névvel menti a beállításokat. A Quick export gombon látható a kedvenc felbontása és formátuma, kötegnél a darabszám is.
+
+2026. december 16. A Batch seed és a New seed gomb megismételhető sorozatokat ad. A Keep progress after reload bekapcsolásával az Export ablakban szüneteltethető, folytatható vagy törölhető a köteg. A tárhely betelésekor a már mentett rész megmarad, az export tovább fut.
+
+2026. december 16. Ismeretlen projektverzió esetén a műhely a korábbi állapot szerkesztését külön tárolja. A Separate autosaves gombbal letölthető az új munka. A hibás generátormodul már regisztrációkor azonosítható.
+
+2026. december 16. A Mycelium Flow az egymás melletti pontokat sima ívekkel kapcsolja össze. Az Advanced → Thread detail 0 visszaadja a korábbi pontmintázatot.
+
+2026. december 14. A Cancel megmutatja, hány kép készült el. A nyitva hagyott Export ablakban ugyanaz a Full random sorozat indítható újra. Sikertelen elvetés esetén a műhely figyelmeztet.
+
+2026. december 14. A JPEG és WebP alapminősége 100%. A Smaller files jelölőnégyzet 90%-ot választ. Az Export panel egy képnél és ZIP-nél is méretet becsül. Mentés közben a kész képek alapján frissül a becslés.
+
+2026. december 13. A Rössler Coil folytonos íveket rajzol. Az Ikeda Knot, Hénon Fold és De Jong Smoke több pályapontot használ nagy képeken. Az Advanced panel Orbit detail vezérlője régi mentésen is elérhető.
+
+2026. december 13. F08 — Az előzmények, a zárolások és a munkaterek mentése új, vegyes műveletsort ellenőrző regressziótesztet kapott.
+
+2026. december 6. A Dune Light új képein finomabb a homok. A Grain csúszka nullán teljesen sima árnyékolást ad. A v45-ös művek régi textúrával nyílnak meg.
+
+2026. december 6. A Color palette mellett megjelent a RND gomb. A rögzített színminták megőrzik a színüket.
+
+2026. december 6. A Full random köteg az első képtől kezdve sorsolja a világot, palettát, seedet és paramétereket a lakatok szerint. A 100 random 4K PNGs előbeállítás 100 darab 3840 × 2160-as PNG-t készít egy közvetlenül lemezre írt ZIP-be. A manifest képenként megőrzi a projektet.
+
 2026. december 4. F09 — Mind a 71 generátor eredeti beállításait külön v1 referencia rögzíti a seeddel, a palettával és minden paraméterrel. A teszt ellenőrzi a katalógus teljes lefedettségét, a projektfájl visszaolvasását, az alapállapotot és az eredeti presetet. Következő: a vegyes szerkesztési parancsok állapotellenőrzése (F08).
 
 2026. december 4. F02 — A műhely véletlenítésének forrásverzióját a projekt rögzíti. Régebbi műveknél az eredeti v1 sorozat érvényes; ismeretlen verziót a beolvasó elutasít. Négy seed első 32 egész mintája rögzített, összesen 128 referenciaérték. Következő: a katalógus generátorainak alapkonfigurációi (F09).

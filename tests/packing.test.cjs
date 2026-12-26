@@ -1,5 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
+require('../src/boot.js');
 const {tangentPacking}=require('../src/vectors.js');
 
 test('Apollonian circles are positive, disjoint, nested inside the rim and tangent to their neighbors',()=>{

@@ -59,17 +59,28 @@
 
   function write(storage, project, workspaces) {
     const next = serialize(project, workspaces);
-    writeShared(storage, next, storage.getItem(currentKey));
+    if (!writeShared(storage, next, storage.getItem(currentKey)))
+      throw Error('Cannot replace an unsupported local project.');
+  }
+
+  // A complete document may belong to a newer build or contain a world this
+  // build cannot migrate. Only a torn JSON write is safe to repair in place.
+  function snapshotStatus(raw) {
+    if (raw === null) return 'empty';
+    try { parse(raw); return 'valid'; }
+    catch (error) { return error.name === 'SyntaxError' ? 'torn' : 'unsupported'; }
   }
 
   function writeShared(storage, next, current) {
-    if (next === current) return;
-    if (current !== null) {
-      let valid = true;
-      try { parse(current); } catch { valid = false; }
-      if (valid) storage.setItem(previousKey, current);
+    if (next === current) return true;
+    const status = snapshotStatus(current);
+    if (status === 'unsupported') return false;
+    if (status === 'valid') {
+      if (snapshotStatus(storage.getItem(previousKey)) === 'unsupported') return false;
+      storage.setItem(previousKey, current);
     }
     storage.setItem(currentKey, next);
+    return true;
   }
 
   function forkKeys(storage) {
@@ -120,7 +131,7 @@
           if (fork) return saveFork(true);
           const current = storage.getItem(currentKey);
           if (current !== expected && current !== next) return saveFork(false);
-          writeShared(storage, next, current);
+          if (!writeShared(storage, next, current)) return saveFork(false);
           expected = next;
           return null;
         });

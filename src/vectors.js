@@ -3,7 +3,7 @@
   'use strict';
   const TAU = Math.PI * 2;
   const {sin, cos, abs, sqrt, exp, floor} = Math;
-  const registry = globalThis.EntropyGenerators ??= [];
+  const entries = [];
   function randomSource(seed) {
     let n = 2166136261;
     for (const c of String(seed)) n = Math.imul(n ^ c.charCodeAt(0), 16777619);
@@ -33,7 +33,8 @@
     c.beginPath(); c.moveTo(x,y); c.lineTo(u,v); c.stroke();
   }
   const register = (id,name,category,description,params,paint) => {
-    registry.push({id,name,category,description,params,supportsSVG:true,render(ctx,w,h,values,seed,colors,renderOptions={}) {
+    if(typeof paint!=='function') throw new Error('Missing vector painter: '+id);
+    entries.push({id,name,category,description,params,supportsSVG:true,render(ctx,w,h,values,seed,colors,renderOptions={}) {
       const rng=randomSource(seed), unit=Math.min(w,h)/720;
       const W=w/unit,H=h/unit;
       ctx.save();
@@ -415,5 +416,6 @@
         }
       }
     });
+  globalThis.registerEntropyGenerators(entries);
   if(typeof module!=='undefined' && module.exports) module.exports={tangentPacking};
 })();

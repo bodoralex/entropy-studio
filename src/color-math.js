@@ -92,6 +92,34 @@
     const end = toLab(last);
     return Array.from({length:5}, (_,i) => toHex(start.map((v,k) => v+(end[k]-v)*i/4)));
   }
+  // Stops at the same interior position form a hard edge. The earlier stop
+  // is the left limit, and the later stop wins exactly at their position.
+  // Stable sorting preserves insertion order even when stops cross.
+  function gradientSampler(stops) {
+    if(!Array.isArray(stops) || stops.length<2 || stops.length>16 ||
+       !Array.from(stops).every(s=>s && Number.isInteger(s.position) && s.position>=0 &&
+         s.position<=100 && typeof s.color==='string' && /^#[0-9a-f]{6}$/i.test(s.color)))
+      throw new RangeError('Use 2–16 gradient stops with positions from 0 to 100 and hex colors.');
+    const ordered=stops.map(s=>({position:s.position,color:s.color.toLowerCase(),lab:toLab(s.color)}))
+      .sort((a,b)=>a.position-b.position);
+    if(ordered[0].position!==0 || ordered.at(-1).position!==100 ||
+       ordered[1].position===0 || ordered.at(-2).position===100)
+      throw new RangeError('One stop is required at each endpoint.');
+    return position=>{
+      if(!Number.isFinite(position) || position<0 || position>100)
+        throw new RangeError('Gradient sample position must be between 0 and 100.');
+      let i=0;
+      while(i+1<ordered.length && ordered[i+1].position<=position)i++;
+      const a=ordered[i], b=ordered[i+1];
+      if(!b || position===a.position)return a.color;
+      const t=(position-a.position)/(b.position-a.position);
+      return toHex(a.lab.map((v,k)=>v+(b.lab[k]-v)*t));
+    };
+  }
+  function gradientPalette(stops) {
+    const sample=gradientSampler(stops);
+    return Array.from({length:5},(_,i)=>sample(i*25));
+  }
   const harmonies=Object.freeze({
     analogous:[-.43,-.23,0,.24,.53],
     complementary:[-.15,0,.24,Math.PI,Math.PI+.35],
@@ -171,5 +199,44 @@
     }
     return weight ? {bins,min,max,mean:sum/weight} : null;
   }
-  globalThis.StudioColor = Object.freeze({gradient,toLab,toHex,harmonyAngles,generate,extract,toneReport});
+  // Visible linear luminance is the mass; pixel centers avoid a bias on odd
+  // or even images. Transparent and fully black images have no bright mass.
+  function balanceReport(rgba,width,height) {
+    if(!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width<1 ||
+       height<1 || rgba.length!==width*height*4)throw new RangeError('Invalid balance image size.');
+    let mass=0,x=0,y=0;
+    for(let i=0,j=0;i<rgba.length;i+=4,j++){
+      const weight=(rgba[i+3]/255)*(.2126*linearBytes[rgba[i]]+.7152*linearBytes[rgba[i+1]]+.0722*linearBytes[rgba[i+2]]);
+      mass+=weight;
+      x+=weight*(2*(j%width+.5)/width-1);
+      y+=weight*(2*(Math.floor(j/width)+.5)/height-1);
+    }
+    return mass ? {x:x/mass,y:y/mass} : null;
+  }
+  // Measure variation in premultiplied sRGB and opacity. Ignore hidden RGB;
+  // an opaque silhouette on transparent space still has structure.
+  function nonFlat(rgba) {
+    if(!rgba || !rgba.length || rgba.length%4!==0)return false;
+    const sum=[0,0,0,0], squares=[0,0,0,0];
+    const n=rgba.length/4;
+    for(let i=0;i<rgba.length;i+=4){
+      const alpha=rgba[i+3]/255;
+      const channels=[rgba[i]*alpha/255,rgba[i+1]*alpha/255,rgba[i+2]*alpha/255,alpha];
+      for(let k=0;k<4;k++){sum[k]+=channels[k];squares[k]+=channels[k]**2;}
+    }
+    // A standard deviation of at least two percentage points in any channel.
+    return squares.some((v,k)=>(v/n-(sum[k]/n)**2)>=.02**2);
+  }
+  function boundedCandidates(count,make,accept,tries=4) {
+    if(!Number.isInteger(count) || count<1 || count>12 || !Number.isInteger(tries) || tries<1 || tries>4)
+      throw new RangeError('Invalid candidate limit.');
+    const items=[];
+    let attempts=0;
+    while(items.length<count && attempts<count*tries){
+      const item=make(attempts++);
+      if(accept(item))items.push(item);
+    }
+    return {items,attempts,rejected:attempts-items.length};
+  }
+  globalThis.StudioColor = Object.freeze({gradient,gradientSampler,gradientPalette,toLab,toHex,harmonyAngles,generate,extract,toneReport,balanceReport,nonFlat,boundedCandidates});
 })();
