@@ -18,7 +18,7 @@
   const fragmentSource = `#version 300 es
     precision highp float;
     precision highp int;
-    uniform vec2 size, controls;
+    uniform vec2 size, controls, plate;
     uniform vec4 transform;
     uniform float phase;
     uniform int mode;
@@ -30,6 +30,11 @@
     float field(vec2 pos) {
       float x=pos.x, y=pos.y, a=controls.x, b=controls.y, t=phase;
       if (mode == 0) {
+        if(plate.x>0.){
+          float n=a+plate.x,u=2.*x+.7*cos(t)+plate.y*sin(2.*y+t),v=2.*y+.7*sin(t)+plate.y*cos(2.*x-t);
+          float z=sin(a*u)*sin(n*v)-(.73+.32*cos(t))*sin(n*u+t)*sin(a*v);
+          return .055+.78*exp(-abs(z)/b)+.19*abs(z);
+        }
         float u=(x+.1*cos(t))*2.0, v=(y+.1*sin(t))*2.0;
         float z=sin(a*u)*sin((a+1.)*v)-sin((a+1.)*u)*sin(a*v);
         return .1+.75*exp(-abs(z)/b)+.07*abs(z);
@@ -104,7 +109,7 @@
     gl.useProgram(program);
     gl.disable(gl.DITHER);
     const uniforms={};
-    for(const key of ['size','controls','transform','phase','mode','palette']){
+    for(const key of ['size','controls','plate','transform','phase','mode','palette']){
       uniforms[key]=gl.getUniformLocation(program,key);
     }
     gl.uniform1i(uniforms.palette,0);
@@ -147,6 +152,7 @@
       if(renderer.paletteKey!==paletteKey){uploadPalette(gl,colors);renderer.paletteKey=paletteKey;}
       const n=Number(seed)|0,angle=(hash(293,7,n)-.5)*.8;
       gl.uniform2f(uniforms.size,width,height);
+      gl.uniform2f(uniforms.plate,params.overtone??0,params.bend??0);
       gl.uniform2f(uniforms.controls,params[mode[1]],params[mode[2]]);
       gl.uniform4f(uniforms.transform,Math.cos(angle),Math.sin(angle),(hash(61,1,n)-.5)*.16,(hash(33,79,n)-.5)*.16);
       gl.uniform1f(uniforms.phase,hash(37,71,n)*2*Math.PI);

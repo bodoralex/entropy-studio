@@ -46,7 +46,12 @@
           const n=Number(values?.[p.key] ?? p.value);
           return Number.isFinite(n) ? Math.min(p.max,Math.max(p.min,n)) : p.value;
         });
-        paint(ctx,W,H,rng,colors,...options);
+        // Legacy saved drawings lack framing and retain their original coordinates.
+        if(values?.framing!==undefined){
+          const k=values.framing;
+          ctx.scale(k*W/720,k*H/720);
+        }
+        paint(ctx,W,H,rng,colors,...options,values?.framing);
       } finally {ctx.restore();}
     }});
   };
@@ -128,12 +133,20 @@
   });
   register('harmonograph-damped','Harmonograph',G,'Superimposed damped oscillations trace a curve.',[
     p('ratio','Frequency ratio',1.2,4,2.013,'Ratio between the oscillation frequencies of the two axes.',.001),p('damping','Damping',0.002,0.034,.009,'Exponential decay of the amplitude.',.001)
-  ],(c,w,h,r,col,f,d)=>{
-    const a=r()*TAU,b=r()*TAU; c.lineWidth=.9;
+  ],(c,w,h,r,col,f,d,framing)=>{
+    const a=r()*TAU,b=r()*TAU; c.lineWidth=framing ? 1.05 : .9;
+    const point=t=>{
+      const e=exp(-d*t);
+      return [(sin(t+a)*.76+sin(1.015*t+b)*.24)*320*e,(sin(f*t+b)*.79+sin((f+.027)*t+a)*.21)*310*e];
+    };
+    if(framing){
+      const samples=Array.from({length:2001},(_,i)=>point(i*.1));
+      const xs=samples.map(p=>p[0]),ys=samples.map(p=>p[1]);
+      ctxFit(c,Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys));
+    }
     for(let j=0;j<80;j++){
-      c.strokeStyle=col[1+floor(j/20)];c.globalAlpha=.75;
-      polyline(c,180,u=>{const t=(j+u)*2.5,e=exp(-d*t);
-        return [(sin(t+a)*.76+sin(1.015*t+b)*.24)*320*e,(sin(f*t+b)*.79+sin((f+.027)*t+a)*.21)*310*e];});
+      c.strokeStyle=col[framing?2+floor(j*3/80):1+floor(j/20)];c.globalAlpha=framing ? .88 : .75;
+      polyline(c,180,u=>point((j+u)*2.5));
     }
   });
   register('packing-discs','Disc Colony',S,'Random sampling packs discs until their edges touch.',[
@@ -165,17 +178,30 @@
     }
     split(-w/2,-h/2,w,h,level);
   });
+  function ctxFit(c,left,right,top,base){
+    c.scale(700/(right-left),700/(base-top));
+    c.translate(-(left+right)/2,-(top+base)/2);
+  }
   register('branch-crown','Branching Canopy',N,'A tree of recursively splitting, tapering branches.',[
     p('depth','Branch levels',4,12,10,'Branching depth from the trunk.'),p('angle','Branch angle',.2,1.1,.56,'Angle between lateral branches in radians.',.01)
-  ],(c,w,h,r,col,depth,angle)=>{
+  ],(c,w,h,r,col,depth,angle,framing)=>{
+    const branches=[];
     function branch(x,y,a,len,d){
       const X=x+cos(a)*len,Y=y+sin(a)*len;
-      c.strokeStyle=col[d>depth*.65?1:d>depth*.4?2:d>2?3:4];c.lineWidth=Math.max(.7,12*(d/depth)**2);
-      segment(c,x,y,X,Y);if(d<=1)return;
+      branches.push([x,y,X,Y,d]);if(d<=1)return;
       branch(X,Y,a-angle*(.65+r()*.75),len*(.66+r()*.12),d-1);
       branch(X,Y,a+angle*(.65+r()*.75),len*(.68+r()*.12),d-1);
     }
     branch(0,306,-Math.PI/2+(r()-.5)*.11,150,depth);
+    if(framing){
+      const xs=branches.map(b=>b[2]),ys=branches.map(b=>b[3]);
+      const left=Math.min(0,...xs),right=Math.max(0,...xs),top=Math.min(...ys),base=Math.max(306,...ys);
+      ctxFit(c,left,right,top,base);
+    }
+    for(const [x,y,X,Y,d] of branches){
+      c.strokeStyle=col[d>depth*.65?1:d>depth*.4?2:d>2?3:4];c.lineWidth=Math.max(framing?1.12:.7,12*(d/depth)**2);
+      segment(c,x,y,X,Y);
+    }
   });
   register('dragon-fold','Dragon Fold',G,'A paper-folding sequence directs a path of right-angle turns.',[
     p('order','Folds',5,15,12,'Number of dragon curve iterations.'),p('width','Line width',.15,1.1,.67,'Line width relative to the step length.',.01)
@@ -221,11 +247,11 @@
   });
   register('clifford-cloud','Clifford Cloud',K,'Repeated iterations of a two-dimensional sine map concentrate into a point cloud.',[
     p('samples','Points',3000,120000,56000,'Number of samples drawn after the initial transient.',1000),p('curl','Curvature',1.25,1.73,1.54,'Horizontal feedback frequency.',.01)
-  ],(c,w,h,r,col,n,k)=>{
+  ],(c,w,h,r,col,n,k,framing)=>{
     let x=.2,y=.1;const a=-k,b=1.6+r()*.08,v=.99+r()*.05,phase=r()*TAU;c.rotate(.10*sin(phase));
-    c.globalAlpha=.27;
+    c.globalAlpha=framing ? .6 : .27;
     for(let i=0;i<n+90;i++){const X=sin(a*y)+v*cos(a*x),Y=sin(b*x)+.7*cos(b*y);x=X;y=Y;if(i<90)continue;
-      c.fillStyle=col[1+Math.min(3,floor(abs(x+y)*1.6))];c.fillRect(x*143,y*159,1.35,1.35);}
+      c.fillStyle=col[framing?2+Math.min(2,floor(abs(x+y)*1.4)):1+Math.min(3,floor(abs(x+y)*1.6))];c.fillRect(x*143,y*159,1.35,1.35);}
   });
   register('lorenz-ribbon','Lorenz Wings',K,'Planar projection of a trajectory from a system of three differential equations.',[
     p('rho','Rayleigh parameter',21,36,28,'Coefficient representing the vertical temperature difference.',.1),p('time','Path length',1500,17000,7300,'Number of integrated time steps.',100)
@@ -284,9 +310,9 @@
   });
   register('contour-mesh','Terrain Mesh',N,'An axonometric grid traces a harmonic height field.',[
     p('grid','Grid resolution',9,89,48,'Sampling resolution along both grid axes.'),distanceParam('relief','Relief',10,170,91,'Vertical exaggeration of the surface.')
-  ],(c,w,h,r,col,n,height)=>{
-    const a=r()*TAU,b=r()*TAU,scale=Math.min(w/1040,h/720);
-    function P(x,y){const z=height*(.45*cos(x*3.1+a)*sin(y*4.2+b)+.58*sin(x*2.1-y*2.6+a)+.2*cos(x*7+y*5+b));return [(x-y)*215*scale,(x+y)*91*scale-z];}
+  ],(c,w,h,r,col,n,height,framing)=>{
+    const a=r()*TAU,b=r()*TAU,scale=framing?1:Math.min(w/1040,h/720);
+    function P(x,y){const z=height*(.45*cos(x*3.1+a)*sin(y*4.2+b)+.58*sin(x*2.1-y*2.6+a)+.2*cos(x*7+y*5+b));return [(x-y)*(framing?174:215)*scale,(x+y)*(framing?144:91)*scale-z];}
     c.lineWidth=.95;
     for(let j=0;j<=n;j++){const v=j/n*2-1;
       c.strokeStyle=col[2+j%3];polyline(c,n,u=>P(v,u*2-1));
@@ -416,6 +442,12 @@
         }
       }
     });
+  for(const [id,value] of [['harmonograph-damped',1.14],['branch-crown',1.1],['contour-mesh',1.54],['clifford-cloud',1.12]]){
+    const g=entries.find(item=>item.id===id);
+    g.originalParams=g.params;
+    g.params=[...g.params,p('framing','Framing',.95,2.1,value,'Fill the canvas or crop into the composition.',.01)];
+  }
+  entries.find(g=>g.id==='braided-stream').retired=true;
   globalThis.registerEntropyGenerators(entries);
   if(typeof module!=='undefined' && module.exports) module.exports={tangentPacking};
 })();

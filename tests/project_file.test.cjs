@@ -76,7 +76,7 @@ test('every shipped world opens its versioned default artwork and reproduces its
   const added = require('./fixtures/catalog-additions-v3.json').artworks;
   assert.deepEqual([...Object.keys(fixture.artworks),...Object.keys(added)].sort(),shipped);
   for (const [id, artwork] of Object.entries(added)) {
-    assert.deepEqual(JSON.parse(model.serialize(model.create(id))),artwork);
+    assert.deepEqual(JSON.parse(model.serialize({...model.create(id),rngVersion:3})),artwork);
     assert.deepEqual(JSON.parse(model.serialize(files.parse(JSON.stringify(artwork)).project)),artwork);
   }
   for (const [id,artwork] of Object.entries(fixture.artworks)) {
@@ -91,9 +91,14 @@ test('every shipped world opens its versioned default artwork and reproduces its
       return {...artwork, rngVersion:legacy?1:3, params};
     };
     assert.deepEqual(JSON.parse(model.serialize(opened)),expected(true),id);
-    assert.deepEqual(JSON.parse(model.serialize(model.create(id))),expected(false),id);
+    const previous=expected(false);
+    assert.deepEqual(JSON.parse(model.serialize(model.validate(previous))),previous,id);
+    const fresh=model.create(id);
+    assert.equal(fresh.rngVersion,4);
+    assert.deepEqual(JSON.parse(model.serialize(fresh)),JSON.parse(JSON.stringify(fresh)),id);
     const original = model.presets(id)[0].state;
-    assert.deepEqual(JSON.parse(model.serialize(original)),expected(false),id);
+    const expectedPreset=fresh;
+    assert.deepEqual(JSON.parse(model.serialize(original)),JSON.parse(JSON.stringify(expectedPreset)),id);
   }
 });
 

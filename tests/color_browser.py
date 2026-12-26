@@ -101,6 +101,7 @@ with sync_playwright() as pw:
         context = browser.new_context(offline=True, accept_downloads=True)
         page = context.new_page()
         page.goto((Path(__file__).resolve().parents[1]/'Entropy-Studio.html').as_uri())
+        page.locator("#palette select").select_option("ember")
         main_lock = page.locator('#palette').get_by_role('button', name='Color 2 lock', exact=True)
         main_lock.press('Space')
         expect(main_lock).to_be_focused()

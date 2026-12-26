@@ -2,9 +2,9 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const model = globalThis.StudioModel;
-  const generators = globalThis.EntropyGenerators;
+  const generators = globalThis.EntropyGenerators.filter(g=>!g.retired);
   checkGeneratorRegistry(generators);
-  const byId = new Map(generators.map(g => [g.id,g]));
+  const byId = new Map(globalThis.EntropyGenerators.map(g => [g.id,g]));
   const el = (tag, cls, text) => {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
@@ -92,7 +92,7 @@
   }
   const settingsKey='entropy.studio.view.v1';
   const ratios={'3:2':1.5,'16:9':16/9,'1:1':1,'4:5':.8,'9:16':9/16};
-  const profiles={'Quick':640,'Normal':1000,'Detailed':1600};
+  const profiles={'Quick':640,'Normal':1600,'Detailed':2400};
   let view={ratio:'16:9',quality:'Normal',gpu:true};
   try {
     const saved=JSON.parse(localStorage.getItem(settingsKey));
@@ -101,7 +101,7 @@
     const quality = legacyProfiles.get(saved?.quality) ?? saved?.quality;
     if(saved && Object.hasOwn(ratios,saved.ratio) && Object.hasOwn(profiles,quality))view={ratio:saved.ratio,quality,gpu:saved.gpu!==false};
   }catch{}
-  function applyView(){const ratio=ratios[view.ratio];$('viewport').style.aspectRatio=String(ratio);$('viewport').style.maxWidth=ratio<1.3?'min(100%, '+Math.round(ratio*67)+'vh)':'100%';}
+  function applyView(){const ratio=ratios[view.ratio];$('viewport').style.setProperty('--ratio',ratio);$('viewport').style.aspectRatio=String(ratio);$('viewport').style.maxWidth=ratio<1.3?'min(100%, '+Math.round(ratio*67)+'vh)':'100%';}
   applyView();
   const previews = createStudioPreviewCache(dispatchStudioPreview);
   window.addEventListener('pagehide', () => { cancelAnimationFrame(frame); previews.clear(); });
@@ -148,10 +148,15 @@
     row.append(el('strong','',label),lock(key,label)); parent.append(row);
   }
   function drawInspector() {
-    const g = byId.get(project.generator);
+    const g = model.generator(project.generator,project.rngVersion);
     const world = $('world'); world.replaceChildren(); heading(world,'Visual world','generator');
     const select = el('select'); select.setAttribute('aria-label','Visual world');
     generators.forEach(x => select.add(new Option(x.name,x.id)));
+    if(g.retired) {
+      const archived=new Option(g.name+' (archived)',g.id);
+      archived.disabled=true;
+      select.add(archived);
+    }
     select.value=g.id; select.onchange=() => apply(model.selectGenerator(project,select.value)); world.append(select);
     const box=$('palette'); box.replaceChildren(); heading(box,'Color palette','palette');
     const psel = el('select'); psel.setAttribute('aria-label','Color palette');
@@ -233,14 +238,15 @@
     for(const g of visible) {
       const b=button('',()=>apply(model.selectGenerator(project,g.id)),'gen');
       b.dataset.gen=g.id;b.setAttribute('aria-pressed',String(project.generator===g.id));
-      const c=el('canvas');c.width=70;c.height=48;c.setAttribute('aria-hidden','true');
-      c.thumbProject=model.create(g.id);
+      const c=el('canvas');c.width=138;c.height=99;c.setAttribute('aria-hidden','true');
+      const swatches=['study-aurora-arc','glacier','study-malachite','indigo','study-ion-tail','abyss','study-ultraviolet-haze','marine','study-blue-hydrangea','neon'];
+      c.thumbProject=model.setPalette(model.create(g.id),swatches[generators.indexOf(g)%swatches.length]);
       const name=el('span'); name.append(el('strong','',g.name),el('small','',g.category));b.append(c,name);container.append(b);thumbnails.observe(c);
     }
     if(!visible.length)container.append(el('p','empty','No matches.'));
   }
   function presets() {
-    const items=model.presets(project.generator);
+    const items=byId.get(project.generator).retired ? [] : model.presets(project.generator);
     const container=$('presets');container.replaceChildren();
     for(const preset of items.slice(0,4)) {
       const b=button('',()=>apply(model.applyPreset(project,preset.state)),'',preset.description||preset.name);
@@ -358,7 +364,7 @@
   }
   function drawRandom(scope,strength) {
     try {
-      const pool=['all','colors','generator'].includes(scope) ? StudioPool.current() : undefined;
+      const pool=['all','colors','generator'].includes(scope) ? StudioPool.current(project) : undefined;
       if(!$('skipFlat').checked) {
         commitRandom(model.randomize(project,scope,strength,undefined,pool));
         return;
@@ -406,7 +412,7 @@
   $('random').onclick=()=>drawRandom($('scope').value,effectiveStrength());
   $('upgradeCatalog').onclick=()=>{
     apply(model.upgradeRandomCatalog(project));
-    notify('Expanded catalog enabled for future random draws. Undo restores the previous set.');
+    notify('Expanded catalog enabled. Undo restores the previous rendering and catalog.');
     $('random').focus();
   };
 

@@ -1,0 +1,23 @@
+{
+  "version": 3,
+  "source": {
+    "version": 1,
+    "rngVersion": 3,
+    "generator": "silk",
+    "seed": 71519,
+    "palette": "ember",
+    "params": {
+      "threads": 138,
+      "fold": 1.18,
+      "spread": 126
+    },
+    "locks": {},
+    "sequence": 0,
+    "memory": {}
+  },
+  "digests": {
+    "default": "75a4536a30e606cb901771d4696df41066c5ccf91d99ebed29b21230ba5a03a3",
+    "full": "75a4536a30e606cb901771d4696df41066c5ccf91d99ebed29b21230ba5a03a3",
+    "partial": "abfdf513659f06bc0ba8342b1afc101d67455fc049ea12442cd3fdb48bc6dcd7"
+  }
+}

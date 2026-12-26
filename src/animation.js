@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const M = () => globalThis.StudioModel;
-  const genFor = state => globalThis.EntropyGenerators.find(g=>g.id === state.generator);
+  const genFor = state => globalThis.StudioModel.generator(state.generator,state.rngVersion);
   const modes = ['loop','pingpong','once'];
   const curves = ['linear','smooth','in','out','hold'];
   const rounded = value => Math.round(value*1e6)/1e6;
@@ -191,13 +191,13 @@
       #animationDialog h2{margin:0;font:500 24px/1.2 Georgia,serif}
       #animationDialog .ab{padding:16px 20px;display:grid;grid-template-columns: minmax(0,1.9fr) minmax(190px,1fr);gap:18px}
       #animationDialog .ac{min-width:0} #animationDialog canvas{display:block;width:100%;height:auto;background:#111;aspect-ratio:16/9}
-      #animationDialog .at{margin:10px 0} #animationDialog input[type=range]{width:100%;accent-color:#e4ad85}
+      #animationDialog .at{margin:10px 0} #animationDialog input[type=range]{width:100%;accent-color:#60e5d1}
       #animationDialog .ay{display:flex;flex-direction:column;gap:3px;margin:9px 0;font-size:12px;color:#c1bdb7}
       #animationDialog input,#animationDialog select,#animationDialog button{font:inherit;padding:5px 8px;min-height:32px;max-width:100%;color:#eeece7;background:#272827;border:1px solid #4d4c47;border-radius:4px}
       #animationDialog button{cursor:pointer} #animationDialog button:disabled{opacity:.48;cursor:default}
-      #animationDialog .af{display:flex;gap:4px;flex-wrap:wrap} #animationDialog .af button[aria-current=true]{border-color:#e4ad85}
-      #animationDialog footer{padding:0 20px 15px} #animationDialog .an{color:#d1bead;min-height:1.4em;font-size:13px}
-      #animationDialog output{color:#d7c3b0;font-variant-numeric:tabular-nums} #animationDialog .sub{color:#b7b2ac;font-size:12px;margin:2px 0}
+      #animationDialog .af{display:flex;gap:4px;flex-wrap:wrap} #animationDialog .af button[aria-current=true]{border-color:#60e5d1}
+      #animationDialog footer{padding:0 20px 15px} #animationDialog .an{color:#9ce9e7;min-height:1.4em;font-size:13px}
+      #animationDialog output{color:#9ce9e7;font-variant-numeric:tabular-nums} #animationDialog .sub{color:#b7b2ac;font-size:12px;margin:2px 0}
       @media(max-width:650px){#animationDialog .ab{grid-template-columns:1fr;padding:12px;gap:4px}}
       </style>
       <div class="ah"><h2 id="anim-title">Animation studio</h2><button data-a="close">Close</button></div>

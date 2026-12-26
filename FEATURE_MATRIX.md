@@ -1,5 +1,7 @@
 # Funkciómátrix
 
+2026. december 26. v68. A v4 katalógus 51 raszteres és 24 vektoros világot kínál. A korábbi 79 világ mindegyikének azonosítója használható visszaállításkor. A v1–v3 sorsolási referenciák 900 eredményt fednek le. A főoldal az elérhető magassághoz méretezi az előnézetet, a világlista és a hosszú beállítások külön görgethetők.
+
 2026. december 26. Full random esetén választható a világok ismétlés nélküli bejárása körönként. A sorozat elejétől a végéig legfeljebb hat nagyítható minta mutatja a világot, a seedet és az adott kép méretét. A nagy kimenetek mintája kicsinyített, a méret becslés.
 
 2026. december 26. A v3 katalógus 79 világot, 237 presetet és 160 palettát tartalmaz. A v1 és v2 sorsolásra külön referencia van. A váltás visszavonható.
@@ -47,9 +49,9 @@
 | Terület | Ellenőrzött kiadási képesség | Nyitott specifikációs cél |
 |---|---|---|
 | Nyelv | Angol kezelőfelület, katalógus, súgószövegek, angol README és visszafelé kompatibilis nézetbeállítások | Futás közbeni nyelvváltás |
-| Műhely | 79 verziózott alapkonfigurációval ellenőrzött generátor, 237 preset, 160 paletta, pontos bevitel Enterrel és elvetés Escape-pel, fókuszt megőrző alapérték-visszaállítás mezőnként, kereshető és szűrhető presetböngésző, lakatok megőrzése presetváltáskor, verziózott véletlenforrás 128 referenciamintával, célzott véletlenítés, nagyítás, eltolás, parancskeresés, visszavonás | 100 generátor, 1000 preset, bővebb paramétertípusok |
+| Műhely | 75 aktív és 4 archivált generátor, 225 preset, 160 paletta, pontos bevitel Enterrel és elvetés Escape-pel, fókuszt megőrző alapérték-visszaállítás mezőnként, kereshető és szűrhető presetböngésző, lakatok megőrzése presetváltáskor, verziózott véletlenforrás 128 referenciamintával, célzott véletlenítés, nagyítás, eltolás, parancskeresés, visszavonás | 100 generátor, 1000 preset, bővebb paramétertípusok |
 | Offline build | Két üres célkönyvtárba forrásból épített, bájtazonos egyfájlos kiadás | További operációs rendszerek |
-| Renderelés | 54 raszteres és 25 vektoros világ, képből mért Moiré-periódus, 6 WebGL2-előnézet CPU-visszaeséssel, offline telepíthető Chromium/SwiftShader tesztkörnyezet | Fizikai GPU minősítése, több GPU-algoritmus |
+| Renderelés | 51 aktív raszteres és 24 aktív vektoros világ, képből mért Moiré-periódus, 6 WebGL2-előnézet CPU-visszaeséssel, offline telepíthető Chromium/SwiftShader tesztkörnyezet | Fizikai GPU minősítése, több GPU-algoritmus |
 | Képexport | PNG, JPEG, WebP, szerkeszthető vektoros SVG, 8K állókép és 16K sávos mező-PNG, reprodukálható variációs ZIP és teljesen véletlen képsorozat; 100 × 4K PNG közvetlen ZIP-fájlírással, körönkénti keverés és nagyítható kötegminták | HDR és szélesebb csempézési támogatás |
 | Rétegek és gráf | 7 csomóponttípus, típusos bekötés, maszk, tónus, elmosás, 17 keverési mód, rétegsorrend, láthatóság és fedettség, 4K PNG | 150 node-típus, összetettebb effektlánc és külső képforrás |
 | Animáció | Numerikus sávok és kulcskockák, 5 átmenet, folytonos interpoláció, lágy hurokzárás, képkockaléptetés, 6–60 FPS, projektmentés, képkockapontos VP8/WebM és PNG-sorozat ZIP-ben | Hangreakció és összetettebb időfüggvények |

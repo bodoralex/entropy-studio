@@ -2,13 +2,14 @@
 (() => {
   'use strict';
   const key='entropy.studio.randomPool.v1';
-  const catalog={worlds:globalThis.EntropyGenerators,palettes:StudioModel.palettes};
+  const stored={worlds:globalThis.EntropyGenerators,palettes:StudioModel.palettes};
+  const catalog={...stored,worlds:stored.worlds.filter(g=>!g.retired)};
   const kinds=Object.keys(catalog);
   const label=p=>p.worlds.length+' worlds · '+p.palettes.length+' palettes';
   function validate(pool) {
     if(!pool || !kinds.every(k=>Array.isArray(pool[k]) && pool[k].length>0 &&
-      pool[k].length<=catalog[k].length && new Set(pool[k]).size===pool[k].length &&
-      pool[k].every(id=>catalog[k].some(item=>item.id===id))))
+      pool[k].length<=stored[k].length && new Set(pool[k]).size===pool[k].length &&
+      pool[k].every(id=>stored[k].some(item=>item.id===id))))
       throw Error('Random pool has missing or invalid items. Review the selection or reset it.');
     return {worlds:[...pool.worlds],palettes:[...pool.palettes]};
   }
@@ -20,14 +21,22 @@
       const raw=localStorage.getItem(key);
       if(raw===null) return;
       const data=JSON.parse(raw);
-      local=validate(data);
+      const saved=validate(data);
+      saved.worlds=saved.worlds.filter(id=>!StudioModel.generator(id).retired);
+      local=validate(saved);
     } catch(error) {
       if(error.name==='SecurityError') temporary=true;
       else invalid=true;
     }
   }
-  function current() {
+  function current(project) {
     if(invalid) throw Error('Review or reset Random pool before randomizing.');
+    if(!local && project && project.rngVersion<4){
+      // A new draw from an old artwork uses its era's active set. Recovered
+      // batches bypass this UI helper and retain the saved catalog verbatim.
+      return {worlds:catalog.worlds.filter(g=>(g.catalogVersion??1)<=project.rngVersion).map(g=>g.id),
+        palettes:catalog.palettes.slice(0,project.rngVersion===1?130:undefined).map(p=>p.id)};
+    }
     return local;
   }
   function open(kind) {

@@ -34,6 +34,7 @@ Család: Mineral. Pixelenkénti költség: rögzített számú aritmetikai és m
 
 - **Density** (2…18, alapérték 10). Number of repeating details.
 - **Distortion** (0…1.8, alapérték 0.38). Amplitude of the internal displacement.
+- **Latewood** (0.1…1, alapérték 0.68). Density of dark wood deposited at the end of each season.
 
 ## Dune Light
 
@@ -79,6 +80,8 @@ Család: Optics. Pixelenkénti költség: rögzített számú aritmetikai és me
 
 - **Density** (2…12, alapérték 5). Number of repeating details.
 - **Band width** (0.04…0.5, alapérték 0.12). Width of the bright region.
+- **Mode separation** (1…12, alapérték 4). Interval between the two standing waves.
+- **Plate curvature** (0…1.35, alapérték 0.31). Bend the vibrating surface along two axes.
 
 ## Polar Lace
 
@@ -139,12 +142,13 @@ Család: Optics. Pixelenkénti költség: rögzített számú aritmetikai és me
 
 ![Gabor Weave](field-previews/gabor-weave.png)
 
-Overlapping plane waves with local Gaussian envelopes form a directional field.
+Overlapping waves with compact, curved envelopes form a directional field.
 
 Család: Fields. Pixelenkénti költség: 9 hullámmag.
 
 - **Scale** (0.5…9, alapérték 2.9). Size of the pattern along the shorter image edge.
 - **Density** (1…10, alapérték 4). Number of repeating details.
+- **Thread curvature** (0…1.4, alapérték 0.61). Bend the local interference bands.
 
 ## Saddle Surface
 
@@ -167,6 +171,7 @@ Család: Cosmos. Pixelenkénti költség: rögzített számú aritmetikai és me
 
 - **Density** (2…7, alapérték 3). Number of repeating details.
 - **Arm twist** (1…7, alapérték 3.8). Winding angle of the arms around the galactic center.
+- **Disc inclination** (1…3.8, alapérték 1.76). View the spiral from above or along its edge.
 
 ## Relief Print
 
@@ -189,8 +194,9 @@ Család: Optics. Pixelenkénti költség: 3–11 hullám.
 
 - **Density** (3…11, alapérték 5). Number of repeating details.
 - **Scale** (0.5…9, alapérték 4.2). Size of the pattern along the shorter image edge.
+- **Facet sharpness** (1…7, alapérték 3.4). Contrast and width of the rosette edges.
 
-## Mandelbrot Coast
+## Mandelbrot Coast (archív)
 
 ![Mandelbrot Coast](field-previews/mandelbrot-coast.png)
 
@@ -229,11 +235,12 @@ Család: Fractals. Pixelenkénti költség: 2–9 hajtás.
 
 Two reacting and diffusing substances grow spots, dividing islands and labyrinths.
 
-Család: Simulation. Pixelenkénti költség: négy koncentrációérték bilineáris interpolációja.
+Család: Simulation. Pixelenkénti költség: 16 koncentrációérték bikubikus interpolációja.
 
 - **Reaction balance** (0…1, alapérték 0.6). Adjust feed and decay together.
 - **Growth time** (80…960, alapérték 480). Simulation steps since the initial spots.
 - **Scale** (0.55…2, alapérték 1). Size of the pattern along the shorter image edge.
+- **Edge relief** (0…1, alapérték 0.72). Catch the light along the reaction front.
 
 ## Moiré Grid
 
@@ -281,16 +288,17 @@ Euler-integrálás 0,035-ös időlépéssel, ferde síkvetület. Az első 800 á
 
 ![Hénon Fold](field-previews/henon-fold.png)
 
-A quadratic discrete map creates nested orbit branches.
+A fan of projected quadratic orbits traces overlapping ribbons.
 
 Család: Simulation. Pixelenkénti költség: felbontásfüggő pályasűrűség, legfeljebb 16 millió cella.
 
-- **Zoom** (0.55…1.8, alapérték 0.77). Magnification of the simulated orbit or grid.
+- **Zoom** (0.55…1.8, alapérték 1.04). Magnification of the simulated orbit or grid.
 - **Fold** (1.25…1.4, alapérték 1.4). Coefficient of the quadratic term.
 - **Line width** (1…12, alapérték 4). Smoothing radius of the density grid.
 - **Orbit detail** (0…100, alapérték 100). Higher values resolve finer paths at export size. Set to 0 for the original 256 × 256 rendering.
+- **Fold spread** (0.22…1.62, alapérték 1.02). Open a fan of nested projections.
 
-42 000 alapminta, a képmérethez igazított mintaszámmal. A keresztirányú nagyítás kiemeli a hajtásokat. Az 1–12 cellás simítás a keskeny pálya rajzolata körül szétteríti az intenzitást.
+48 eltolt vetület és 76 000 alapminta. A hajtási együttható a vetületet és a pályacsaládot is befolyásolja.
 
 ## Ikeda Knot
 
@@ -300,12 +308,13 @@ An optical cavity map rotates the field by an intensity-dependent phase.
 
 Család: Simulation. Pixelenkénti költség: felbontásfüggő pályasűrűség, legfeljebb 16 millió cella.
 
-- **Zoom** (0.55…1.8, alapérték 0.82). Magnification of the simulated orbit or grid.
+- **Zoom** (0.55…1.8, alapérték 1.07). Magnification of the simulated orbit or grid.
 - **Feedback** (0.83…0.92, alapérték 0.89). Amplitude of the returning field.
 - **Orbit points** (12000…100000, alapérték 48000). Base sample budget after warm-up. Large images use additional samples.
 - **Orbit detail** (0…100, alapérték 100). Higher values resolve finer paths at export size. Set to 0 for the original 256 × 256 rendering.
+- **Phase depth** (5.65…6.55, alapérték 5.98). Phase shift of the returning beam.
 
-A távoli medencébe kilépő pálya a korlátos ághoz választott kezdőpontról folytatódik, így a távoli fixpont nem tölti ki a képet.
+A nyaláb fázisa kismértékben változik. A távoli medencébe kilépő pálya új kezdőpontról folytatódik.
 
 ## De Jong Smoke
 
@@ -315,12 +324,13 @@ Sine and cosine maps build a dense cloud of orbit points.
 
 Család: Simulation. Pixelenkénti költség: felbontásfüggő pályasűrűség, legfeljebb 16 millió cella.
 
-- **Zoom** (0.55…1.8, alapérték 0.92). Magnification of the simulated orbit or grid.
-- **Torsion** (1.6…2.1, alapérték 1.83). Feedback of one sine term.
+- **Zoom** (0.55…1.8, alapérték 1.12). Magnification of the simulated orbit or grid.
+- **Torsion** (0.45…4.7, alapérték 1.83). Feedback of one sine term.
 - **Orbit points** (12000…100000, alapérték 48000). Base sample budget after warm-up. Large images use additional samples.
 - **Orbit detail** (0…100, alapérték 100). Higher values resolve finer paths at export size. Set to 0 for the original 256 × 256 rendering.
+- **Phase shift** (-1.45…1.45, alapérték 0.24). Offset the two feedback waves.
 
-A sűrű felhő kizárólag a periodikus leképezés látogatott pontjainak gyakoriságát mutatja.
+A folyamat a teljes render előtt nyolc paraméterkombinációig ellenőrzi a pálya lefedését, majd szükség esetén rögzített tartalék leképezést használ.
 
 ## Turing Skin
 
@@ -328,11 +338,12 @@ A sűrű felhő kizárólag a periodikus leképezés látogatott pontjainak gyak
 
 A cubic activator and faster-diffusing inhibitor produce stripes and spots.
 
-Család: Simulation. Pixelenkénti költség: mintavétel 64²-es szimulációrácsból.
+Család: Simulation. Pixelenkénti költség: mintavétel 128²-es szimulációrácsból.
 
 - **Zoom** (0.55…1.8, alapérték 1). Magnification of the simulated orbit or grid.
 - **Growth time** (10…600, alapérték 230). Number of discrete simulation steps.
 - **Activation** (0.67…0.85, alapérték 0.77). Linear self-feedback of the activator.
+- **Edge relief** (0…1, alapérték 0.72). Catch the light along the reaction front.
 
 Periodikus rács, lokális köbös aktiváció, öt szomszédpontos diffúzió. A képnagyítás interpolációt használ.
 
@@ -342,11 +353,12 @@ Periodikus rács, lokális köbös aktiváció, öt szomszédpontos diffúzió. 
 
 The autocatalytic A + U²V reaction produces a cellular diffusion pattern.
 
-Család: Simulation. Pixelenkénti költség: mintavétel 64²-es szimulációrácsból.
+Család: Simulation. Pixelenkénti költség: mintavétel 128²-es szimulációrácsból.
 
 - **Zoom** (0.55…1.8, alapérték 1.04). Magnification of the simulated orbit or grid.
 - **Growth time** (40…650, alapérték 420). Number of discrete simulation steps.
 - **Feed** (1.74…2.04, alapérték 1.92). The B parameter of the Brusselator.
+- **Edge relief** (0…1, alapérték 0.72). Catch the light along the reaction front.
 
 Periodikus rács, két eltérő diffúziós együttható és U²V autokatalízis. A koncentráció korlátozott tartományon belül marad.
 
@@ -356,11 +368,12 @@ Periodikus rács, két eltérő diffúziós együttható és U²V autokatalízis
 
 Brief pulses propagate through a FitzHugh–Nagumo excitable medium.
 
-Család: Simulation. Pixelenkénti költség: mintavétel 64²-es szimulációrácsból.
+Család: Simulation. Pixelenkénti költség: mintavétel 128²-es szimulációrácsból.
 
 - **Zoom** (0.55…1.8, alapérték 1). Magnification of the simulated orbit or grid.
 - **Growth time** (40…240, alapérték 80). Number of discrete simulation steps.
 - **Recovery** (0.18…0.47, alapérték 0.3). Return rate of the slow variable.
+- **Edge relief** (0…1, alapérték 0.72). Catch the light along the reaction front.
 
 Periodikus rács. A magokból kiinduló gyors gerjesztés mellett lassú regeneráció fut. A kiválasztott időpont statikus állapot.
 
@@ -375,6 +388,7 @@ Család: Mineral. Pixelenkénti költség: mintavétel 128²-es hexagonális nö
 - **Zoom** (0.55…1.8, alapérték 0.96). Magnification of the simulated orbit or grid.
 - **Growth time** (40…80, alapérték 60). Number of discrete simulation steps.
 - **Branching** (0.25…0.84, alapérték 0.65). Growth tendency of isolated edge cells.
+- **Crystal bevel** (0…1, alapérték 0.8). Gloss and edge contrast along crystal branches.
 
 Rácsmodell hat szomszéddal, egy rögzített központi maggal. A maghoz kapcsolódó növekedést a 128²-es tábla széle és a maximális lépésszám határolja.
 
@@ -402,6 +416,7 @@ Család: Mineral. Pixelenkénti költség: mintavétel 128²-es négyirányú n�
 - **Zoom** (0.55…1.8, alapérték 1.12). Magnification of the simulated orbit or grid.
 - **Growth time** (40…90, alapérték 70). Number of discrete simulation steps.
 - **Directional bias** (0.22…0.85, alapérték 0.62). Growth advantage along the axes.
+- **Crystal bevel** (0…1, alapérték 0.8). Gloss and edge contrast along crystal branches.
 
 Négy szomszédos cella és irányfüggő tapadási valószínűség. A front kifuthat a megengedett tartományból vagy kifogyhat a növekedési helyekből.
 
@@ -478,12 +493,13 @@ Particles leave threads in a divergence-free flow derived from noise.
 
 Család: Organic. Pixelenkénti költség: folytonos részecskeívek, legfeljebb 16 millió sűrűségcella.
 
-- **Zoom** (0.55…1.8, alapérték 0.91). Magnification of the simulated orbit or grid.
+- **Zoom** (0.55…1.8, alapérték 0.91). Magnify the full-frame flow. The lowest setting still fills the canvas.
 - **Flow scale** (1.2…5.4, alapérték 2.8). Number of cells in the noise-derived velocity field.
 - **Threads** (400…2400, alapérték 1300). Number of independent particle trails.
-- **Thread detail** (0…100, alapérték 100). Resolve continuous threads at export size. Lower for faster renders or set to 0 for the original dotted texture.
+- **Thread detail** (0…100, alapérték 100). Resolve finer strands at export size. Lower to reduce render cost.
+- **Cross flow** (0…0.76, alapérték 0.27). Deflect neighboring trails across the current.
 
-Az örvénylő sebesség zajmező véges differenciáiból készül. Minden részecske legfeljebb 52 lépést tesz. A pályapontokat Catmull–Rom ívek kötik össze. A Thread detail 0 az eredeti 256²-es pontrácsot használja.
+Az örvénylő sebesség zajmező véges differenciáiból készül. Minden részecske legfeljebb 52 lépést tesz. A pályapontokat Catmull–Rom ívek kötik össze. A régi fájlok Thread detail 0 beállítása megtartja a 256²-es pontrácsot. A v4 a teljes látómezőből és pereméről indítja a részecskéket.
 
 ## Leaf Veins
 
@@ -524,7 +540,7 @@ Család: Organic. Pixelenkénti költség: rögzített számú aritmetikai és m
 
 Zajküszöbbel és peremvastagsággal leírt geometria. A legfinomabb szemcse kis előnézeten összemosódhat.
 
-## Siphonophore
+## Siphonophore (archív)
 
 ![Siphonophore](field-previews/siphonophore.png)
 
@@ -554,7 +570,7 @@ Család: Landscapes. Pixelenkénti költség: két gerincprofil, napmaszk vagy t
 
 A nap és a horizont a képhez igazodik. Két zajprofil adja a hegygerinceket. A talajsík perspektivikus távolságából számolt vonalak a horizontnál elhalványulnak. A pálmák fogazott levélpoligonok, a teljes kompozíció globális koordinátákon, PNG-sávonként is kirajzolható.
 
-## Burning Ship
+## Burning Ship (archív)
 
 ![Burning Ship](field-previews/burning-ship.png)
 
@@ -692,7 +708,7 @@ Család: Landscapes. Pixelenkénti költség: legfeljebb négy egymást takaró 
 
 A rétegeket analitikus hullámprofilok határolják. A sűrű karcolás kisméretű előnézeten összemosódhat.
 
-A Reakciókert 64 × 64-es periodikus rácson integrálja a Gray–Scott-egyenleteket. Az A és B koncentráció diffúziós együtthatója 0,16 és 0,08. Az AB² reakció az első anyagot fogyasztja, a másodikat termeli. Egy Euler-lépés időegysége 1. A reakcióarány a betáplálást 0,025–0,046 és a lebomlást 0,054–0,064 között összekapcsolva vezérli. A seed a kezdeti foltok helyét, méretét és koncentrációját választja ki. A rácsot egy rendereléshez egyszer számoljuk ki, majd az export minden sávja ugyanazt mintavételezi. A nagyítás megőrzi a mintát, a szimuláció részletességét a fix rács korlátozza.
+A Reakciókert 128 × 128-as periodikus rácson integrálja a Gray–Scott-egyenleteket. Az A és B koncentráció diffúziós együtthatója 0,16 és 0,08. Az AB² reakció az első anyagot fogyasztja, a másodikat termeli. Egy Euler-lépés időegysége 1. A reakcióarány a betáplálást 0,025–0,046 és a lebomlást 0,054–0,064 között összekapcsolva vezérli. A seed a kezdeti foltok helyét, méretét és koncentrációját választja ki. A rácsot egy rendereléshez egyszer számoljuk ki, majd az export minden sávja ugyanazt mintavételezi. A nagyítás megőrzi a mintát, a szimuláció részletességét a fix rács korlátozza.
 
 ## Szakirodalom
 

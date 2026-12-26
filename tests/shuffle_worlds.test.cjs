@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 for(const f of ['boot','fields','vectors','model'])require('../src/'+f+'.js');
 const M=StudioModel;
 const {plannedImage,manifestText}=require('../src/export.js');
-const all=EntropyGenerators.map(g=>g.id);
+const all=EntropyGenerators.filter(g=>!g.retired).map(g=>g.id);
 function checkRounds(order,ids){
   for(let i=0;i<order.length;i+=ids.length){
     const part=order.slice(i,i+ids.length);
@@ -14,7 +14,7 @@ function checkRounds(order,ids){
 }
 test('shuffle leaves no gaps across 1000 draws, preserves prefixes and separates seeds',()=>{
   const source=M.create('silk');
-  for(const n of [1,2,3,8,79]){
+  for(const n of [1,2,3,8,75]){
     const ids=all.slice(-n),pool={worlds:ids,palettes:['glacier']};
     const order=M.shuffledWorlds(source,pool,0xffffffff,1000);
     checkRounds(order,ids);

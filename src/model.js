@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const VERSION = 1;
-  const RNG_VERSION = 3;
+  const RNG_VERSION = 4;
   const LEGACY_PALETTE_COUNT = 130;
   const MAX_SEED = 0xffffffff;
   const COLOR_LOCKS = Array.from({length:5}, (_,i) => 'color-'+(i+1));
@@ -105,9 +105,10 @@
       colors:stops.map(([offset,s,l])=>hslHex(30*index+offset,s,l))}))),
     ...outrunPalettes,...studioPalettes,...expandedPalettes
   ].map(entry=>Object.freeze({...entry,colors:Object.freeze(entry.colors)})));
-  function generator(id) {
+  function generator(id,version=RNG_VERSION) {
     const result = globalThis.EntropyGenerators.find(entry => entry.id === id);
     if (!result) throw new RangeError('Unknown generator.');
+    if(version<4 && result.originalParams)return {...result,params:result.originalParams};
     return result;
   }
   function object(value) {
@@ -221,21 +222,22 @@
   function create(id) {
     const initial = id ?? (globalThis.EntropyGenerators.some(g => g.id === 'silk') ? 'silk' : globalThis.EntropyGenerators[0]?.id);
     const gen = generator(initial);
-    return {version:VERSION, rngVersion:RNG_VERSION, generator:gen.id, seed:71519, palette:gen.defaultPalette ?? 'ember', params:paramsFor(gen, {}), locks:{}, sequence:0, memory:{}};
+    return {version:VERSION, rngVersion:RNG_VERSION, generator:gen.id, seed:71519, palette:gen.defaultPalette ?? 'study-aurora-arc', params:paramsFor(gen, {}), locks:{}, sequence:0, memory:{}};
   }
   function validate(raw) {
     if (!object(raw)) throw new TypeError('Invalid project file.');
     if (raw.version === 0) raw = {...raw, version:1, generator:raw.generator ?? raw.world, params:raw.params ?? raw.settings ?? {}, locks:raw.locks ?? {}};
     if (raw.version !== VERSION) throw new RangeError('Unsupported project version.');
-    if (raw.rngVersion !== undefined && ![1,2,RNG_VERSION].includes(raw.rngVersion)) throw new RangeError('Unsupported random source version.');
-    const gen = generator(raw.generator);
+    if (raw.rngVersion !== undefined && ![1,2,3,RNG_VERSION].includes(raw.rngVersion)) throw new RangeError('Unsupported random source version.');
+    const gen = generator(raw.generator,raw.rngVersion??1);
     const result = {...create(gen.id), rngVersion:raw.rngVersion??1, seed:normalizeParameter({key:'seed',type:'integer',min:0,max:MAX_SEED,step:1},raw.seed), palette:ensurePalette(raw.palette, raw.customColors), params:paramsFor(gen, raw.params, true),
       locks:locksFor(gen, raw.locks ?? {}), sequence:uint(raw.sequence ?? 0)};
     if (raw.customColors !== undefined) result.customColors = validateColors(raw.customColors);
     if (raw.colorNames !== undefined) result.colorNames = validateNames(raw.colorNames);
     const memory = raw.memory ?? {};
     if (!object(memory)) throw new TypeError('Invalid generator history list.');
-    for (const entry of globalThis.EntropyGenerators) {
+    for (const item of globalThis.EntropyGenerators) {
+      const entry = generator(item.id,result.rngVersion);
       if (entry.id === gen.id || !Object.hasOwn(memory, entry.id)) continue;
       const snapshot = memory[entry.id];
       if (!object(snapshot)) throw new TypeError('Invalid generator history entry.');
@@ -244,7 +246,7 @@
     return result;
   }
   function selectGenerator(state, id, useDefaultPalette=true) {
-    const target = generator(id);
+    const target = generator(id,state.rngVersion??1);
     if (id === state.generator) return state;
     const memory = {...state.memory, [state.generator]:{params:{...state.params}, locks:{...state.locks}}};
     const stored = memory[id];
@@ -260,18 +262,18 @@
       }
     }
     const next={...state,generator:id,params,locks,memory};
-    if (useDefaultPalette && !stored && target.defaultPalette && state.palette==='ember' && !state.locks.palette)
+    if (useDefaultPalette && !stored && target.defaultPalette && state.palette===(state.rngVersion>=4?'study-aurora-arc':'ember') && !state.locks.palette)
       return setPalette(next,target.defaultPalette);
     return next;
   }
   function toggleLock(state, key) {
-    if (!keysFor(generator(state.generator)).includes(key)) throw new RangeError('Unknown lock.');
+    if (!keysFor(generator(state.generator,state.rngVersion??1)).includes(key)) throw new RangeError('Unknown lock.');
     const locks = {...state.locks};
     if (locks[key]) delete locks[key]; else locks[key] = true;
     return {...state, locks};
   }
   function setParam(state, key, value) {
-    const spec = generator(state.generator).params.find(p => p.key === key);
+    const spec = generator(state.generator,state.rngVersion??1).params.find(p => p.key === key);
     if (!spec) throw new RangeError('Unknown parameter.');
     return {...state, params:{...state.params, [key]:snap(value, spec)}};
   }
@@ -284,7 +286,7 @@
     return setCustomColors(state,incoming);
   }
   function rng(seed, version=RNG_VERSION) {
-    if (![1,2,RNG_VERSION].includes(version)) throw new RangeError('Unsupported random source version.');
+    if (![1,2,3,RNG_VERSION].includes(version)) throw new RangeError('Unsupported random source version.');
     let count = seed >>> 0;
     return () => {
       count = (count + 0x6d2b79f5) >>> 0;
@@ -308,8 +310,8 @@
     // Older projects retain the catalog used when their batch was created.
     // An explicit choice of newer worlds opts this pool into those entries.
     const all=globalThis.EntropyGenerators, version=state.rngVersion??1;
-    const worlds=version===RNG_VERSION ? all :
-      all.filter(g=>(g.catalogVersion??1)<=version || pool?.worlds.includes(g.id));
+    const worlds=version>=4 ? all.filter(g=>!g.retired) :
+      all.filter(g=>(g.catalogVersion??1)<=version || pool?.worlds.includes(g.id)).map(g=>generator(g.id,version));
     const pinned=Object.keys(state.params).filter(key=>state.locks[key]);
     // A restricted batch starts each draw at the same artwork. Keep that
     // artwork eligible, otherwise one selected world would always be missing.
@@ -384,12 +386,14 @@
     }
     if (scope !== 'generator' && scope !== 'colors') {
       const params = {...next.params};
-      for (const spec of generator(next.generator).params) {
+      for (const spec of generator(next.generator,next.rngVersion??1).params) {
         if (next.locks[spec.key] || (!['all','variation'].includes(scope) && scope !== paramGroup(spec))) continue;
         // A triangular distribution's mode is the generator author's recommended default.
         const split = (spec.value-spec.min)/(spec.max-spec.min || 1);
         const u = random();
         const sample = u < split ? Math.sqrt(u*split) : 1-Math.sqrt((1-u)*(1-split));
+        // Keep render precision independent of random composition changes.
+        if(next.rngVersion>=4 && ['orbitDetail','threadDetail'].includes(spec.key))continue;
         const target = spec.min + sample*(spec.max-spec.min);
         params[spec.key] = snap(params[spec.key] + strength*(target-params[spec.key]), spec);
       }
@@ -425,7 +429,7 @@
     "cell-membranes": [["Tissue Section","cherry",{scale:2.4,warp:.79},"Large cells with wavy walls."],["Membrane Tissue","marine",{scale:4.8,warp:.17},"Small, more regularly spaced cells."]],
     "lichen-colonies": [["Colony Edge","sienna",{scale:3.1,coverage:.56},"Separate patches with thick rims."],["Mossy Bark","willow",{scale:5.7,coverage:.43},"Small, interconnected colonies."]],
     "siphonophore": [["Deep-Sea Colony","abyss",{density:8,warp:.91},"Slowly repeating, curved translucent chambers."],["Luminous Chain","neon",{density:14,warp:.35},"A denser chain of chambers with small deflections."]],
-    "silk": [["Copper Pleat","ember",{"threads":172.0,"fold":1.86,"spread":84.0},"Copper threads gather in narrow bundles."],["Water Mirror","marine",{"threads":96.0,"fold":0.76,"spread":168.0},"Broad, shallow waves in marine tones."]],
+    "silk": [["Violet Pleat","study-ultraviolet-haze",{"threads":172.0,"fold":1.86,"spread":84.0},"Violet threads gather in narrow bundles."],["Water Mirror","marine",{"threads":96.0,"fold":0.76,"spread":168.0},"Broad, shallow waves in marine tones."]],
     "guilloche-lines": [["Banknote Engraving","willow",{"petals":19.0,"layers":98.0},"A dense, fine-lined rosette in olive green."],["Five Lobes","gold",{"petals":5.0,"layers":39.0},"Five clearly defined branches of gold thread."]],
     "sunflower-disc": [["Golden Seeds","gold",{"count":2300.0,"angle":137.51},"A densely and evenly dotted golden-angle seed head."],["Spoked Seed Head","willow",{"count":940.0,"angle":138.5},"A shift from the golden angle groups seeds into spokes."]],
     "truchet-arcs": [["Blue Metro","lapis",{"tiles":17.0,"bands":3.0},"Thin arcs in small cells."],["Porcelain Path","glacier",{"tiles":6.0,"bands":8.0},"A few tiles with thick parallel arcs."]],
@@ -452,10 +456,10 @@
     "veined-marble": [["Green Onyx","marine",{"scale":3.1,"warp":1.57},"Cool mineral veins with tight twists."],["Warm Calcite","sienna",{"scale":1.55,"warp":0.71},"Wide, gently curving rock bands."]],
     "contour-islands": [["Tide Map","marine",{"scale":1.65,"density":16.0},"Tight contour lines surround broad coastal forms."],["Mountain Range","willow",{"scale":4.3,"density":7.0},"Many small peaks with widely spaced contours."]],
     "timber-rings": [["Cut Cedar","sienna",{"density":14.0,"warp":0.54},"Dense growth rings on a gently rippling section."],["Driftwood","lunar",{"density":7.0,"warp":1.48},"Strongly folded grain in silver gray."]],
-    "dune-light": [["Saharan Morning","gold",{"scale":2.05,"warp":0.56},"Broad sand ridges in warm light."],["Wind Furrows","sienna",{"scale":5.8,"warp":1.12},"Closely spaced ridges shaped by the wind."]],
+    "dune-light": [["Silk Dunes · Smooth","glacier",{"scale":2.05,"warp":0.56,"grain":0},"Broad sand ridges in warm light."],["Wind Furrows · Grain","sienna",{"scale":5.8,"warp":1.12,"grain":100},"Closely spaced ridges shaped by the wind."]],
     "folded-silk": [["Night Velvet","orchid",{"scale":1.95,"warp":1.35},"Large folds in deep purple."],["Icy Pleats","glacier",{"scale":4.15,"warp":0.75},"Dense, angular folds in silver blue."]],
     "fresnel-basin": [["Close Tuning","indigo",{"density":18.0,"distance":0.28},"Dense waves from closely spaced sources."],["Wave Meeting","reef",{"density":11.0,"distance":1.16},"Broad wave bands from distant focal points."]],
-    "chladni-plate": [["Sand Drawing","gold",{"density":4.0,"width":0.09},"Thin nodal lines at lower vibration modes."],["Blue Membrane","glacier",{"density":9.0,"width":0.24},"Higher vibration modes in wide, bright bands."]],
+    "chladni-plate": [["Interlocking petals","neon",{"density":4.0,"width":0.09,"overtone":5,"bend":0.14},"Thin nodal lines at lower vibration modes."],["Blue Membrane","glacier",{"density":9.0,"width":0.24,"overtone":2,"bend":1.03},"Higher vibration modes in wide, bright bands."]],
     "polar-lace": [["Meridian","gold",{"density":6.0,"twist":0.44},"A six-sector radial pattern with little distortion."],["Reverse Twist","orchid",{"density":14.0,"twist":-2.83},"Many lace sectors twist in the opposite direction."]],
     "metaball-lagoon": [["Oxbow","marine",{"density":5,"radius":0.24},"A few green pools flow into each other."],["Mercury Drops","lunar",{"density":12,"radius":0.12},"Many small metallic islands with sharp contours."]],
     "glass-cells": [["Amber Glass","gold",{"scale":2.0,"width":0.22},"Large amber panes with thick edges."],["Sea Mosaic","marine",{"scale":6.7,"width":0.09},"A fine lead lattice around small, cool-colored panes."]],
@@ -520,7 +524,7 @@
     if (state.locks.palette) return updated;
     return preset.palette==='custom' ? setCustomColors(updated,colors(preset),preset.colorNames) : setPalette(updated,preset.palette);
   }
-  const upgradeRandomCatalog=state=>state.rngVersion===RNG_VERSION?state:{...state,rngVersion:RNG_VERSION};
+  const upgradeRandomCatalog=state=>state.rngVersion===RNG_VERSION?state:validate({...state,rngVersion:RNG_VERSION});
   function serialize(state) { return JSON.stringify(validate(state), null, 2); }
   function deserialize(source) {
     if (typeof source !== 'string' || source.length > 1048576) throw new RangeError('Projects must be 1 MiB or smaller.');
@@ -545,5 +549,5 @@
       redo() { if(index+1<entries.length)onRatio(entries[++index].ratioChange?.after); return current(); },
     };
   }
-  globalThis.StudioModel = Object.freeze({normalizeParameter, parameterPosition, upgradeRandomCatalog, palettes, colorLocks:Object.freeze(COLOR_LOCKS), colors, setCustomColors, setColorNames, create, validate, selectGenerator, setParam, setSeed, setPalette, toggleLock, randomize, shuffledWorlds, presets, applyPreset, serialize, deserialize, history, rng, paramGroup});
+  globalThis.StudioModel = Object.freeze({generator, normalizeParameter, parameterPosition, upgradeRandomCatalog, palettes, colorLocks:Object.freeze(COLOR_LOCKS), colors, setCustomColors, setColorNames, create, validate, selectGenerator, setParam, setSeed, setPalette, toggleLock, randomize, shuffledWorlds, presets, applyPreset, serialize, deserialize, history, rng, paramGroup});
 })();

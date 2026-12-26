@@ -45,7 +45,8 @@ with sync_playwright() as pw:
         image = page.evaluate("""id => {
           const c=document.querySelector('canvas'), g=EntropyGenerators.find(x=>x.id===id);
           c.width=240;c.height=160;
-          g.render(c.getContext('2d'),240,160,{},30713,['#111211','#56271e','#b15232','#ee9766','#ffdbb0']);
+          const params=Object.fromEntries(g.params.map(p=>[p.key,p.value]));
+          g.render(c.getContext('2d'),240,160,params,30713,['#111211','#56271e','#b15232','#ee9766','#ffdbb0']);
           return c.toDataURL('image/webp',.86).split(',')[1];
         }""", result['id'])
         path = destination / (result['id'] + '.webp')

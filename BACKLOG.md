@@ -1,5 +1,7 @@
 # Fejlesztési backlog
 
+2026. december 26. v68. VIZ-LEGACY elkészült. Megtörtént a 79 korábbi és 75 aktív világ képi ellenőrzése és a jelzett hibák javítása. Új világot nem vettünk fel. A felhasználó kérésére a képminőség elsőbbséget élvez a darabszámcélokkal szemben. A v68 100 × 4K próbáján a becslés 49,5%-kal kisebb volt a ZIP-nél. Az X04 pontossága külön javítandó. A következő feladat a P10 új palettáinak ellenőrzése és a D06 meglévő presetjeinek gondozása. Fizikai GPU, Safari és Firefox marad külön ellenőrzendő.
+
 2026. december 26. X08 és X10 bővítése elkészült. Keverés körönként, visszajátszható sorrend, nagyítható előnézet. A változatos világok fájlmérete eltérhet a mintavétel becslésétől. A P10 és D06 továbbra is részleges.
 
 2026. december 26. F09 frissítve. D06 részleges, 237 / 1000 preset, 79 / 100 világ. A katalógus céljához 21 világ, 763 preset és 90 paletta hiányzik. A 30 korábban ellenőrzött P0 változatlan.
@@ -64,7 +66,7 @@ P0 az adatbiztonságot vagy a fő alkotási útvonalat érinti, P1 mérföldkő-
 | <a id="f06"></a>F06 | Adatbiztos migráció | P0 | Ellenőrzött | — | A migráció másolaton fut, hiba esetén az eredeti bájtok megmaradnak. | Félbeszakított migrációból visszaállítás. |
 | <a id="f07"></a>F07 | Tiszta offline build | P0 | Két izolált forrásmásolatból ellenőrzött | — | Üres kimeneti mappából újra előáll a kiadás hálózat nélkül. | Tiltsd a hálózatot, hasonlíts össze két buildet. |
 | <a id="f08"></a>F08 | Projektállapot-invariánsok | P0 | 1000 seedelt paranccsal ellenőrzött | — | A szerkesztési parancsok után minden hivatkozás élő objektumra mutat. | Futtass 1000 kevert parancsot rögzített seeddel. |
-| <a id="f09"></a>F09 | Generátor-fixture készlet | P0 | 79 verziózott alapkonfigurációval ellenőrzött | — | A katalógus minden tagjához verziózott alapkonfiguráció tartozik. | Katalógus és fixture-kulcsok halmazegyezése. |
+| <a id="f09"></a>F09 | Generátor-fixture készlet | P0 | 75 aktív és 4 archivált konfigurációval ellenőrzött | — | A katalógus minden tagjához verziózott alapkonfiguráció tartozik. | Katalógus és fixture-kulcsok halmazegyezése. |
 | <a id="f10"></a>F10 | Függőségjegyzék | P0 | Ellenőrzött | — | Minden csomagolt komponens verziója, eredete és licence visszakereshető. | Hasonlítsd össze az elkészült csomagot a jegyzékkel. |
 
 ## M1 · Gyors alkotás
@@ -138,7 +140,7 @@ P0 az adatbiztonságot vagy a fő alkotási útvonalat érinti, P1 mérföldkő-
 | <a id="x05"></a>X05 | Exportmegszakítás | P0 | Chromiumban ellenőrzött | F04 | Folyamatban lévő munka állapota és megszakítása elérhető. | Megszakítás félúton, majd rögtön új export. |
 | <a id="x06"></a>X06 | 8K mérethitelesítés | P0 | Ellenőrzött | F04 | 7680×4320 képponttal készül állomány a deklarált világokhoz. | Dekódolt PNG méret, mért memória és idő. |
 | <a id="x07"></a>X07 | SVG-kimenet rajzolt világokhoz | P0 | Chromiumban ellenőrzött | F04 | Exportált vektor megőrzi az útvonalakat és a viewBoxot. | SVG visszaraszterizálása két méretben. |
-| <a id="x08"></a>X08 | Sorozat vetőmagokkal | P0 | Keverés és visszajátszás 79 világon ellenőrzött | F04 | Megadott induló seed és szekvencia visszajátszható. | Két tízképes sorozat manifestje és pixelhash-e. |
+| <a id="x08"></a>X08 | Sorozat vetőmagokkal | P0 | Keverés 75 aktív világon, visszajátszás a régi 79-en | F04 | Megadott induló seed és szekvencia visszajátszható. | Két tízképes sorozat manifestje és pixelhash-e. |
 | <a id="x09"></a>X09 | ZIP-csomagolás | P0 | Chromiumban ellenőrzött | F04 | A sorozat fájlnevei ütközésmentesek és manifest kapcsolódik hozzájuk. | Kicsomagolt archívum CRC-, név- és darabszámvizsgálata. |
 | <a id="x10"></a>X10 | Exportsor helyreállítása | P0 | Chromiumban ellenőrzött | F04 | Félbeszakított sorból ismert a kész és a még hiányzó tételek listája. | Újratöltés közvetlenül egy sikeres tétel után. |
 
@@ -248,7 +250,7 @@ A Synthwave / Outrun világ három kész kompozíciója és a 60 FPS-es animáci
 | <a id="d03"></a>D03 | SDK példa node | P2 | Nyitott | F01 | Példacsomópont sémával és porttípusokkal bővíti a gráfot. | A példához sikeres kötés és típushiba. |
 | <a id="d04"></a>D04 | Shader hibanapló | P2 | Nyitott | F01 | Sorszámozott fordítási hiba mellett megmarad az utolsó jó kép. | Szándékos szintaktikai hiba és javítás. |
 | <a id="d05"></a>D05 | Shader erőforráskeret | P2 | Nyitott | F01 | Beállított korlát felett leállítható a render és újratölthető az állapot. | Véges, költséges fixture és műveletmegszakítás. |
-| <a id="d06"></a>D06 | Presetgondozás | P2 | Részleges, 237 / 1000, legutóbb 24 ellenőrzött új preset | F01 | 1000 címkézett, kézzel áttekintett összeállítás reprodukálható. | Duplumkeresés, kontaktlapos bírálat és migráció. |
+| <a id="d06"></a>D06 | Presetgondozás | P2 | Részleges, 225 aktív preset, 12 kivezetve | F01 | 1000 címkézett, kézzel áttekintett összeállítás reprodukálható. | Duplumkeresés, kontaktlapos bírálat és migráció. |
 | <a id="d07"></a>D07 | Effektkatalógus lefedettsége | P2 | Nyitott | F01 | 60 különböző hatás paraméterei, korlátai és példái elérhetők. | Egyedi referenciafixture minden effektcsaládra. |
 | <a id="d08"></a>D08 | Hosszú munkamenet mérése | P2 | Nyitott | F01 | Megkülönböztethető a stabil cache-méret és a folyamatos növekedés. | Ismételj munkaterületváltást és exportot 30 percig. |
 | <a id="d09"></a>D09 | Regressziós képek frissítése | P2 | Nyitott | F01 | Jóváhagyott új alapképpel együtt visszanézhető a régi kép és a különbség. | Ismert geometriaváltozás és eltérő rasterizer-zaj elkülönítése. |

@@ -24,7 +24,7 @@ with sync_playwright() as pw:
         legacy=page.evaluate('StudioAutosave.read(localStorage).project')
         upgrade.click()
         expect(page.locator('#notice')).to_contain_text('Expanded catalog enabled')
-        page.wait_for_function('StudioAutosave.read(localStorage)?.project.rngVersion===3')
+        page.wait_for_function('StudioAutosave.read(localStorage)?.project.rngVersion===4')
         upgraded=page.evaluate('StudioAutosave.read(localStorage).project')
         assert {**upgraded,'rngVersion':1}==legacy
         expect(upgrade).not_to_be_visible()
@@ -32,7 +32,7 @@ with sync_playwright() as pw:
         expect(upgrade).to_be_visible()
         page.wait_for_function('StudioAutosave.read(localStorage)?.project.rngVersion===1')
         page.locator('#redo').click()
-        page.wait_for_function('StudioAutosave.read(localStorage)?.project.rngVersion===3')
+        page.wait_for_function('StudioAutosave.read(localStorage)?.project.rngVersion===4')
         page.reload()
         expect(upgrade).not_to_be_visible()
         page.locator('#color').click()

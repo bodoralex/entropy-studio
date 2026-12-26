@@ -53,11 +53,17 @@
           lastHeight = h;
         }
         const image=ctx.createImageData(tw,th), data=image.data, unit=2/Math.min(w,h);
+        // Integrate high-frequency ridges over the pixel footprint in small previews.
+        const aa=(p.tension!==undefined && Math.min(w,h)<p.scale*p.density*40) ||
+          (p.latewood!==undefined && Math.min(w,h)<p.density*40) ||
+          (p.facet!==undefined && Math.min(w,h)<p.scale*p.density*24);
+        const dx=(a-b)*unit*.25,dy=(a+b)*unit*.25;
         let cursor=0;
         for(let j=0;j<th;j++) {
           const y=(j+y0+.5-h/2)*unit;
           for(let i=0;i<tw;i++) {
-            const x=(i+x0+.5-w/2)*unit, v=fn(a*x-b*y+ox,b*x+a*y+oy);
+            const x=(i+x0+.5-w/2)*unit, u=a*x-b*y+ox, q=b*x+a*y+oy;
+            const v=aa ? .25*(fn(u+dx,q+dy)+fn(u-dx,q-dy)+fn(u-dy,q+dx)+fn(u+dy,q-dx)) : fn(u,q);
             const k=Math.round(clamp(v)*1023)*3;
             data[cursor++]=lut[k];data[cursor++]=lut[k+1];data[cursor++]=lut[k+2];data[cursor++]=255;
           }
@@ -78,6 +84,14 @@
   });
   register("timber-rings","Tree Rings","Mineral","Narrow bands of dark latewood follow eccentric rings.",[density(10),warp(.38)],(p,s,t)=>(x,y)=>{
     const n=noise(x*2,y*2,s), r=length(x+.4*cos(t),1.25*y+.4*sin(t));
+    if(p.latewood!==undefined){
+      // A periodic growth profile has no sawtooth seam. Narrow vessels follow the grain.
+      const bend=p.warp*(n-.5+.13*(fbm(6*x,6*y,s+18)-.5));
+      const phase=tau*p.density*(r+bend+.002*noise(48*x,48*y,s+35));
+      const fiber=noise(12*x+3*y,70*(r+bend),s+9);
+      const late=exp((cos(phase)-1)*(3+12*p.latewood));
+      return .43+.17*sin(phase-.54)+.12*sin(2*phase-.6)+.14*n+.13*fiber-(.12+.32*p.latewood)*late;
+    }
     const u=p.density*(r+p.warp*(n-.5));
     return .21+.57*fract(u)+.14*noise(x*32,y*6,s);
   });
@@ -112,6 +126,12 @@
     };
   });
   register("chladni-plate","Resonant Plate","Optics","Nodal lines from two vibration modes of a rectangular plate.",[density(5,2,12),band(.12)],(p,s,t)=>(x,y)=>{
+    if(p.overtone!==undefined) {
+      const m=p.density, n=m+p.overtone;
+      const a=2*x+.7*cos(t)+p.bend*sin(2*y+t), b=2*y+.7*sin(t)+p.bend*cos(2*x-t);
+      const z=sin(m*a)*sin(n*b)-(.73+.32*cos(t))*sin(n*a+t)*sin(m*b);
+      return .055+.78*exp(-abs(z)/p.width)+.19*abs(z);
+    }
     const m=p.density,n=m+1, a=(x+.1*cos(t))*2,b=(y+.1*sin(t))*2;
     const z=sin(m*a)*sin(n*b)-sin(n*a)*sin(m*b);
     return .1+.75*exp(-abs(z)/p.width)+.14*abs(z)/2;
@@ -152,7 +172,23 @@
     const a=x*p.scale,b=y*p.scale,v=sin(2.2*a+t+sin(b*1.6))+cos(2*b-t+sin(a*1.7));
     return .08+.66*exp(-abs(v)/p.width)+.21*exp(-abs(v)/(.5+p.width));
   });
-  register("gabor-weave","Gabor Weave","Fields","Overlapping plane waves with local Gaussian envelopes form a directional field.",[scale(2.9),density(4,1,10)],(p,s)=>(x,y)=>{
+  register("gabor-weave","Gabor Weave","Fields","Overlapping waves with compact, curved envelopes form a directional field.",[scale(2.9),density(4,1,10)],(p,s)=>(x,y)=>{
+    if(p.tension!==undefined) {
+      // Compact kernels vanish with zero slope before the 3x3 neighbourhood changes.
+      const u=x*p.scale+.23*sin(y*4),v=y*p.scale+.23*sin(3*x);
+      const ix=floor(u),iy=floor(v);
+      let energy=0,signal=0;
+      for(let j=iy-1;j<=iy+1;j++)for(let i=ix-1;i<=ix+1;i++){
+        const dx=u-i-.28-.44*hash(i,j,s+1),dy=v-j-.28-.44*hash(i,j,s+2);
+        const radial=1-(dx*dx+dy*dy)/1.62;
+        if(radial<=0)continue;
+        const weight=radial*radial*radial;
+        const a=tau*hash(i,j,s),along=dx*cos(a)+dy*sin(a);
+        const theta=tau*(p.density*(along+p.tension*(1-radial)*.39)+hash(i,j,s+3));
+        signal+=weight*(cos(theta)+.32*sin(theta*2));energy+=weight;
+      }
+      return .47+.46*Math.tanh(1.65*signal/Math.max(.01,energy));
+    }
     const u=x*p.scale,v=y*p.scale,ix=floor(u),iy=floor(v);let z=0;
     for(let j=iy-1;j<=iy+1;j++)for(let i=ix-1;i<=ix+1;i++){
       const dx=u-i-.5,dy=v-j-.5,a=hash(i,j,s)*tau;
@@ -164,6 +200,18 @@
     return .13+.56*exp(-d*d/(p.width*p.width))+.24*wave(x*x-y*y+t);
   });
   register("spiral-galaxy","Spiral Galaxy","Cosmos","Interstellar dust gathers in logarithmic arms around a dense core.",[density(3,2,7),param("twist","Arm twist",1,7,3.8,"Winding angle of the arms around the galactic center.")],(p,s,t)=>(x,y)=>{
+    if(p.inclination!==undefined){
+      const v=y*p.inclination, r=length(x,v),theta=atan2(v,x);
+      const clouds=fbm(5*x,5*v,s), knots=fbm(27*x,27*v,s+71);
+      const dust=.6*clouds+.4*knots;
+      const phase=(theta*p.density-p.twist*log(.11+r)*2.7+t)/tau+.56*(dust-.5);
+      const arms=pow(wave(phase),3), lane=pow(wave(phase-.16),9);
+      const light=exp(-1.37*r)*(.22+arms*(.36+1.23*dust)+.3*knots);
+      const core=.96*exp(-5*length(x,y*1.15));
+      const extinction=1-.89*lane*smooth(clamp(dust*1.6))*(.7-.28*sin(theta));
+      const stars=.88*starField(x,y,s)+(.24+1.6*light)*starField(x*3.1,y*3.1,s+6);
+      return .024+(light+core)*extinction+stars+.33*light*noise(x*185,y*185,s);
+    }
     const r=length(x,y*1.4)+.015,theta=atan2(y*1.4,x), dust=fbm(6*x,6*y,s);
     const arm=pow(wave((theta*p.density-p.twist*log(r)*2+t)/tau+.23*dust),3);
     return .04+.69*exp(-1.6*r)*arm*(.4+dust)+.68*exp(-8*r)+.18*pow(noise(x*270,y*270,s),12);
@@ -176,6 +224,10 @@
   register("quasicrystal","Quasicrystal","Optics","Evenly rotated plane waves build aperiodic rosettes.",[density(5,3,11),scale(4.2)],(p,s,t)=>{
     const axes=Array.from({length:p.density},(_,i)=>[cos(i*Math.PI/p.density),sin(i*Math.PI/p.density)]);
     return(x,y)=>{let z=0;for(const [a,b] of axes)z+=cos((a*x+b*y)*p.scale*tau+t);
+      if(p.facet!==undefined){
+        const ridge=sin(z*.95);
+        return .43+.34*Math.tanh(ridge*p.facet)+.23*exp(-p.facet*6*ridge*ridge)+.08*cos(4*z);
+      }
       return .5+.45*sin(z*.95);};
   });
   register("mandelbrot-coast","Mandelbrot Coast","Fractals","Escape times of the z²+c map near the main cardioid.",[param("zoom","Zoom",.65,7,1.1,"Magnification of the complex-plane view."),param("bands","Band spacing",.05,.48,.23,"Period of the escape-time color scale.")],(p,s,t)=>(x,y)=>{
@@ -213,15 +265,34 @@
     }
   }
 
+  // Four-point cardinal spline on a periodic lattice, evaluated before tone mapping.
+  function cubic(a,b,c,d,t){
+    return b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)));
+  }
+  function reconstruct(grid,size){
+    const mask=size-1;
+    function row(i,x,u){
+      const j=(i&mask)*size;
+      return cubic(grid[j+((x-1)&mask)],grid[j+(x&mask)],grid[j+((x+1)&mask)],grid[j+((x+2)&mask)],u);
+    }
+    return (x,y)=>{
+      const i=floor(x),j=floor(y),u=x-i;
+      return cubic(row(j-1,i,u),row(j,i,u),row(j+1,i,u),row(j+2,i,u),y-j);
+    };
+  }
+  function enamel(value,relief){
+    const edge=value-.5;
+    return .06+.81*smooth(clamp(value))+relief*(.37*exp(-80*edge*edge)-.22*exp(-40*(edge+.18)**2));
+  }
   register("gray-scott","Reaction Garden","Simulation",
     "Two reacting and diffusing substances grow spots, dividing islands and labyrinths.",
     [param("morphology","Reaction balance",0,1,.6,"Adjust feed and decay together."),
      param("steps","Growth time",80,960,480,"Simulation steps since the initial spots.",10),
      scale(1,.55,2)], (p,seed)=>{
-      const size=64, mask=size-1;
+      const size=p.reliefDepth===undefined?64:128, mask=size-1;
       let u=new Float32Array(size*size).fill(1), v=new Float32Array(size*size);
       let nextU=new Float32Array(u.length), nextV=new Float32Array(v.length);
-      for (let n=0; n<16; n++) {
+      for (let n=0; n<size*size/256; n++) {
         const cx=floor(hash(n,12,seed)*size), cy=floor(hash(n,13,seed)*size);
         const radius=2+floor(hash(n,14,seed)*4);
         for (let dy=-radius; dy<=radius; dy++) for (let dx=-radius; dx<=radius; dx++) {
@@ -236,6 +307,10 @@
         stepGrayScott(size,u,v,nextU,nextV,feed,kill);
         [u,nextU]=[nextU,u];
         [v,nextV]=[nextV,v];
+      }
+      if(p.reliefDepth!==undefined){
+        const read=reconstruct(v,size),freq=36*p.scale;
+        return (x,y)=>enamel(read(x*freq,y*freq)*2.48,p.reliefDepth);
       }
       const frequency=size*.44*p.scale;
       return (x,y)=>{
@@ -354,11 +429,11 @@
     pass(height,width,width,1);
   }
 
-  function densityPlan(w,h,detail) {
+  function densityPlan(w,h,detail,minimum=300) {
     // At most sixteen million float bins and one row of scratch space.
     const short=Math.min(w,h);
     const scale=Math.min(6144/Math.max(w,h),sqrt(16_000_000/(w*h)),
-      Math.max(300/short,.30+.007*detail));
+      Math.max(minimum/short,.30+.007*detail));
     const width=Math.max(2,floor(w*scale)), height=Math.max(2,floor(h*scale));
     const unit=short*scale/2;
     return {width,height,unit};
@@ -392,7 +467,10 @@
   function orbitDensity(p,seed,view,advance,project,kick,continuous=false) {
     if(!p.orbitDetail) return legacyOrbitDensity(p,seed,advance,project,kick);
     const {w,h,a,b,ox,oy}=view;
-    const {width,height,unit,density,points}=orbitPlan(w,h,p.orbitDetail,p.samples,continuous);
+    const improved=p.fan!==undefined||p.refraction!==undefined||p.phaseShift!==undefined;
+    const plan=orbitPlan(w,h,p.orbitDetail,p.samples,continuous);
+    const {width,height,unit,density}=plan;
+    const points=improved ? Math.min(7800000,Math.round(plan.points*3.5)) : plan.points;
     const grid=new Float32Array(width*height);
     const cx=(width-1)/2, cy=(height-1)/2;
     const zoom=p.zoom*112/120;
@@ -401,7 +479,7 @@
     for(let i=0;i<points+800;i++) {
       point=advance(...point);
       if(i<800) continue;
-      const [px,py]=project(...point);
+      const [px,py]=improved ? project(point[0],point[1],point[2],i-800,points) : project(...point);
       // Invert the shared camera before deposition so zoom never clips at a hidden square.
       const x=px*zoom-ox, y=py*zoom-oy;
       const gx=cx+unit*(a*x+b*y), gy=cy+unit*(a*y-b*x);
@@ -416,10 +494,12 @@
       lastY=gy;
     }
     if(p.ink!==undefined) {
-      const radius=Math.max(1,Math.round(p.ink*density*.22));
+      const radius=Math.max(1,Math.round(p.ink*density*(p.fan!==undefined ? .13 : .22)));
       for(let pass=0;pass<3;pass++) filterOrbit(grid,width,height,radius);
     } else filterOrbit(grid,width,height,1);
-    const gain=22000*density*density/points;
+    const exposure=improved ? .55+.65*sqrt(p.samples/48000) : 1;
+    const light=p.refraction!==undefined?16800:improved?46500:22000;
+    const gain=light*density*density*exposure/points;
     return (x,y)=>{
       const u=cx+unit*(a*(x-ox)+b*(y-oy)), v=cy+unit*(a*(y-oy)-b*(x-ox));
       const count=readDensity(grid,width,height,u,v);
@@ -429,21 +509,71 @@
   register('rossler-coil','Rössler Coil','Simulation','Oblique projection of the spiral trajectory of the Rössler system.',[spread(.81),param('drive','Feedback',4.8,6.2,5.7,'Damping of the third state variable.'),iterations,orbitDetail],(p,s,t,view)=>orbitDensity(p,s,view,
     (x,y,z)=>[x+.035*(-y-z),y+.035*(x+.2*y),z+.035*(.2+z*(x-p.drive))],
     (x,y,z)=>[(x+.15*z)/10,(y-.35*z)/12],1,true));
-  register('henon-fold','Hénon Fold','Simulation','A quadratic discrete map creates nested orbit branches.',[spread(.77),param('fold','Fold',1.25,1.4,1.4,'Coefficient of the quadratic term.'),param('ink','Line width',1,12,4,'Smoothing radius of the density grid.',1),orbitDetail],(p,s,t,view)=>orbitDensity({...p,samples:42000},s,view,
+  function foldedRibbons(p,s,t,view){
+    // Accumulate a fan of offset projections. A small seed-dependent displacement
+    // separates the leaves in the high-density part of the fold.
+    const layers=48;
+    const poses=Array.from({length:layers},(_,i)=>{
+      const u=i/(layers-1)-.5, angle=p.fan*(u*2.7+.2*sin(t+u*5));
+      return [cos(angle),sin(angle),u*p.fan];
+    });
+    let count=0,fold=1.36;
+    return orbitDensity({...p,samples:76000},s,view,(x,y)=>{
+      if(++count%2048===1){
+        fold=1.32+.08*fract(hash(count,2,s)+p.fold*4);
+        return [.08,.05];
+      }
+      return [1-fold*x*x+y,.3*x];
+    },(x,y,z,i,total)=>{
+      const [a,b,u]=poses[Math.min(layers-1,floor(i*layers/total))];
+      const X=x*.81,Y=-y*1.82+(p.fold-1.3)*x*3;
+      return [a*X-b*Y+.62*u,b*X+a*Y+.31*sin(u*6+t)];
+    },1.2);
+  }
+  register('henon-fold','Hénon Fold','Simulation','A fan of projected quadratic orbits traces overlapping ribbons.',[spread(.77),param('fold','Fold',1.25,1.4,1.4,'Coefficient of the quadratic term.'),param('ink','Line width',1,12,4,'Smoothing radius of the density grid.',1),orbitDetail],(p,s,t,view)=>p.fan!==undefined && p.orbitDetail?foldedRibbons(p,s,t,view):orbitDensity({...p,samples:42000},s,view,
     (x,y)=>[1-p.fold*x*x+y,.3*x],(x,y)=>[x*.74,-y*2.35+.23*x],1.7));
-  register('ikeda-knot','Ikeda Knot','Simulation','An optical cavity map rotates the field by an intensity-dependent phase.',[spread(.82),param('drive','Feedback',.83,.92,.89,'Amplitude of the returning field.'),iterations,orbitDetail],(p,s,t,view)=>orbitDensity(p,s,view,
+  function cavity(p,s,view){
+    // Inject closely spaced beams so one periodic orbit cannot dominate the exposure.
+    let phase=6, tick=0;
+    return orbitDensity(p,s,view,(x,y)=>{
+      if(++tick%1024===1 || x*x+y*y>9){
+        phase=p.refraction+.088*(hash(tick,4,s)-.5);
+        return [.08+.03*hash(tick,5,s),.05+.03*hash(tick,6,s)];
+      }
+      const a=.4-phase/(1+x*x+y*y);
+      return [1+p.drive*(x*cos(a)-y*sin(a)),p.drive*(x*sin(a)+y*cos(a))];
+    },(x,y)=>[(x-.53)*.94,(y+.31)*.86],1.4);
+  }
+  register('ikeda-knot','Ikeda Knot','Simulation','An optical cavity map rotates the field by an intensity-dependent phase.',[spread(.82),param('drive','Feedback',.83,.92,.89,'Amplitude of the returning field.'),iterations,orbitDetail],(p,s,t,view)=>p.refraction!==undefined?cavity(p,s,view):orbitDensity(p,s,view,
     (x,y)=>{
       if(x*x+y*y>9) return [.12,.07,0];
       const a=.4-6/(1+x*x+y*y);
       return [1+p.drive*(x*cos(a)-y*sin(a)),p.drive*(x*sin(a)+y*cos(a)),0];
     },
     (x,y)=>[(x-.53)*.94,(y+.31)*.86],1.4));
+  function smokeMap(p,seed){
+    // Reject fixed points and short cycles before paying for the full exposure.
+    // Probe the same initial conditions and warm-up as the renderer.
+    for(let attempt=0;attempt<8;attempt++){
+      const b=1.65+1.5*hash(attempt,3,seed),c=1.36+1.8*hash(attempt,7,seed);
+      const d=1.3+1.6*hash(attempt,9,seed);
+      const map=(x,y)=>[sin(p.twist*y+p.phaseShift)-cos(b*x),sin(c*x)-cos(d*y-p.phaseShift)];
+      let x=.08+.07*hash(1,7,seed),y=.05+.06*hash(2,7,seed);
+      const occupied=new Set();
+      for(let j=0;j<2048;j++){
+        [x,y]=map(x,y);
+        if(j>=1536)occupied.add(floor(x*8)+32*floor(y*8));
+      }
+      if(occupied.size>=78)return map;
+    }
+    return (x,y)=>[sin(2.24*y)-cos(.43*x),sin(2.43*x)-cos(2.33*y)];
+  }
   register('dejong-smoke','De Jong Smoke','Simulation','Sine and cosine maps build a dense cloud of orbit points.',[spread(.92),param('twist','Torsion',1.6,2.1,1.83,'Feedback of one sine term.'),iterations,orbitDetail],(p,s,t,view)=>orbitDensity(p,s,view,
-    (x,y)=>[sin(p.twist*y)-cos(-1.91*x),sin(1.47*x)-cos(1.64*y),0],(x,y)=>[x*.5,y*.5],1));
+    p.phaseShift!==undefined?smokeMap(p,s):(x,y)=>[sin(p.twist*y)-cos(-1.91*x),sin(1.47*x)-cos(1.64*y),0],(x,y)=>[x*.5,y*.5],1));
 
   const age=(value=180,max=360)=>param('steps','Growth time',40,max,value,'Number of discrete simulation steps.',10);
   function reactionGrid(p,seed,model) {
-    const size=64, mask=size-1, length=size*size;
+    const size=p.reliefDepth===undefined?64:128, mask=size-1, length=size*size;
     let u=new Float32Array(length), v=new Float32Array(length);
     let nextU=new Float32Array(length), nextV=new Float32Array(length);
     for(let y=0;y<size;y++) for(let x=0;x<size;x++) {
@@ -460,6 +590,21 @@
         nextV[i]=model.limit(b+model.dv*dv+model.inhibit(a,b));
       }
       [u,nextU]=[nextU,u]; [v,nextV]=[nextV,v];
+    }
+    if(p.reliefDepth!==undefined){
+      const readU=reconstruct(u,size), readV=reconstruct(v,size);
+      const frequency=(p.recovery===undefined ? 16 : 36)/p.zoom;
+      return (x,y)=>{
+        // Continuous coordinates break up grid-aligned edges in the cellular models.
+        const X=x*frequency+64+.65*sin(4*y)+.21*sin(11*x+9*y);
+        const Y=y*frequency+64+.69*cos(3*x)+.23*sin(8*y-7*x);
+        // Combine the central concentration with its neighbours to suppress
+        // the one-cell stair steps of saturated activator patches.
+        const a=p.recovery!==undefined?readU(X,Y):.6*readU(X,Y)+.1*(
+          readU(X-.64,Y)+readU(X+.64,Y)+readU(X,Y-.64)+readU(X,Y+.64));
+        if(p.recovery!==undefined)return enamel(model.light(a,readV(X,Y)),p.reliefDepth);
+        return enamel(p.feed===undefined ? .5+a*1.54 : (a-.55)*1.15,p.reliefDepth);
+      };
     }
     for(let i=0;i<length;i++) u[i]=model.light(u[i],v[i]);
     return (x,y)=>sampleGrid(u,size,x*22/p.zoom+32,y*22/p.zoom+32,true);
@@ -482,6 +627,14 @@
     light:(a,b)=>.07+.62*smooth(clamp((a+1)*.52))+.28*wave(b*.6+.15)
   }));
 
+  function crystalSurface(grid,size,bevel){
+    const read=reconstruct(grid,size);
+    return (x,y)=>{
+      if(abs(x)>=64||abs(y)>=64)return .025;
+      const v=read(64+x,64+y);
+      return .025+.94*clamp(v*(1-bevel*.7)+bevel*(.56*smooth(clamp(4*v-.68))+.34*exp(-90*(v-.38)**2)));
+    };
+  }
   register('snowflake-front','Snowflake Front','Mineral','A six-directional ice front grows on a grid governed by neighborhood thresholds.',[spread(.96),age(60,80),param('branch','Branching',.25,.84,.65,'Growth tendency of isolated edge cells.')],(p,s)=>{
     const size=128, grid=new Float32Array(size*size), next=new Float32Array(size*size);
     const dirs=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]];
@@ -504,6 +657,13 @@
           next[i]=.97-.55*t/p.steps;
       }
       grid.set(next);
+    }
+    if(p.bevel!==undefined){
+      const sample=crystalSurface(grid,size,p.bevel);
+      return (x,y)=>{
+        const r=y*55/p.zoom/.8660254;
+        return sample(x*55/p.zoom-.5*r,r);
+      };
     }
     return (x,y)=>{
       const r=y*55/p.zoom/.8660254, q=x*55/p.zoom-.5*r;
@@ -537,6 +697,10 @@
         }
       }
       frontier=grown;
+    }
+    if(p.bevel!==undefined){
+      const sample=crystalSurface(grid,size,p.bevel);
+      return (x,y)=>sample(x*55/p.zoom,y*55/p.zoom);
     }
     return (x,y)=>.025+.95*sampleGrid(grid,size,64+x*55/p.zoom,64+y*55/p.zoom,false);
   });
@@ -604,22 +768,29 @@
   // Preserve all 52 original integration steps. Sample the path between them at
   // the output scale, independent of how the image is split into strips.
   function mycelium(p,s,phase,view) {
-    if(!p.threadDetail) return legacyMycelium(p,s);
+    if(!p.threadDetail && p.weft===undefined) return legacyMycelium(p,s);
     const {w,h,a,b,ox,oy}=view;
-    const {width,height,unit}=densityPlan(w,h,p.threadDetail);
+    const {width,height,unit}=densityPlan(w,h,p.threadDetail,p.weft===undefined?300:140+1.6*p.threadDetail);
     const grid=new Float32Array(width*height);
     const cx=(width-1)/2,cy=(height-1)/2;
-    const d=unit*p.zoom/115;
-    const ink=.18*pow(d,1.8);
+    const full=p.weft!==undefined, zoom=full?1+(p.zoom-.55)*.76:p.zoom;
+    const d=unit*zoom/115;
+    const ink=(full ? .48 : .18)*pow(d,1.8);
     const xs=new Float64Array(53),ys=new Float64Array(53);
-    for(let i=0;i<p.trails;i++) {
-      let x=2.2*(hash(i,1,s)-.5), y=2.2*(hash(i,2,s)-.5);
+    // Seed the visible rectangle plus a guard band in camera space. An arbitrary
+    // aspect ratio or camera rotation must never expose a square emitter.
+    const spanX=width/unit+.86,spanY=height/unit+.86;
+    const total=full?Math.ceil(p.trails*Math.min(9,spanX*spanY/3.2)):p.trails;
+    for(let i=0;i<total;i++) {
+      const X=hash(i,1,s)-.5,Y=hash(i,2,s)-.5;
+      let x=full?(a*spanX*X-b*spanY*Y+ox)/zoom:2.2*X;
+      let y=full?(b*spanX*X+a*spanY*Y+oy)/zoom:2.2*Y;
       let end=0;
       for(;end<=52;end++) {
-        xs[end]=cx+unit*(a*(p.zoom*x-ox)+b*(p.zoom*y-oy));
-        ys[end]=cy+unit*(a*(p.zoom*y-oy)-b*(p.zoom*x-ox));
-        if(end===52 || abs(x)>=127/115 || abs(y)>=127/115) break;
-        const u=x*p.flow,v=y*p.flow;
+        xs[end]=cx+unit*(a*(zoom*x-ox)+b*(zoom*y-oy));
+        ys[end]=cy+unit*(a*(zoom*y-oy)-b*(zoom*x-ox));
+        if(end===52 || (!full && (abs(x)>=127/115 || abs(y)>=127/115))) break;
+        const u=x*p.flow+(full?p.weft*sin(3*y):0),v=y*p.flow+(full?p.weft*cos(3*x):0);
         x+=.62*(noise(u,v+.04,s)-noise(u,v-.04,s));
         y+=.62*(noise(u-.04,v,s)-noise(u+.04,v,s));
       }
@@ -1072,5 +1243,29 @@
     });
   entries.at(-1).defaultPalette='marine';
   for(const entry of entries.slice(expansionStart))entry.catalogVersion=3;
+  // Archived projects use the original parameter lists and the corresponding paint paths.
+  function revise(id, additions, overrides={}){
+    const g=entries.find(item=>item.id===id);
+    g.originalParams=g.params;
+    g.params=[...g.params.map(spec=>({...spec,...overrides[spec.key]})),...additions];
+  }
+  revise('timber-rings',[param('latewood','Latewood',.1,1,.68,'Density of dark wood deposited at the end of each season.')]);
+  revise('chladni-plate',[param('overtone','Mode separation',1,12,4,'Interval between the two standing waves.',1),
+    param('bend','Plate curvature',0,1.35,.31,'Bend the vibrating surface along two axes.')]);
+  revise('gabor-weave',[param('tension','Thread curvature',0,1.4,.61,'Bend the local interference bands.')]);
+  revise('spiral-galaxy',[param('inclination','Disc inclination',1,3.8,1.76,'View the spiral from above or along its edge.')]);
+  revise('quasicrystal',[param('facet','Facet sharpness',1,7,3.4,'Contrast and width of the rosette edges.')]);
+  for(const id of ['gray-scott','turing-activator','brusselator-cells','excitable-waves'])
+    revise(id,[param('reliefDepth','Edge relief',0,1,.72,'Catch the light along the reaction front.')]);
+  for(const id of ['snowflake-front','dendritic-front'])
+    revise(id,[param('bevel','Crystal bevel',0,1,.8,'Gloss and edge contrast along crystal branches.')]);
+  revise('henon-fold',[param('fan','Fold spread',.22,1.62,1.02,'Open a fan of nested projections.')],{zoom:{value:1.04}});
+  revise('ikeda-knot',[param('refraction','Phase depth',5.65,6.55,5.98,'Phase shift of the returning beam.')],{zoom:{value:1.07}});
+  revise('dejong-smoke',[param('phaseShift','Phase shift',-1.45,1.45,.24,'Offset the two feedback waves.')],{twist:{min:.45,max:4.7},zoom:{value:1.12}});
+  revise('mycelial-flow',[param('weft','Cross flow',0,.76,.27,'Deflect neighboring trails across the current.')],{
+    threadDetail:{help:'Resolve finer strands at export size. Lower to reduce render cost.'},
+    zoom:{help:'Magnify the full-frame flow. The lowest setting still fills the canvas.'}
+  });
+  for(const id of ['mandelbrot-coast','siphonophore','burning-ship'])entries.find(g=>g.id===id).retired=true;
   globalThis.registerEntropyGenerators(entries);
 })();

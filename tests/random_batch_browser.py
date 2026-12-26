@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 import zipfile
+import tempfile
 from io import BytesIO
 from pathlib import Path
 from PIL import Image
@@ -14,14 +15,22 @@ large = shuffle or codec in ('1','jpg','webp')
 fmt = codec if codec in ('jpg','webp') else 'png'
 expected_format = {'jpg':'JPEG','webp':'WEBP','png':'PNG'}[fmt]
 size, count = ((3840, 2160), 100) if large else ((192, 108), 12)
-with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'), args=['--no-sandbox'])
-    page = browser.new_page(accept_downloads=True)
+with tempfile.TemporaryDirectory() as profile, sync_playwright() as pw:
+    # The disk-picker substitute writes to OPFS. A private window can run out
+    # of its in-memory quota before a 100-image archive reaches the central directory.
+    if large:
+        browser = pw.chromium.launch_persistent_context(profile,executable_path=os.environ.get('CHROMIUM_PATH'),
+            args=['--no-sandbox'],accept_downloads=True)
+        page = browser.new_page()
+    else:
+        browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'), args=['--no-sandbox'])
+        page = browser.new_page(accept_downloads=True)
     html = Path(__file__).resolve().parents[1] / 'Entropy-Studio.html'
     if large:
         # A localhost origin gives the headless picker substitute a private filesystem.
         page.route('http://localhost/studio', lambda route: route.fulfill(path=html,content_type='text/html'))
         page.goto('http://localhost/studio')
+        print('Disk test storage quota',page.evaluate('navigator.storage.estimate().then(s=>s.quota)'),flush=True)
     else:
         page.goto(html.as_uri())
     if fmt != 'png':
@@ -89,7 +98,7 @@ with sync_playwright() as pw:
         manifest=json.loads(archive.read('manifest.json'))
         if shuffle:
             order=[item['project']['generator'] for item in manifest['images']]
-            available=page.evaluate('EntropyGenerators.map(g=>g.id)')
+            available=page.evaluate('EntropyGenerators.filter(g=>!g.retired).map(g=>g.id)')
             assert manifest['shuffleWorlds'] is True
             assert set(order[:len(available)])==set(available)
             assert len(set(order[len(available):]))==count-len(available)
@@ -111,3 +120,4 @@ with sync_playwright() as pw:
         for key in ('generator','palette','seed'):
             assert len({i['project'][key] for i in manifest['images']})>1
         print(f'PASS {count} unique {size} {expected_format} images, {len({i["project"]["generator"] for i in manifest["images"]})} worlds, {export.value.path().stat().st_size} ZIP bytes')
+    browser.close()

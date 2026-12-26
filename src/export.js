@@ -465,42 +465,42 @@
   #entropy-export label{display:grid;gap:5px;color:#d6d4ce;font-size:13px;flex:1;min-width:0}
   #entropy-export select,#entropy-export input,#entropy-export button{box-sizing:border-box;border:1px solid #494b4d;border-radius:5px;background:#232528;color:#f1eee8;padding:8px 10px;font:inherit;width:100%;height:auto;min-width:0}
   #entropy-export button{cursor:pointer;width:auto}
-  #entropy-export button[type=submit]{font-weight:650;background:#e6a77c;color:#19130f;border-color:#e6a77c}
+  #entropy-export button[type=submit]{font-weight:650;background:#60e5d1;color:#102522;border-color:#60e5d1}
   #entropy-export .ex-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
-  #entropy-export progress{width:100%;accent-color:#e6a77c}
+  #entropy-export progress{width:100%;accent-color:#60e5d1}
   #entropy-export small{color:#bab8b4}
-  #entropy-export output{display:block;color:#dbb798;margin:10px 0;min-height:1.5em}
+  #entropy-export output{display:block;color:#9ce9e7;margin:10px 0;min-height:1.5em}
   #entropy-export [data-quality],#entropy-export .ex-check{display:flex;align-items:center;gap:8px;cursor:pointer}
-  #entropy-export input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:#e6a77c}
+  #entropy-export input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:#60e5d1}
   #entropy-export [data-estimate]{display:grid;gap:3px;margin-top:12px;padding:10px 12px;border-radius:6px;background:#272a2c;font-variant-numeric:tabular-nums}
   #entropy-export [data-samples]{min-width:0;display:grid;gap:6px}
   #entropy-export [data-strip]{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
   #entropy-export [data-strip] button{padding:2px;font:11px/1.5 system-ui;color:#cdced0}
   #entropy-export [data-strip] img{display:block;width:100%;height:44px;object-fit:contain;background:#121417}
-  #entropy-export [data-strip] button:is([aria-pressed=true],:hover,:focus-visible){border-color:#ffbe8e;color:#ffbe8e}
+  #entropy-export [data-strip] button:is([aria-pressed=true],:hover,:focus-visible){border-color:#9ce9e7;color:#9ce9e7}
   #entropy-export [data-samples]>img{width:100%;height:clamp(100px,25vh,220px);object-fit:contain;background:#121417;border-radius:6px}
   #entropy-export [data-estimate] canvas{grid-row:1/3;align-self:center;max-width:84px;max-height:68px;margin-right:6px;background:repeating-conic-gradient(#888 0 25%,#555 0 50%) 0 0/14px 14px}
   #entropy-export [data-estimate]:has(canvas:not([hidden])){grid-template-columns:auto minmax(0,1fr)}
   #entropy-export [data-estimate] strong{font-size:14px;color:#f5f2ec}
-  #entropy-export [data-estimate].ex-warning small{color:#ffbe8e}
+  #entropy-export [data-estimate].ex-warning small{color:#9ce9e7}
   #entropy-export output:empty{display:none}
   #entropy-export [data-recipes]{border-bottom:1px solid #393b3e;padding-bottom:10px;min-width:0}
-  #entropy-export summary{cursor:pointer;color:#ffbe8e;font-size:14px}
+  #entropy-export summary{cursor:pointer;color:#9ce9e7;font-size:14px}
   #entropy-export [data-controls]{display:grid;gap:8px;margin-top:10px}
   #entropy-export [data-controls] .ex-row{gap:6px;flex-wrap:wrap}
   #entropy-export [data-controls] button{font-size:13px}
   #entropy-export [data-controls] button:disabled{opacity:.5}
   #entropy-export [data-recipes] small{display:block;margin-top:8px;overflow-wrap:anywhere}
-  #entropy-export [data-saved] section{display:grid;gap:6px;border:1px solid #94664e;background:#2c2522;border-radius:7px;padding:12px}
+  #entropy-export [data-saved] section{display:grid;gap:6px;border:1px solid #3e8b88;background:#233b3d;border-radius:7px;padding:12px}
   #entropy-export [data-saved] section+section{margin-top:8px}
-  #entropy-export [data-saved] button:first-child{color:#ffbe8e;font-weight:600}
+  #entropy-export [data-saved] button:first-child{color:#9ce9e7;font-weight:600}
   #entropy-export [data-sequence],#entropy-export [data-persist]{display:grid;gap:5px}
-  #entropy-export [data-random-4k]{background:#352a24;color:#ffbe8e;border-color:#94664e}
+  #entropy-export [data-random-4k]{background:#233b3d;color:#9ce9e7;border-color:#3e8b88}
   #entropy-export [data-sequence] .ex-row{align-items:end}
   #entropy-export .ex-footer{background:#191b1d;padding-top:8px;border-top:1px solid #393b3e}
   #entropy-export [data-estimate]{margin-top:0}
   #entropy-export .ex-actions{margin-top:6px}
-  #entropy-export [data-receipt]:not([hidden]){display:block;color:#ffbe8e;margin-top:6px}
+  #entropy-export [data-receipt]:not([hidden]){display:block;color:#9ce9e7;margin-top:6px}
   #entropy-export output{margin:4px 0}
   #entropy-export fieldset{padding-bottom:10px}
   @media(min-height:560px){
@@ -566,7 +566,7 @@
     let controller = null, starting=false;
     // Freeze the selection for estimates, retries and every image of this batch.
     let pool,poolError;
-    try {pool=globalThis.StudioPool?.current();} catch(error){poolError=error;}
+    try {pool=globalThis.StudioPool?.current(project);} catch(error){poolError=error;}
     function activePool(random) {
       if(random && poolError) throw poolError;
       return random ? pool : undefined;

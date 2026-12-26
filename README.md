@@ -1,8 +1,21 @@
 # ENTROPY STUDIO
 
-Create procedural art in a single offline HTML file. Open **[Entropy-Studio.html](Entropy-Studio.html)** in a desktop browser to explore 79 visual worlds, 237 presets and 160 palettes. All rendering and export run locally.
+Create procedural art in a single offline HTML file. Open **[Entropy-Studio.html](Entropy-Studio.html)** in a desktop browser to explore 75 active visual worlds, 225 presets and 160 palettes. All rendering and export run locally.
 
 ![The studio showing Silk Stream, with the generator library on the left and editing controls on the right](docs/screenshots/studio.png)
+
+## What changed in v68
+
+The desktop canvas adapts to the available browser height. Random, its controls and the preset strip stay visible on a typical 1080p display. The library scrolls independently. New work opens in Aurora Arc. Opening saved work keeps its colors.
+
+- **Resonant Plate** changes the spacing between vibration modes. Open Advanced to bend the plate. **Quasicrystal** has a facet sharpness control.
+- **Tree Rings** and **Gabor Weave** use continuous bands. Reaction Garden, Turing Skin, Brusselator and Excitable Waves use a larger simulation grid with cubic interpolation and adjustable edge relief.
+- **Spiral Galaxy** adds inclination, dust lanes and stars. **Hénon Fold** layers projected trajectories. **De Jong Smoke** explores a wider torsion range and screens out short cycles. **Ikeda Knot** accumulates multiple returning beams.
+- **Mycelium Flow** seeds the visible frame including its margins. **Framing** controls how tightly Harmonograph, Branching Canopy, Terrain Mesh and Clifford Cloud fill the image.
+
+[Compare nine compositions at the same seed](docs/entropy-comparison.jpg) · [Inspect eight 4K crops](docs/entropy-detail.jpg) · [Compare random variations and grain levels](docs/entropy-variations.jpg)
+
+**Existing projects.** Open a saved artwork to keep its original renderer. Select **Use current renderers** to try the revised controls and catalog. Undo reverts the change. New draws exclude Mandelbrot Coast, Siphonophore, Burning Ship and Braided River. Existing saved artwork and interrupted batches still have their original renderers. If your pool contained only archived worlds, choose an active world or reset the pool.
 
 ## Create your first artwork
 
@@ -11,9 +24,9 @@ Create procedural art in a single offline HTML file. Open **[Entropy-Studio.html
 3. Save a variation to the **Gallery**. Give it a title, add tags and place it in one or more collections. Use the filters to find it again. Choose **Duplicate** on a saved artwork to keep a separate variation, then **Rename** to give it a title. Open **Compare artworks** to reveal two saved versions with a split slider and shared zoom. Choose **Save project** for a portable copy of the artwork, graph and timeline. The studio also saves your current work in the browser.
 4. Choose **Export**, then set the dimensions, aspect ratio and format. A batch download includes the images and the project data needed to reproduce them.
 
-In **Mycelium Flow**, open **Advanced → Thread detail**. New artwork starts at 100 for continuous strands. Reduce it to lower rendering cost. Older files open at 0 to keep their dotted texture. Set it to 100 and save a copy to upgrade a favorite. [Compare the original and new paths at preview, 4K and 8K sizes](docs/mycelium-comparison.png)
+In **Mycelium Flow**, open **Advanced → Thread detail**. New artwork starts at 100 for continuous strands. Reduce it to lower rendering cost. Files that predate this control open at 0 to keep their dotted texture. Set it to 100 and save a copy to upgrade a favorite. [Compare the original and new paths at preview, 4K and 8K sizes](docs/mycelium-comparison.png)
 
-For **Rössler Coil**, **Ikeda Knot**, **Hénon Fold** and **De Jong Smoke**, open **Advanced → Orbit detail**. New scenes start at 100. Lower settings trade fine detail for faster large exports. Older projects open at 0 to reproduce their original image. Set the value to 100 and save a copy to use the finer rendering. [Compare 4K and 8K PNG crops](docs/orbit-comparison.png)
+For **Rössler Coil**, **Ikeda Knot**, **Hénon Fold** and **De Jong Smoke**, open **Advanced → Orbit detail**. New scenes start at 100. Lower settings trade fine detail for faster large exports. Projects that predate the detail setting open at 0 to reproduce their original image. Set the value to 100 and save a copy to use the finer rendering. [Compare 4K and 8K PNG crops](docs/orbit-comparison.png)
 
 In **Dune Light**, adjust **Grain** to set the sand texture. New scenes start at 20. Set it to 0 for smooth shading or 100 for the original texture. Older saved scenes open at their original strength. [Preview and full-resolution comparisons](docs/dune-grain.png)
 
@@ -75,7 +88,7 @@ Click **Random pool** in the generator list or next to **Color palette**. Select
 
 ## Shuffle worlds and inspect a series
 
-In **Export**, set **Image count** above one and choose **Full random**. Turn on **Shuffle worlds before repeating** for even coverage. With all 79 worlds available, the first 79 images use each world once. A 100-image batch then uses 21 different worlds from the second round. The last world of one round cannot start the next unless only one world is eligible.
+In **Export**, set **Image count** above one and choose **Full random**. Turn on **Shuffle worlds before repeating** for even coverage. With all 75 worlds available, the first 75 images use each world once. A 100-image batch then uses 25 different worlds from the second round. The last world of one round cannot start the next unless only one world is eligible.
 
 - Each round includes the current world if it fits your pool and locks. A world lock keeps every image in that world. Parameter locks may narrow the selection.
 - Leave the checkbox off for independent random draws. Existing recipes use that behavior. New recipes remember your choice.
@@ -112,7 +125,7 @@ Under **Edit, import or export a palette**, each swatch has an optional name. **
 
 ## Palette studies
 
-In the **Color lab**, select **Darkroom**, **Ceramic** or **Bioluminescence** under **Palette family**. Each family has five palettes. The sheet shows the five color stops and the same two scenes in every row, with Burning Ship on the left and Newton Basins on the right.
+In the **Color lab**, select **Darkroom**, **Ceramic** or **Bioluminescence** under **Palette family**. Each family has five palettes. This historical comparison shows five color stops with archived Burning Ship on the left and Newton Basins on the right.
 
 ![Fifteen palettes rendered on Burning Ship and Newton Basins](docs/palette-studies.png)
 
@@ -120,7 +133,7 @@ The additional six families are **After Hours**, **Geology**, **Botanical**, **S
 
 ![Thirty new palettes rendered on Burning Ship and Newton Basins](docs/palette-expansion.png)
 
-New projects draw from all 160 built-in palettes. An older project's original random catalog stays available so previously seeded batches reproduce the same results. Select **Use expanded catalog** to upgrade its future random draws without changing the existing artwork. Undo restores the older catalog. A manually selected Random pool can also include new worlds and colors.
+New projects draw from all 160 built-in palettes. An older project's original random catalog stays available so previously seeded batches reproduce the same results. Select **Use current renderers** to upgrade the drawing and its future random draws. Undo restores the older catalog and rendering. A manually selected Random pool can also include new worlds and colors.
 
 ## Eight new worlds
 

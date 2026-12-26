@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#191a1b"><title>Entropy Studio • Procedural art studio</title><style>:root{color-scheme:dark;--bg:#18191a;--panel:#202122;--line:#373839;--soft:#aba9a4;--ink:#f3efe9;--orange:#ff9968;accent-color:var(--orange);font:14px Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit;color:inherit}button,select,input{background:#292a2b;border:1px solid var(--line);border-radius:5px;padding:8px 10px}button{cursor:pointer}button:hover,select:hover{border-color:#888079}button:disabled{opacity:.35;cursor:default}:focus-visible{outline:2px solid #ffd1af;outline-offset:2px}button.accent{background:var(--orange);color:#28180e;font-weight:700;border-color:transparent}header,nav,.actions,.artHeader,.caption,.presetHead,.heading,.mode,.row,.headerActions{display:flex;align-items:center}header,nav{padding:0 24px;border-bottom:1px solid var(--line)}header{height:63px;justify-content:space-between}.brand{display:flex;align-items:center;gap:7px;letter-spacing:-.7px;font-size:20px;font-weight:800}.brand svg{color:var(--orange);margin-right:5px}.brand b{font-weight:350;color:#bbb8b2}.headerActions,.actions{gap:7px}nav{gap:24px;height:44px;background:#1c1d1e}nav button{padding:0 2px;height:100%;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--soft)}nav button.active{border-color:var(--orange);color:var(--ink)}.offline,.caption,.eyebrow,.presetHead span,#presetWorld{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.07em;color:var(--soft)}.offline{margin-left:auto;color:#b1bfad}main{display:grid;grid-template-columns:clamp(195px,17vw,265px) minmax(0,1fr) clamp(242px,21vw,322px);min-height:calc(100vh - 107px)}aside{background:var(--panel);padding:24px 17px}.library{border-right:1px solid var(--line)}.inspector{border-left:1px solid var(--line)}h2{font-size:18px;margin:6px 0 15px;letter-spacing:-.5px}h2 small{float:right;color:var(--soft);font:12px monospace;margin:5px}#search,#category{width:100%;margin-bottom:7px}#category{font-size:12px}#generators{overflow:auto;max-height:calc(100vh - 284px);scrollbar-width:thin;margin-top:8px}.gen{display:flex;align-items:center;gap:10px;background:transparent;border:1px solid transparent;width:100%;text-align:left;padding:6px;margin:2px 0}.gen[aria-pressed=true]{background:#39302b;border-color:#94664e}.gen canvas{width:46px;height:33px;object-fit:cover;border-radius:3px;flex-shrink:0}.gen strong,.gen small{display:block}.gen strong{font-size:13px;font-weight:550}.gen small{font-size:10px;color:var(--soft);margin-top:3px}.workspace{padding:23px clamp(14px,2.1vw,38px)}.artHeader,.caption,.presetHead,.heading{justify-content:space-between}.eyebrow{text-transform:uppercase;letter-spacing:.14em}.workspace .eyebrow{color:var(--orange)}h1{font-size:clamp(26px,3vw,48px);letter-spacing:-.06em;line-height:1;margin:7px 0 18px;font-weight:570}.undo button,.viewTools button{background:transparent;padding:4px 8px}.viewport{position:relative;display:grid;place-items:center;aspect-ratio:3/2;overflow:hidden;background:#101112;border:1px solid #424140;touch-action:none}.viewport:fullscreen{aspect-ratio:auto;width:100vw;height:100vh}.viewport canvas{width:100%;height:100%;object-fit:contain;transform-origin:center}.viewTools{position:absolute;bottom:10px;right:10px;background:#171819de;border:1px solid #444;border-radius:5px;display:flex}.viewTools button{border:0;font:12px monospace}.caption{margin:8px 0 17px;letter-spacing:.01em}.actions{padding-bottom:20px;border-bottom:1px solid var(--line);flex-wrap:wrap}.actions .accent{padding:10px 20px}.actions #saveGallery{margin-left:auto}.presetHead{margin:18px 0 12px}.presetHead h2{margin:0}#presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px}#presets button{text-align:left;padding:0 0 7px;overflow:hidden;font-size:12px;background:#222324}#presets canvas{display:block;width:100%;height:70px;object-fit:cover;margin-bottom:7px}#presets span{padding:0 8px}#desc{font-size:12px;line-height:1.55;color:var(--soft)}.mode{margin-top:17px}.mode button{width:50%;border-radius:0;font-size:12px}.mode [aria-pressed=true]{background:#44413e}.inspector section{border-top:1px solid var(--line);padding:13px 0 3px;margin-top:13px}.heading{font-size:13px;margin:0 0 7px}.lock{display:inline-flex;align-items:center;justify-content:center;padding:5px;background:transparent;border:0;color:#a8a59f}.lock[aria-pressed=true]{color:var(--orange);background:#47352d}.swatch{display:flex;gap:2px;margin:8px 0}.swatch .lock,.swatch .lock[aria-pressed=true]{flex:1;min-width:0;background:var(--swatch);color:#fff;padding:6px;min-height:29px}.swatch svg{filter:drop-shadow(0 1px 1px #000) drop-shadow(0 -1px 1px #000);opacity:0}.swatch .lock[aria-pressed=true] svg,.swatch .lock:hover svg,.swatch .lock:focus-visible svg{opacity:1} @media(hover:none){.swatch svg{opacity:.75}}.inspector select{width:100%;font-size:12px}.param{margin:12px 0}.row{gap:5px}.row input[type=range]{width:100%;padding:0}.row input[type=number]{width:68px;padding:4px;font:11px monospace}.param label{font-size:12px}.param .heading{margin-bottom:2px}.tiny{font-size:12px;padding:3px 6px}.inspector #seed input{width:130px}#notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#37322d;color:white;border-radius:5px;z-index:20;padding:0}#notice:not(:empty){padding:9px 16px}.empty{color:var(--soft);font-size:13px}@media(max-width:940px){main{grid-template-columns:170px minmax(0,1fr) 215px}aside{padding:16px 10px}.workspace{padding:17px 12px}.actions #saveGallery{margin-left:0}}@media(max-width:760px){header,nav{padding:0 10px}.headerActions button{font-size:11px;padding:6px}.brand{font-size:14px;gap:3px}.brand svg{width:23px}.offline{display:none}nav{gap:15px}main{display:flex;flex-direction:column}.workspace{order:0}.inspector{order:1}.library{order:2}#generators{max-height:350px}.presetHead{margin:12px 0}.actions{padding-bottom:12px}.inspector,.library{border-top:1px solid var(--line)}}
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#191a1b"><title>Entropy Studio • Procedural art studio</title><style>:root{color-scheme:dark;--bg:#171b20;--panel:#20252a;--line:#374049;--soft:#b2bdc7;--ink:#edf3f7;--accent:#60e5d1;accent-color:var(--accent);font:14px Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit;color:inherit}button,select,input{background:#282f36;border:1px solid var(--line);border-radius:5px;padding:8px 10px}button{cursor:pointer}button:hover,select:hover{border-color:#888079}button:disabled{opacity:.35;cursor:default}:focus-visible{outline:2px solid #9ce9e7;outline-offset:2px}button.accent{background:var(--accent);color:#102522;font-weight:700;border-color:transparent}header,nav,.actions,.artHeader,.caption,.presetHead,.heading,.mode,.row,.headerActions{display:flex;align-items:center}header,nav{padding:0 24px;border-bottom:1px solid var(--line)}header{height:63px;justify-content:space-between}.brand{display:flex;align-items:center;gap:7px;letter-spacing:-.7px;font-size:20px;font-weight:800}.brand svg{color:var(--accent);margin-right:5px}.brand b{font-weight:350;color:#bbb8b2}.headerActions,.actions{gap:7px}nav{gap:24px;height:44px;background:#1c1d1e}nav button{padding:0 2px;height:100%;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--soft)}nav button.active{border-color:var(--accent);color:var(--ink)}.offline,.caption,.eyebrow,.presetHead span,#presetWorld{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.07em;color:var(--soft)}.offline{margin-left:auto;color:#b1bfad}main{display:grid;grid-template-columns:clamp(195px,17vw,265px) minmax(0,1fr) clamp(242px,21vw,322px);min-height:calc(100vh - 107px)}aside{background:var(--panel);padding:24px 17px}.library{border-right:1px solid var(--line)}.inspector{border-left:1px solid var(--line)}h2{font-size:18px;margin:6px 0 15px;letter-spacing:-.5px}h2 small{float:right;color:var(--soft);font:12px monospace;margin:5px}#search,#category{width:100%;margin-bottom:7px}#category{font-size:12px}#generators{overflow:auto;max-height:calc(100vh - 284px);scrollbar-width:thin;margin-top:8px}.gen{display:flex;align-items:center;gap:10px;background:transparent;border:1px solid transparent;width:100%;text-align:left;padding:6px;margin:2px 0}.gen[aria-pressed=true]{background:#233b3d;border-color:#3e8b88}.gen canvas{width:46px;height:33px;object-fit:cover;border-radius:3px;flex-shrink:0}.gen strong,.gen small{display:block}.gen strong{font-size:13px;font-weight:550}.gen small{font-size:10px;color:var(--soft);margin-top:3px}.workspace{padding:23px clamp(14px,2.1vw,38px)}.artHeader,.caption,.presetHead,.heading{justify-content:space-between}.eyebrow{text-transform:uppercase;letter-spacing:.14em}.workspace .eyebrow{color:var(--accent)}h1{font-size:clamp(26px,3vw,48px);letter-spacing:-.06em;line-height:1;margin:7px 0 18px;font-weight:570}.undo button,.viewTools button{background:transparent;padding:4px 8px}.viewport{position:relative;display:grid;place-items:center;aspect-ratio:3/2;overflow:hidden;background:#101112;border:1px solid #424140;touch-action:none}.viewport:fullscreen{aspect-ratio:auto;width:100vw;height:100vh}.viewport canvas{width:100%;height:100%;object-fit:contain;transform-origin:center}.viewTools{position:absolute;bottom:10px;right:10px;background:#171819de;border:1px solid #444;border-radius:5px;display:flex}.viewTools button{border:0;font:12px monospace}.caption{margin:8px 0 17px;letter-spacing:.01em}.actions{padding-bottom:20px;border-bottom:1px solid var(--line);flex-wrap:wrap}.actions .accent{padding:10px 20px}.actions #saveGallery{margin-left:auto}.presetHead{margin:18px 0 12px}.presetHead h2{margin:0}#presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px}#presets button{text-align:left;padding:0 0 7px;overflow:hidden;font-size:12px;background:#222324}#presets canvas{display:block;width:100%;height:70px;object-fit:cover;margin-bottom:7px}#presets span{padding:0 8px}#desc{font-size:12px;line-height:1.55;color:var(--soft)}.mode{margin-top:17px}.mode button{width:50%;border-radius:0;font-size:12px}.mode [aria-pressed=true]{background:#233b3d}.inspector section{border-top:1px solid var(--line);padding:13px 0 3px;margin-top:13px}.heading{font-size:13px;margin:0 0 7px}.lock{display:inline-flex;align-items:center;justify-content:center;padding:5px;background:transparent;border:0;color:#a8a59f}.lock[aria-pressed=true]{color:var(--accent);background:#233b3d}.swatch{display:flex;gap:2px;margin:8px 0}.swatch .lock,.swatch .lock[aria-pressed=true]{flex:1;min-width:0;background:var(--swatch);color:#fff;padding:6px;min-height:29px}.swatch svg{filter:drop-shadow(0 1px 1px #000) drop-shadow(0 -1px 1px #000);opacity:0}.swatch .lock[aria-pressed=true] svg,.swatch .lock:hover svg,.swatch .lock:focus-visible svg{opacity:1} @media(hover:none){.swatch svg{opacity:.75}}.inspector select{width:100%;font-size:12px}.param{margin:12px 0}.row{gap:5px}.row input[type=range]{width:100%;padding:0}.row input[type=number]{width:68px;padding:4px;font:11px monospace}.param label{font-size:12px}.param .heading{margin-bottom:2px}.tiny{font-size:12px;padding:3px 6px}.inspector #seed input{width:130px}#notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#233b3d;color:white;border-radius:5px;z-index:20;padding:0}#notice:not(:empty){padding:9px 16px}.empty{color:var(--soft);font-size:13px}@media(max-width:940px){main{grid-template-columns:170px minmax(0,1fr) 215px}aside{padding:16px 10px}.workspace{padding:17px 12px}.actions #saveGallery{margin-left:0}}@media(max-width:760px){header,nav{padding:0 10px}.headerActions button{font-size:11px;padding:6px}.brand{font-size:14px;gap:3px}.brand svg{width:23px}.offline{display:none}nav{gap:15px}main{display:flex;flex-direction:column}.workspace{order:0}.inspector{order:1}.library{order:2}#generators{max-height:350px}.presetHead{margin:12px 0}.actions{padding-bottom:12px}.inspector,.library{border-top:1px solid var(--line)}}
 
 .storage-status:not(:empty) {
   margin-bottom: 12px;
   padding: 8px 10px;
-  border: 1px solid #94664e;
+  border: 1px solid #3e8b88;
   border-radius: 5px;
-  color: #ffd1af;
-  background: #39302b;
+  color: #9ce9e7;
+  background: #233b3d;
 }
 .strength{display:flex;align-items:center;gap:7px;color:var(--soft);font-size:12px}.strength input{width:64px;padding:0}
 .entropy-command{width:min(480px,95vw);background:#212222;border:1px solid #554f49;border-radius:8px;color:var(--ink);padding:17px}
@@ -24,13 +24,13 @@
 button svg{vertical-align:-2px}header button svg{margin-left:3px}.gen:focus-visible{outline-offset:-2px}.viewTools{align-items:center}.workspace .accent{display:inline-flex;align-items:center;gap:3px}
 
 .palette-picker{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45rem;align-items:center}
-#quickExport{color:#ffbe8e;border-color:#94664e;font-size:12px}
+#quickExport{color:#9ce9e7;border-color:#3e8b88;font-size:12px}
 @media(max-width:760px){
   header:has(#quickExport:not([hidden])){height:auto;flex-wrap:wrap;gap:8px;padding-block:10px}
   .headerActions:has(#quickExport:not([hidden])){flex-wrap:wrap}
   #quickExport{font-size:11px}
 }
-#worldPool,.poolButton{color:#ffbe8e;font-size:12px;padding:5px 8px}
+#worldPool,.poolButton{color:#9ce9e7;font-size:12px;padding:5px 8px}
 #worldPool{width:100%;margin-top:7px}
 .poolButton{margin-left:auto;margin-right:4px}
 #poolSize{color:inherit;margin-left:6px;white-space:normal}
@@ -41,7 +41,7 @@ button svg{vertical-align:-2px}header button svg{margin-left:3px}.gen:focus-visi
 #poolPicker p,#poolPicker small{display:block;color:#c2c0bc;line-height:1.45;margin:10px 0}
 #poolPicker button{padding:7px 10px;font-size:13px}
 #poolPicker button[data-kind]{flex:1}
-#poolPicker [aria-pressed=true]{color:#ffbe8e;background:#352a24;border-color:#94664e}
+#poolPicker [aria-pressed=true]{color:#9ce9e7;background:#233b3d;border-color:#3e8b88}
 #poolPicker [type=search]{width:100%;margin:12px 0}
 .poolItems{margin-top:10px;overflow:auto;height:min(38vh,340px);background:#191a1b;padding:5px;border-radius:6px}
 .poolItems label{display:flex;align-items:center;gap:8px;cursor:pointer;padding:7px 4px;font-size:13px}
@@ -52,7 +52,7 @@ button svg{vertical-align:-2px}header button svg{margin-left:3px}.gen:focus-visi
 #picks summary{cursor:pointer;font-weight:600}
 #picks summary span,#picks p{font-size:12px;color:var(--soft);font-weight:400}
 #picks summary span{margin-left:8px}
-#picks small{color:#ffbe8e}
+#picks small{color:#9ce9e7}
 .pick-strip{display:flex;gap:10px;overflow-x:auto;scrollbar-width:thin}
 .pick-strip article{flex:0 0 146px;display:grid;grid-template-columns:1fr 1fr 30px;gap:4px;padding:10px 0}
 .pick-strip button{min-width:0;font-size:12px;padding:5px 3px}
@@ -60,12 +60,12 @@ button svg{vertical-align:-2px}header button svg{margin-left:3px}.gen:focus-visi
 .pick-strip button:focus-visible{outline-offset:-2px}
 .pick-strip canvas{width:100%;height:78px;display:block;object-fit:contain;background:#121314}
 .pick-strip span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:5px 2px 0}
-.pick-strip [aria-pressed=true]{color:#ffbe8e;border-color:#94664e}
+.pick-strip [aria-pressed=true]{color:#9ce9e7;border-color:#3e8b88}
 
 .pick-links{margin-top:8px}
-.pick-links button+button{margin-left:6px;color:#ffbe8e}
-.pick-strip .is-pinned button:first-child{border-color:#94664e}
-#strengthValue{min-width:4ch;font-variant-numeric:tabular-nums;color:#ffbe8e}
+.pick-links button+button{margin-left:6px;color:#9ce9e7}
+.pick-strip .is-pinned button:first-child{border-color:#3e8b88}
+#strengthValue{min-width:4ch;font-variant-numeric:tabular-nums;color:#9ce9e7}
 @media(max-width:768px){
   .actions #random,.actions select,.headerActions button,.pick-strip button{min-height:40px}
   .strength input{height:36px;width:92px}
@@ -73,18 +73,60 @@ button svg{vertical-align:-2px}header button svg{margin-left:3px}.gen:focus-visi
 }
 
 .random-filter{display:inline-flex;align-items:center;gap:6px;color:var(--soft);font-size:12px;min-height:34px;cursor:pointer}
-.random-filter input{margin:0;width:17px;height:17px;accent-color:var(--orange)}
+.random-filter input{margin:0;width:17px;height:17px;accent-color:var(--accent)}
 @media(max-width:768px){.random-filter{min-height:40px}}
+
+/* Size the artwork from the space left by the controls, including wrapped rows. */
+@media(min-width:1000px) and (min-height:670px){
+  body{height:100dvh;display:grid;grid-template-rows:54px 40px minmax(0,1fr)}
+  header,nav{height:auto}
+  main{min-height:0;grid-template-rows:minmax(0,1fr)}
+  aside{padding:16px;min-height:0}
+  .library{display:flex;flex-direction:column}
+  #generators{min-height:0;flex:1;max-height:none}
+  .inspector,.workspace{overflow:auto;scrollbar-width:thin}
+  .workspace{min-width:0;min-height:0;display:flex;flex-direction:column;padding:15px clamp(14px,1.8vw,32px)}
+  .workspace>*{flex:none}
+  .canvas-space{display:grid;place-items:center;container-type:size;flex:1 1 0;min-height:120px}
+  .viewport:not(:fullscreen){width:min(100%,calc(100cqh * var(--ratio)));min-width:0;min-height:0}
+  .viewport canvas{min-height:0;min-width:0}
+  h1{font-size:clamp(25px,3.8vh,40px);margin:4px 0 12px}
+  .caption{margin:7px 0 11px}
+  .actions{padding-bottom:10px}
+  #picks{padding:9px 0}
+  .presetHead{margin:10px 0 8px}
+  #presets canvas{height:clamp(40px,6.6vh,80px)}
+  .inspector section{padding:9px 0 0;margin-top:10px}
+  .param{margin:7px 0}
+  .mode{margin-top:10px}
+  .heading{margin-bottom:4px}
+  .storage-status:empty{display:none}
+}
+@media(min-width:1000px) and (min-height:670px) and (max-height:830px){
+  body{grid-template-rows:46px 36px minmax(0,1fr)}
+  .workspace,aside{padding:10px 14px}
+  h2{margin-bottom:8px}
+  .inspector section{padding-top:6px;margin-top:6px}
+  .inspector select,.mode button{padding:5px}
+  .param{margin:4px 0}
+  #desc{line-height:1.3}
+  .caption,.presetHead{margin:6px 0}
+  .actions{padding-bottom:6px}
+  .actions .accent{padding:7px 12px}
+  #picks{padding:6px 0}
+  #presets canvas{height:40px;margin-bottom:4px}
+}
+.caption{min-height:14px}
 </style></head>
 <body><header><div class="brand"><svg viewBox="0 0 42 40" width="38" height="38" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 31 16 7h8L12 31z M18 31 30 7h8L26 31z"/></svg> ENTROPY <b>STUDIO</b></div><div class="headerActions"><button id="saveFile">Save project</button><button id="loadFile">Open</button><input id="file" type="file" accept=".json,.entropy" hidden><button id="quickExport" hidden>Quick export</button><button class="accent" id="exportButton">Export <svg width="12" height="12" viewBox="0 0 16 16" stroke="currentColor" fill="none" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8"/></svg></button></div></header>
 <nav aria-label="Workspaces"><button class="active" id="studio">Studio</button><button id="graphButton">Node editor</button><button id="animationButton">Animation</button><button id="evolution">Evolution</button><button id="color">Color lab</button><button id="gallery">Gallery</button><button id="monitorButton">Performance</button><button id="settingsButton">View</button><button id="commands" title="Commands (Ctrl+K)">Commands</button><span class="offline">● &nbsp; Local session</span></nav>
 <main><aside class="library"><div class="eyebrow">LIBRARY</div><h2>Generators <small id="count"></small></h2><input id="search" type="search" placeholder="Search…" aria-label="Search generators"><select id="category" aria-label="Category"></select><button id="worldPool">Random pool</button><div id="generators"></div></aside>
 <section class="workspace"><div class="artHeader"><div><div class="eyebrow" id="group"></div><h1 id="artName"></h1></div><div class="undo"><button id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" aria-hidden="true"><path d="m7 3-5 5 5 4M3 8h7q6 0 6 6"/></svg></button><button id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" aria-hidden="true"><path d="m11 3 5 5-5 4m4-4H8q-6 0-6 6"/></svg></button></div></div>
-<div class="viewport" id="viewport"><canvas id="art" role="img"></canvas><div class="viewTools"><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoom" title="Reset zoom and pan">100%</button><button id="zoomIn" aria-label="Zoom">+</button><button id="full" aria-label="Full screen"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 6V1h5m4 0h5v5m0 4v5h-5m-4 0H1v-5"/></svg></button></div></div>
+<div class="canvas-space"><div class="viewport" id="viewport"><canvas id="art" role="img"></canvas><div class="viewTools"><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoom" title="Reset zoom and pan">100%</button><button id="zoomIn" aria-label="Zoom">+</button><button id="full" aria-label="Full screen"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 6V1h5m4 0h5v5m0 4v5h-5m-4 0H1v-5"/></svg></button></div></div></div>
 <div class="caption"><span id="dimensions"></span><span id="performance"></span></div>
 <div id="storageStatus" class="storage-status" role="status"></div>
 <button id="recoverAutosaves" class="tiny" hidden>Separate autosaves</button>
-<div class="actions"><button id="random" class="accent"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="3" fill="none" stroke="currentColor"/><path d="M5 5h1v1H5z M10 5h1v1h-1z M7.5 7.5h1v1h-1z M5 10h1v1H5z M10 10h1v1h-1z" fill="currentColor"/></svg> &nbsp; Random<small id="poolSize" hidden></small></button><select id="scope" aria-label="Randomization scope"><option value="all">Entire composition</option><option value="variation">Subtle variation</option><option value="colors">Palette only</option><option value="geometry">Geometry</option><option value="composition">Composition</option><option value="texture">Texture</option><option value="generator">Switch generator</option></select><label class="strength">Strength <input id="strength" aria-label="Mutation strength" type="range" min="1" max="100" value="100"><span id="strengthValue"></span></label><label class="random-filter" title="Try up to four small previews on the CPU. Applies to interactive Random and palette RND; batch export is unchanged."><input type="checkbox" id="skipFlat"> Skip flat previews</label><button id="upgradeCatalog" class="tiny" title="Include the new worlds and palettes in future random draws. Your artwork stays unchanged. Undo restores the previous catalog." hidden>Use expanded catalog</button></div>
+<div class="actions"><button id="random" class="accent"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="3" fill="none" stroke="currentColor"/><path d="M5 5h1v1H5z M10 5h1v1h-1z M7.5 7.5h1v1h-1z M5 10h1v1H5z M10 10h1v1h-1z" fill="currentColor"/></svg> &nbsp; Random<small id="poolSize" hidden></small></button><select id="scope" aria-label="Randomization scope"><option value="all">Entire composition</option><option value="variation">Subtle variation</option><option value="colors">Palette only</option><option value="geometry">Geometry</option><option value="composition">Composition</option><option value="texture">Texture</option><option value="generator">Switch generator</option></select><label class="strength">Strength <input id="strength" aria-label="Mutation strength" type="range" min="1" max="100" value="100"><span id="strengthValue"></span></label><label class="random-filter" title="Try up to four small previews on the CPU. Applies to interactive Random and palette RND; batch export is unchanged."><input type="checkbox" id="skipFlat"> Skip flat previews</label><button id="upgradeCatalog" class="tiny" title="Use current render settings and active worlds for future draws. Undo restores the previous catalog." hidden>Use current renderers</button></div>
 <details id="picks"><summary>Random history <span></span></summary><p>Use Random or palette RND to fill this strip. Open a preview to restore it, or pin up to 10 picks.</p><div class="pick-links" hidden><button class="tiny">Latest</button><button class="tiny">Jump to pinned</button></div><small role="status"></small><div class="pick-strip"></div></details>
 <div class="presetHead"><h2>Presets</h2><span id="presetWorld"></span><button id="browsePresets" class="tiny">All presets</button></div><div id="presets"></div></section>
 <aside class="inspector"><div class="eyebrow">INSPECTOR</div><h2>Settings</h2><div id="desc"></div><div class="mode"><button id="quick" aria-pressed="true">Quick edit</button><button id="advanced" aria-pressed="false">Advanced</button></div><section id="world"></section><section id="palette"></section><section id="params"></section><section id="seed"></section></aside>
@@ -295,11 +337,17 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
           lastHeight = h;
         }
         const image=ctx.createImageData(tw,th), data=image.data, unit=2/Math.min(w,h);
+        // Integrate high-frequency ridges over the pixel footprint in small previews.
+        const aa=(p.tension!==undefined && Math.min(w,h)<p.scale*p.density*40) ||
+          (p.latewood!==undefined && Math.min(w,h)<p.density*40) ||
+          (p.facet!==undefined && Math.min(w,h)<p.scale*p.density*24);
+        const dx=(a-b)*unit*.25,dy=(a+b)*unit*.25;
         let cursor=0;
         for(let j=0;j<th;j++) {
           const y=(j+y0+.5-h/2)*unit;
           for(let i=0;i<tw;i++) {
-            const x=(i+x0+.5-w/2)*unit, v=fn(a*x-b*y+ox,b*x+a*y+oy);
+            const x=(i+x0+.5-w/2)*unit, u=a*x-b*y+ox, q=b*x+a*y+oy;
+            const v=aa ? .25*(fn(u+dx,q+dy)+fn(u-dx,q-dy)+fn(u-dy,q+dx)+fn(u+dy,q-dx)) : fn(u,q);
             const k=Math.round(clamp(v)*1023)*3;
             data[cursor++]=lut[k];data[cursor++]=lut[k+1];data[cursor++]=lut[k+2];data[cursor++]=255;
           }
@@ -320,6 +368,14 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   });
   register("timber-rings","Tree Rings","Mineral","Narrow bands of dark latewood follow eccentric rings.",[density(10),warp(.38)],(p,s,t)=>(x,y)=>{
     const n=noise(x*2,y*2,s), r=length(x+.4*cos(t),1.25*y+.4*sin(t));
+    if(p.latewood!==undefined){
+      // A periodic growth profile has no sawtooth seam. Narrow vessels follow the grain.
+      const bend=p.warp*(n-.5+.13*(fbm(6*x,6*y,s+18)-.5));
+      const phase=tau*p.density*(r+bend+.002*noise(48*x,48*y,s+35));
+      const fiber=noise(12*x+3*y,70*(r+bend),s+9);
+      const late=exp((cos(phase)-1)*(3+12*p.latewood));
+      return .43+.17*sin(phase-.54)+.12*sin(2*phase-.6)+.14*n+.13*fiber-(.12+.32*p.latewood)*late;
+    }
     const u=p.density*(r+p.warp*(n-.5));
     return .21+.57*fract(u)+.14*noise(x*32,y*6,s);
   });
@@ -354,6 +410,12 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     };
   });
   register("chladni-plate","Resonant Plate","Optics","Nodal lines from two vibration modes of a rectangular plate.",[density(5,2,12),band(.12)],(p,s,t)=>(x,y)=>{
+    if(p.overtone!==undefined) {
+      const m=p.density, n=m+p.overtone;
+      const a=2*x+.7*cos(t)+p.bend*sin(2*y+t), b=2*y+.7*sin(t)+p.bend*cos(2*x-t);
+      const z=sin(m*a)*sin(n*b)-(.73+.32*cos(t))*sin(n*a+t)*sin(m*b);
+      return .055+.78*exp(-abs(z)/p.width)+.19*abs(z);
+    }
     const m=p.density,n=m+1, a=(x+.1*cos(t))*2,b=(y+.1*sin(t))*2;
     const z=sin(m*a)*sin(n*b)-sin(n*a)*sin(m*b);
     return .1+.75*exp(-abs(z)/p.width)+.14*abs(z)/2;
@@ -394,7 +456,23 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     const a=x*p.scale,b=y*p.scale,v=sin(2.2*a+t+sin(b*1.6))+cos(2*b-t+sin(a*1.7));
     return .08+.66*exp(-abs(v)/p.width)+.21*exp(-abs(v)/(.5+p.width));
   });
-  register("gabor-weave","Gabor Weave","Fields","Overlapping plane waves with local Gaussian envelopes form a directional field.",[scale(2.9),density(4,1,10)],(p,s)=>(x,y)=>{
+  register("gabor-weave","Gabor Weave","Fields","Overlapping waves with compact, curved envelopes form a directional field.",[scale(2.9),density(4,1,10)],(p,s)=>(x,y)=>{
+    if(p.tension!==undefined) {
+      // Compact kernels vanish with zero slope before the 3x3 neighbourhood changes.
+      const u=x*p.scale+.23*sin(y*4),v=y*p.scale+.23*sin(3*x);
+      const ix=floor(u),iy=floor(v);
+      let energy=0,signal=0;
+      for(let j=iy-1;j<=iy+1;j++)for(let i=ix-1;i<=ix+1;i++){
+        const dx=u-i-.28-.44*hash(i,j,s+1),dy=v-j-.28-.44*hash(i,j,s+2);
+        const radial=1-(dx*dx+dy*dy)/1.62;
+        if(radial<=0)continue;
+        const weight=radial*radial*radial;
+        const a=tau*hash(i,j,s),along=dx*cos(a)+dy*sin(a);
+        const theta=tau*(p.density*(along+p.tension*(1-radial)*.39)+hash(i,j,s+3));
+        signal+=weight*(cos(theta)+.32*sin(theta*2));energy+=weight;
+      }
+      return .47+.46*Math.tanh(1.65*signal/Math.max(.01,energy));
+    }
     const u=x*p.scale,v=y*p.scale,ix=floor(u),iy=floor(v);let z=0;
     for(let j=iy-1;j<=iy+1;j++)for(let i=ix-1;i<=ix+1;i++){
       const dx=u-i-.5,dy=v-j-.5,a=hash(i,j,s)*tau;
@@ -406,6 +484,18 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     return .13+.56*exp(-d*d/(p.width*p.width))+.24*wave(x*x-y*y+t);
   });
   register("spiral-galaxy","Spiral Galaxy","Cosmos","Interstellar dust gathers in logarithmic arms around a dense core.",[density(3,2,7),param("twist","Arm twist",1,7,3.8,"Winding angle of the arms around the galactic center.")],(p,s,t)=>(x,y)=>{
+    if(p.inclination!==undefined){
+      const v=y*p.inclination, r=length(x,v),theta=atan2(v,x);
+      const clouds=fbm(5*x,5*v,s), knots=fbm(27*x,27*v,s+71);
+      const dust=.6*clouds+.4*knots;
+      const phase=(theta*p.density-p.twist*log(.11+r)*2.7+t)/tau+.56*(dust-.5);
+      const arms=pow(wave(phase),3), lane=pow(wave(phase-.16),9);
+      const light=exp(-1.37*r)*(.22+arms*(.36+1.23*dust)+.3*knots);
+      const core=.96*exp(-5*length(x,y*1.15));
+      const extinction=1-.89*lane*smooth(clamp(dust*1.6))*(.7-.28*sin(theta));
+      const stars=.88*starField(x,y,s)+(.24+1.6*light)*starField(x*3.1,y*3.1,s+6);
+      return .024+(light+core)*extinction+stars+.33*light*noise(x*185,y*185,s);
+    }
     const r=length(x,y*1.4)+.015,theta=atan2(y*1.4,x), dust=fbm(6*x,6*y,s);
     const arm=pow(wave((theta*p.density-p.twist*log(r)*2+t)/tau+.23*dust),3);
     return .04+.69*exp(-1.6*r)*arm*(.4+dust)+.68*exp(-8*r)+.18*pow(noise(x*270,y*270,s),12);
@@ -418,6 +508,10 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   register("quasicrystal","Quasicrystal","Optics","Evenly rotated plane waves build aperiodic rosettes.",[density(5,3,11),scale(4.2)],(p,s,t)=>{
     const axes=Array.from({length:p.density},(_,i)=>[cos(i*Math.PI/p.density),sin(i*Math.PI/p.density)]);
     return(x,y)=>{let z=0;for(const [a,b] of axes)z+=cos((a*x+b*y)*p.scale*tau+t);
+      if(p.facet!==undefined){
+        const ridge=sin(z*.95);
+        return .43+.34*Math.tanh(ridge*p.facet)+.23*exp(-p.facet*6*ridge*ridge)+.08*cos(4*z);
+      }
       return .5+.45*sin(z*.95);};
   });
   register("mandelbrot-coast","Mandelbrot Coast","Fractals","Escape times of the z²+c map near the main cardioid.",[param("zoom","Zoom",.65,7,1.1,"Magnification of the complex-plane view."),param("bands","Band spacing",.05,.48,.23,"Period of the escape-time color scale.")],(p,s,t)=>(x,y)=>{
@@ -455,15 +549,34 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     }
   }
 
+  // Four-point cardinal spline on a periodic lattice, evaluated before tone mapping.
+  function cubic(a,b,c,d,t){
+    return b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)));
+  }
+  function reconstruct(grid,size){
+    const mask=size-1;
+    function row(i,x,u){
+      const j=(i&mask)*size;
+      return cubic(grid[j+((x-1)&mask)],grid[j+(x&mask)],grid[j+((x+1)&mask)],grid[j+((x+2)&mask)],u);
+    }
+    return (x,y)=>{
+      const i=floor(x),j=floor(y),u=x-i;
+      return cubic(row(j-1,i,u),row(j,i,u),row(j+1,i,u),row(j+2,i,u),y-j);
+    };
+  }
+  function enamel(value,relief){
+    const edge=value-.5;
+    return .06+.81*smooth(clamp(value))+relief*(.37*exp(-80*edge*edge)-.22*exp(-40*(edge+.18)**2));
+  }
   register("gray-scott","Reaction Garden","Simulation",
     "Two reacting and diffusing substances grow spots, dividing islands and labyrinths.",
     [param("morphology","Reaction balance",0,1,.6,"Adjust feed and decay together."),
      param("steps","Growth time",80,960,480,"Simulation steps since the initial spots.",10),
      scale(1,.55,2)], (p,seed)=>{
-      const size=64, mask=size-1;
+      const size=p.reliefDepth===undefined?64:128, mask=size-1;
       let u=new Float32Array(size*size).fill(1), v=new Float32Array(size*size);
       let nextU=new Float32Array(u.length), nextV=new Float32Array(v.length);
-      for (let n=0; n<16; n++) {
+      for (let n=0; n<size*size/256; n++) {
         const cx=floor(hash(n,12,seed)*size), cy=floor(hash(n,13,seed)*size);
         const radius=2+floor(hash(n,14,seed)*4);
         for (let dy=-radius; dy<=radius; dy++) for (let dx=-radius; dx<=radius; dx++) {
@@ -478,6 +591,10 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
         stepGrayScott(size,u,v,nextU,nextV,feed,kill);
         [u,nextU]=[nextU,u];
         [v,nextV]=[nextV,v];
+      }
+      if(p.reliefDepth!==undefined){
+        const read=reconstruct(v,size),freq=36*p.scale;
+        return (x,y)=>enamel(read(x*freq,y*freq)*2.48,p.reliefDepth);
       }
       const frequency=size*.44*p.scale;
       return (x,y)=>{
@@ -596,11 +713,11 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     pass(height,width,width,1);
   }
 
-  function densityPlan(w,h,detail) {
+  function densityPlan(w,h,detail,minimum=300) {
     // At most sixteen million float bins and one row of scratch space.
     const short=Math.min(w,h);
     const scale=Math.min(6144/Math.max(w,h),sqrt(16_000_000/(w*h)),
-      Math.max(300/short,.30+.007*detail));
+      Math.max(minimum/short,.30+.007*detail));
     const width=Math.max(2,floor(w*scale)), height=Math.max(2,floor(h*scale));
     const unit=short*scale/2;
     return {width,height,unit};
@@ -634,7 +751,10 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   function orbitDensity(p,seed,view,advance,project,kick,continuous=false) {
     if(!p.orbitDetail) return legacyOrbitDensity(p,seed,advance,project,kick);
     const {w,h,a,b,ox,oy}=view;
-    const {width,height,unit,density,points}=orbitPlan(w,h,p.orbitDetail,p.samples,continuous);
+    const improved=p.fan!==undefined||p.refraction!==undefined||p.phaseShift!==undefined;
+    const plan=orbitPlan(w,h,p.orbitDetail,p.samples,continuous);
+    const {width,height,unit,density}=plan;
+    const points=improved ? Math.min(7800000,Math.round(plan.points*3.5)) : plan.points;
     const grid=new Float32Array(width*height);
     const cx=(width-1)/2, cy=(height-1)/2;
     const zoom=p.zoom*112/120;
@@ -643,7 +763,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     for(let i=0;i<points+800;i++) {
       point=advance(...point);
       if(i<800) continue;
-      const [px,py]=project(...point);
+      const [px,py]=improved ? project(point[0],point[1],point[2],i-800,points) : project(...point);
       // Invert the shared camera before deposition so zoom never clips at a hidden square.
       const x=px*zoom-ox, y=py*zoom-oy;
       const gx=cx+unit*(a*x+b*y), gy=cy+unit*(a*y-b*x);
@@ -658,10 +778,12 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       lastY=gy;
     }
     if(p.ink!==undefined) {
-      const radius=Math.max(1,Math.round(p.ink*density*.22));
+      const radius=Math.max(1,Math.round(p.ink*density*(p.fan!==undefined ? .13 : .22)));
       for(let pass=0;pass<3;pass++) filterOrbit(grid,width,height,radius);
     } else filterOrbit(grid,width,height,1);
-    const gain=22000*density*density/points;
+    const exposure=improved ? .55+.65*sqrt(p.samples/48000) : 1;
+    const light=p.refraction!==undefined?16800:improved?46500:22000;
+    const gain=light*density*density*exposure/points;
     return (x,y)=>{
       const u=cx+unit*(a*(x-ox)+b*(y-oy)), v=cy+unit*(a*(y-oy)-b*(x-ox));
       const count=readDensity(grid,width,height,u,v);
@@ -671,21 +793,71 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   register('rossler-coil','Rössler Coil','Simulation','Oblique projection of the spiral trajectory of the Rössler system.',[spread(.81),param('drive','Feedback',4.8,6.2,5.7,'Damping of the third state variable.'),iterations,orbitDetail],(p,s,t,view)=>orbitDensity(p,s,view,
     (x,y,z)=>[x+.035*(-y-z),y+.035*(x+.2*y),z+.035*(.2+z*(x-p.drive))],
     (x,y,z)=>[(x+.15*z)/10,(y-.35*z)/12],1,true));
-  register('henon-fold','Hénon Fold','Simulation','A quadratic discrete map creates nested orbit branches.',[spread(.77),param('fold','Fold',1.25,1.4,1.4,'Coefficient of the quadratic term.'),param('ink','Line width',1,12,4,'Smoothing radius of the density grid.',1),orbitDetail],(p,s,t,view)=>orbitDensity({...p,samples:42000},s,view,
+  function foldedRibbons(p,s,t,view){
+    // Accumulate a fan of offset projections. A small seed-dependent displacement
+    // separates the leaves in the high-density part of the fold.
+    const layers=48;
+    const poses=Array.from({length:layers},(_,i)=>{
+      const u=i/(layers-1)-.5, angle=p.fan*(u*2.7+.2*sin(t+u*5));
+      return [cos(angle),sin(angle),u*p.fan];
+    });
+    let count=0,fold=1.36;
+    return orbitDensity({...p,samples:76000},s,view,(x,y)=>{
+      if(++count%2048===1){
+        fold=1.32+.08*fract(hash(count,2,s)+p.fold*4);
+        return [.08,.05];
+      }
+      return [1-fold*x*x+y,.3*x];
+    },(x,y,z,i,total)=>{
+      const [a,b,u]=poses[Math.min(layers-1,floor(i*layers/total))];
+      const X=x*.81,Y=-y*1.82+(p.fold-1.3)*x*3;
+      return [a*X-b*Y+.62*u,b*X+a*Y+.31*sin(u*6+t)];
+    },1.2);
+  }
+  register('henon-fold','Hénon Fold','Simulation','A fan of projected quadratic orbits traces overlapping ribbons.',[spread(.77),param('fold','Fold',1.25,1.4,1.4,'Coefficient of the quadratic term.'),param('ink','Line width',1,12,4,'Smoothing radius of the density grid.',1),orbitDetail],(p,s,t,view)=>p.fan!==undefined && p.orbitDetail?foldedRibbons(p,s,t,view):orbitDensity({...p,samples:42000},s,view,
     (x,y)=>[1-p.fold*x*x+y,.3*x],(x,y)=>[x*.74,-y*2.35+.23*x],1.7));
-  register('ikeda-knot','Ikeda Knot','Simulation','An optical cavity map rotates the field by an intensity-dependent phase.',[spread(.82),param('drive','Feedback',.83,.92,.89,'Amplitude of the returning field.'),iterations,orbitDetail],(p,s,t,view)=>orbitDensity(p,s,view,
+  function cavity(p,s,view){
+    // Inject closely spaced beams so one periodic orbit cannot dominate the exposure.
+    let phase=6, tick=0;
+    return orbitDensity(p,s,view,(x,y)=>{
+      if(++tick%1024===1 || x*x+y*y>9){
+        phase=p.refraction+.088*(hash(tick,4,s)-.5);
+        return [.08+.03*hash(tick,5,s),.05+.03*hash(tick,6,s)];
+      }
+      const a=.4-phase/(1+x*x+y*y);
+      return [1+p.drive*(x*cos(a)-y*sin(a)),p.drive*(x*sin(a)+y*cos(a))];
+    },(x,y)=>[(x-.53)*.94,(y+.31)*.86],1.4);
+  }
+  register('ikeda-knot','Ikeda Knot','Simulation','An optical cavity map rotates the field by an intensity-dependent phase.',[spread(.82),param('drive','Feedback',.83,.92,.89,'Amplitude of the returning field.'),iterations,orbitDetail],(p,s,t,view)=>p.refraction!==undefined?cavity(p,s,view):orbitDensity(p,s,view,
     (x,y)=>{
       if(x*x+y*y>9) return [.12,.07,0];
       const a=.4-6/(1+x*x+y*y);
       return [1+p.drive*(x*cos(a)-y*sin(a)),p.drive*(x*sin(a)+y*cos(a)),0];
     },
     (x,y)=>[(x-.53)*.94,(y+.31)*.86],1.4));
+  function smokeMap(p,seed){
+    // Reject fixed points and short cycles before paying for the full exposure.
+    // Probe the same initial conditions and warm-up as the renderer.
+    for(let attempt=0;attempt<8;attempt++){
+      const b=1.65+1.5*hash(attempt,3,seed),c=1.36+1.8*hash(attempt,7,seed);
+      const d=1.3+1.6*hash(attempt,9,seed);
+      const map=(x,y)=>[sin(p.twist*y+p.phaseShift)-cos(b*x),sin(c*x)-cos(d*y-p.phaseShift)];
+      let x=.08+.07*hash(1,7,seed),y=.05+.06*hash(2,7,seed);
+      const occupied=new Set();
+      for(let j=0;j<2048;j++){
+        [x,y]=map(x,y);
+        if(j>=1536)occupied.add(floor(x*8)+32*floor(y*8));
+      }
+      if(occupied.size>=78)return map;
+    }
+    return (x,y)=>[sin(2.24*y)-cos(.43*x),sin(2.43*x)-cos(2.33*y)];
+  }
   register('dejong-smoke','De Jong Smoke','Simulation','Sine and cosine maps build a dense cloud of orbit points.',[spread(.92),param('twist','Torsion',1.6,2.1,1.83,'Feedback of one sine term.'),iterations,orbitDetail],(p,s,t,view)=>orbitDensity(p,s,view,
-    (x,y)=>[sin(p.twist*y)-cos(-1.91*x),sin(1.47*x)-cos(1.64*y),0],(x,y)=>[x*.5,y*.5],1));
+    p.phaseShift!==undefined?smokeMap(p,s):(x,y)=>[sin(p.twist*y)-cos(-1.91*x),sin(1.47*x)-cos(1.64*y),0],(x,y)=>[x*.5,y*.5],1));
 
   const age=(value=180,max=360)=>param('steps','Growth time',40,max,value,'Number of discrete simulation steps.',10);
   function reactionGrid(p,seed,model) {
-    const size=64, mask=size-1, length=size*size;
+    const size=p.reliefDepth===undefined?64:128, mask=size-1, length=size*size;
     let u=new Float32Array(length), v=new Float32Array(length);
     let nextU=new Float32Array(length), nextV=new Float32Array(length);
     for(let y=0;y<size;y++) for(let x=0;x<size;x++) {
@@ -702,6 +874,21 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
         nextV[i]=model.limit(b+model.dv*dv+model.inhibit(a,b));
       }
       [u,nextU]=[nextU,u]; [v,nextV]=[nextV,v];
+    }
+    if(p.reliefDepth!==undefined){
+      const readU=reconstruct(u,size), readV=reconstruct(v,size);
+      const frequency=(p.recovery===undefined ? 16 : 36)/p.zoom;
+      return (x,y)=>{
+        // Continuous coordinates break up grid-aligned edges in the cellular models.
+        const X=x*frequency+64+.65*sin(4*y)+.21*sin(11*x+9*y);
+        const Y=y*frequency+64+.69*cos(3*x)+.23*sin(8*y-7*x);
+        // Combine the central concentration with its neighbours to suppress
+        // the one-cell stair steps of saturated activator patches.
+        const a=p.recovery!==undefined?readU(X,Y):.6*readU(X,Y)+.1*(
+          readU(X-.64,Y)+readU(X+.64,Y)+readU(X,Y-.64)+readU(X,Y+.64));
+        if(p.recovery!==undefined)return enamel(model.light(a,readV(X,Y)),p.reliefDepth);
+        return enamel(p.feed===undefined ? .5+a*1.54 : (a-.55)*1.15,p.reliefDepth);
+      };
     }
     for(let i=0;i<length;i++) u[i]=model.light(u[i],v[i]);
     return (x,y)=>sampleGrid(u,size,x*22/p.zoom+32,y*22/p.zoom+32,true);
@@ -724,6 +911,14 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     light:(a,b)=>.07+.62*smooth(clamp((a+1)*.52))+.28*wave(b*.6+.15)
   }));
 
+  function crystalSurface(grid,size,bevel){
+    const read=reconstruct(grid,size);
+    return (x,y)=>{
+      if(abs(x)>=64||abs(y)>=64)return .025;
+      const v=read(64+x,64+y);
+      return .025+.94*clamp(v*(1-bevel*.7)+bevel*(.56*smooth(clamp(4*v-.68))+.34*exp(-90*(v-.38)**2)));
+    };
+  }
   register('snowflake-front','Snowflake Front','Mineral','A six-directional ice front grows on a grid governed by neighborhood thresholds.',[spread(.96),age(60,80),param('branch','Branching',.25,.84,.65,'Growth tendency of isolated edge cells.')],(p,s)=>{
     const size=128, grid=new Float32Array(size*size), next=new Float32Array(size*size);
     const dirs=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]];
@@ -746,6 +941,13 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
           next[i]=.97-.55*t/p.steps;
       }
       grid.set(next);
+    }
+    if(p.bevel!==undefined){
+      const sample=crystalSurface(grid,size,p.bevel);
+      return (x,y)=>{
+        const r=y*55/p.zoom/.8660254;
+        return sample(x*55/p.zoom-.5*r,r);
+      };
     }
     return (x,y)=>{
       const r=y*55/p.zoom/.8660254, q=x*55/p.zoom-.5*r;
@@ -779,6 +981,10 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
         }
       }
       frontier=grown;
+    }
+    if(p.bevel!==undefined){
+      const sample=crystalSurface(grid,size,p.bevel);
+      return (x,y)=>sample(x*55/p.zoom,y*55/p.zoom);
     }
     return (x,y)=>.025+.95*sampleGrid(grid,size,64+x*55/p.zoom,64+y*55/p.zoom,false);
   });
@@ -846,22 +1052,29 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   // Preserve all 52 original integration steps. Sample the path between them at
   // the output scale, independent of how the image is split into strips.
   function mycelium(p,s,phase,view) {
-    if(!p.threadDetail) return legacyMycelium(p,s);
+    if(!p.threadDetail && p.weft===undefined) return legacyMycelium(p,s);
     const {w,h,a,b,ox,oy}=view;
-    const {width,height,unit}=densityPlan(w,h,p.threadDetail);
+    const {width,height,unit}=densityPlan(w,h,p.threadDetail,p.weft===undefined?300:140+1.6*p.threadDetail);
     const grid=new Float32Array(width*height);
     const cx=(width-1)/2,cy=(height-1)/2;
-    const d=unit*p.zoom/115;
-    const ink=.18*pow(d,1.8);
+    const full=p.weft!==undefined, zoom=full?1+(p.zoom-.55)*.76:p.zoom;
+    const d=unit*zoom/115;
+    const ink=(full ? .48 : .18)*pow(d,1.8);
     const xs=new Float64Array(53),ys=new Float64Array(53);
-    for(let i=0;i<p.trails;i++) {
-      let x=2.2*(hash(i,1,s)-.5), y=2.2*(hash(i,2,s)-.5);
+    // Seed the visible rectangle plus a guard band in camera space. An arbitrary
+    // aspect ratio or camera rotation must never expose a square emitter.
+    const spanX=width/unit+.86,spanY=height/unit+.86;
+    const total=full?Math.ceil(p.trails*Math.min(9,spanX*spanY/3.2)):p.trails;
+    for(let i=0;i<total;i++) {
+      const X=hash(i,1,s)-.5,Y=hash(i,2,s)-.5;
+      let x=full?(a*spanX*X-b*spanY*Y+ox)/zoom:2.2*X;
+      let y=full?(b*spanX*X+a*spanY*Y+oy)/zoom:2.2*Y;
       let end=0;
       for(;end<=52;end++) {
-        xs[end]=cx+unit*(a*(p.zoom*x-ox)+b*(p.zoom*y-oy));
-        ys[end]=cy+unit*(a*(p.zoom*y-oy)-b*(p.zoom*x-ox));
-        if(end===52 || abs(x)>=127/115 || abs(y)>=127/115) break;
-        const u=x*p.flow,v=y*p.flow;
+        xs[end]=cx+unit*(a*(zoom*x-ox)+b*(zoom*y-oy));
+        ys[end]=cy+unit*(a*(zoom*y-oy)-b*(zoom*x-ox));
+        if(end===52 || (!full && (abs(x)>=127/115 || abs(y)>=127/115))) break;
+        const u=x*p.flow+(full?p.weft*sin(3*y):0),v=y*p.flow+(full?p.weft*cos(3*x):0);
         x+=.62*(noise(u,v+.04,s)-noise(u,v-.04,s));
         y+=.62*(noise(u-.04,v,s)-noise(u+.04,v,s));
       }
@@ -1314,6 +1527,30 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     });
   entries.at(-1).defaultPalette='marine';
   for(const entry of entries.slice(expansionStart))entry.catalogVersion=3;
+  // Archived projects use the original parameter lists and the corresponding paint paths.
+  function revise(id, additions, overrides={}){
+    const g=entries.find(item=>item.id===id);
+    g.originalParams=g.params;
+    g.params=[...g.params.map(spec=>({...spec,...overrides[spec.key]})),...additions];
+  }
+  revise('timber-rings',[param('latewood','Latewood',.1,1,.68,'Density of dark wood deposited at the end of each season.')]);
+  revise('chladni-plate',[param('overtone','Mode separation',1,12,4,'Interval between the two standing waves.',1),
+    param('bend','Plate curvature',0,1.35,.31,'Bend the vibrating surface along two axes.')]);
+  revise('gabor-weave',[param('tension','Thread curvature',0,1.4,.61,'Bend the local interference bands.')]);
+  revise('spiral-galaxy',[param('inclination','Disc inclination',1,3.8,1.76,'View the spiral from above or along its edge.')]);
+  revise('quasicrystal',[param('facet','Facet sharpness',1,7,3.4,'Contrast and width of the rosette edges.')]);
+  for(const id of ['gray-scott','turing-activator','brusselator-cells','excitable-waves'])
+    revise(id,[param('reliefDepth','Edge relief',0,1,.72,'Catch the light along the reaction front.')]);
+  for(const id of ['snowflake-front','dendritic-front'])
+    revise(id,[param('bevel','Crystal bevel',0,1,.8,'Gloss and edge contrast along crystal branches.')]);
+  revise('henon-fold',[param('fan','Fold spread',.22,1.62,1.02,'Open a fan of nested projections.')],{zoom:{value:1.04}});
+  revise('ikeda-knot',[param('refraction','Phase depth',5.65,6.55,5.98,'Phase shift of the returning beam.')],{zoom:{value:1.07}});
+  revise('dejong-smoke',[param('phaseShift','Phase shift',-1.45,1.45,.24,'Offset the two feedback waves.')],{twist:{min:.45,max:4.7},zoom:{value:1.12}});
+  revise('mycelial-flow',[param('weft','Cross flow',0,.76,.27,'Deflect neighboring trails across the current.')],{
+    threadDetail:{help:'Resolve finer strands at export size. Lower to reduce render cost.'},
+    zoom:{help:'Magnify the full-frame flow. The lowest setting still fills the canvas.'}
+  });
+  for(const id of ['mandelbrot-coast','siphonophore','burning-ship'])entries.find(g=>g.id===id).retired=true;
   globalThis.registerEntropyGenerators(entries);
 })();
 
@@ -1367,7 +1604,12 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
           const n=Number(values?.[p.key] ?? p.value);
           return Number.isFinite(n) ? Math.min(p.max,Math.max(p.min,n)) : p.value;
         });
-        paint(ctx,W,H,rng,colors,...options);
+        // Legacy saved drawings lack framing and retain their original coordinates.
+        if(values?.framing!==undefined){
+          const k=values.framing;
+          ctx.scale(k*W/720,k*H/720);
+        }
+        paint(ctx,W,H,rng,colors,...options,values?.framing);
       } finally {ctx.restore();}
     }});
   };
@@ -1449,12 +1691,20 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   });
   register('harmonograph-damped','Harmonograph',G,'Superimposed damped oscillations trace a curve.',[
     p('ratio','Frequency ratio',1.2,4,2.013,'Ratio between the oscillation frequencies of the two axes.',.001),p('damping','Damping',0.002,0.034,.009,'Exponential decay of the amplitude.',.001)
-  ],(c,w,h,r,col,f,d)=>{
-    const a=r()*TAU,b=r()*TAU; c.lineWidth=.9;
+  ],(c,w,h,r,col,f,d,framing)=>{
+    const a=r()*TAU,b=r()*TAU; c.lineWidth=framing ? 1.05 : .9;
+    const point=t=>{
+      const e=exp(-d*t);
+      return [(sin(t+a)*.76+sin(1.015*t+b)*.24)*320*e,(sin(f*t+b)*.79+sin((f+.027)*t+a)*.21)*310*e];
+    };
+    if(framing){
+      const samples=Array.from({length:2001},(_,i)=>point(i*.1));
+      const xs=samples.map(p=>p[0]),ys=samples.map(p=>p[1]);
+      ctxFit(c,Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys));
+    }
     for(let j=0;j<80;j++){
-      c.strokeStyle=col[1+floor(j/20)];c.globalAlpha=.75;
-      polyline(c,180,u=>{const t=(j+u)*2.5,e=exp(-d*t);
-        return [(sin(t+a)*.76+sin(1.015*t+b)*.24)*320*e,(sin(f*t+b)*.79+sin((f+.027)*t+a)*.21)*310*e];});
+      c.strokeStyle=col[framing?2+floor(j*3/80):1+floor(j/20)];c.globalAlpha=framing ? .88 : .75;
+      polyline(c,180,u=>point((j+u)*2.5));
     }
   });
   register('packing-discs','Disc Colony',S,'Random sampling packs discs until their edges touch.',[
@@ -1486,17 +1736,30 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     }
     split(-w/2,-h/2,w,h,level);
   });
+  function ctxFit(c,left,right,top,base){
+    c.scale(700/(right-left),700/(base-top));
+    c.translate(-(left+right)/2,-(top+base)/2);
+  }
   register('branch-crown','Branching Canopy',N,'A tree of recursively splitting, tapering branches.',[
     p('depth','Branch levels',4,12,10,'Branching depth from the trunk.'),p('angle','Branch angle',.2,1.1,.56,'Angle between lateral branches in radians.',.01)
-  ],(c,w,h,r,col,depth,angle)=>{
+  ],(c,w,h,r,col,depth,angle,framing)=>{
+    const branches=[];
     function branch(x,y,a,len,d){
       const X=x+cos(a)*len,Y=y+sin(a)*len;
-      c.strokeStyle=col[d>depth*.65?1:d>depth*.4?2:d>2?3:4];c.lineWidth=Math.max(.7,12*(d/depth)**2);
-      segment(c,x,y,X,Y);if(d<=1)return;
+      branches.push([x,y,X,Y,d]);if(d<=1)return;
       branch(X,Y,a-angle*(.65+r()*.75),len*(.66+r()*.12),d-1);
       branch(X,Y,a+angle*(.65+r()*.75),len*(.68+r()*.12),d-1);
     }
     branch(0,306,-Math.PI/2+(r()-.5)*.11,150,depth);
+    if(framing){
+      const xs=branches.map(b=>b[2]),ys=branches.map(b=>b[3]);
+      const left=Math.min(0,...xs),right=Math.max(0,...xs),top=Math.min(...ys),base=Math.max(306,...ys);
+      ctxFit(c,left,right,top,base);
+    }
+    for(const [x,y,X,Y,d] of branches){
+      c.strokeStyle=col[d>depth*.65?1:d>depth*.4?2:d>2?3:4];c.lineWidth=Math.max(framing?1.12:.7,12*(d/depth)**2);
+      segment(c,x,y,X,Y);
+    }
   });
   register('dragon-fold','Dragon Fold',G,'A paper-folding sequence directs a path of right-angle turns.',[
     p('order','Folds',5,15,12,'Number of dragon curve iterations.'),p('width','Line width',.15,1.1,.67,'Line width relative to the step length.',.01)
@@ -1542,11 +1805,11 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   });
   register('clifford-cloud','Clifford Cloud',K,'Repeated iterations of a two-dimensional sine map concentrate into a point cloud.',[
     p('samples','Points',3000,120000,56000,'Number of samples drawn after the initial transient.',1000),p('curl','Curvature',1.25,1.73,1.54,'Horizontal feedback frequency.',.01)
-  ],(c,w,h,r,col,n,k)=>{
+  ],(c,w,h,r,col,n,k,framing)=>{
     let x=.2,y=.1;const a=-k,b=1.6+r()*.08,v=.99+r()*.05,phase=r()*TAU;c.rotate(.10*sin(phase));
-    c.globalAlpha=.27;
+    c.globalAlpha=framing ? .6 : .27;
     for(let i=0;i<n+90;i++){const X=sin(a*y)+v*cos(a*x),Y=sin(b*x)+.7*cos(b*y);x=X;y=Y;if(i<90)continue;
-      c.fillStyle=col[1+Math.min(3,floor(abs(x+y)*1.6))];c.fillRect(x*143,y*159,1.35,1.35);}
+      c.fillStyle=col[framing?2+Math.min(2,floor(abs(x+y)*1.4)):1+Math.min(3,floor(abs(x+y)*1.6))];c.fillRect(x*143,y*159,1.35,1.35);}
   });
   register('lorenz-ribbon','Lorenz Wings',K,'Planar projection of a trajectory from a system of three differential equations.',[
     p('rho','Rayleigh parameter',21,36,28,'Coefficient representing the vertical temperature difference.',.1),p('time','Path length',1500,17000,7300,'Number of integrated time steps.',100)
@@ -1605,9 +1868,9 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   });
   register('contour-mesh','Terrain Mesh',N,'An axonometric grid traces a harmonic height field.',[
     p('grid','Grid resolution',9,89,48,'Sampling resolution along both grid axes.'),distanceParam('relief','Relief',10,170,91,'Vertical exaggeration of the surface.')
-  ],(c,w,h,r,col,n,height)=>{
-    const a=r()*TAU,b=r()*TAU,scale=Math.min(w/1040,h/720);
-    function P(x,y){const z=height*(.45*cos(x*3.1+a)*sin(y*4.2+b)+.58*sin(x*2.1-y*2.6+a)+.2*cos(x*7+y*5+b));return [(x-y)*215*scale,(x+y)*91*scale-z];}
+  ],(c,w,h,r,col,n,height,framing)=>{
+    const a=r()*TAU,b=r()*TAU,scale=framing?1:Math.min(w/1040,h/720);
+    function P(x,y){const z=height*(.45*cos(x*3.1+a)*sin(y*4.2+b)+.58*sin(x*2.1-y*2.6+a)+.2*cos(x*7+y*5+b));return [(x-y)*(framing?174:215)*scale,(x+y)*(framing?144:91)*scale-z];}
     c.lineWidth=.95;
     for(let j=0;j<=n;j++){const v=j/n*2-1;
       c.strokeStyle=col[2+j%3];polyline(c,n,u=>P(v,u*2-1));
@@ -1737,6 +2000,12 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
         }
       }
     });
+  for(const [id,value] of [['harmonograph-damped',1.14],['branch-crown',1.1],['contour-mesh',1.54],['clifford-cloud',1.12]]){
+    const g=entries.find(item=>item.id===id);
+    g.originalParams=g.params;
+    g.params=[...g.params,p('framing','Framing',.95,2.1,value,'Fill the canvas or crop into the composition.',.01)];
+  }
+  entries.find(g=>g.id==='braided-stream').retired=true;
   globalThis.registerEntropyGenerators(entries);
   if(typeof module!=='undefined' && module.exports) module.exports={tangentPacking};
 })();
@@ -1747,7 +2016,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
 (() => {
   'use strict';
   const VERSION = 1;
-  const RNG_VERSION = 3;
+  const RNG_VERSION = 4;
   const LEGACY_PALETTE_COUNT = 130;
   const MAX_SEED = 0xffffffff;
   const COLOR_LOCKS = Array.from({length:5}, (_,i) => 'color-'+(i+1));
@@ -1850,9 +2119,10 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       colors:stops.map(([offset,s,l])=>hslHex(30*index+offset,s,l))}))),
     ...outrunPalettes,...studioPalettes,...expandedPalettes
   ].map(entry=>Object.freeze({...entry,colors:Object.freeze(entry.colors)})));
-  function generator(id) {
+  function generator(id,version=RNG_VERSION) {
     const result = globalThis.EntropyGenerators.find(entry => entry.id === id);
     if (!result) throw new RangeError('Unknown generator.');
+    if(version<4 && result.originalParams)return {...result,params:result.originalParams};
     return result;
   }
   function object(value) {
@@ -1966,21 +2236,22 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   function create(id) {
     const initial = id ?? (globalThis.EntropyGenerators.some(g => g.id === 'silk') ? 'silk' : globalThis.EntropyGenerators[0]?.id);
     const gen = generator(initial);
-    return {version:VERSION, rngVersion:RNG_VERSION, generator:gen.id, seed:71519, palette:gen.defaultPalette ?? 'ember', params:paramsFor(gen, {}), locks:{}, sequence:0, memory:{}};
+    return {version:VERSION, rngVersion:RNG_VERSION, generator:gen.id, seed:71519, palette:gen.defaultPalette ?? 'study-aurora-arc', params:paramsFor(gen, {}), locks:{}, sequence:0, memory:{}};
   }
   function validate(raw) {
     if (!object(raw)) throw new TypeError('Invalid project file.');
     if (raw.version === 0) raw = {...raw, version:1, generator:raw.generator ?? raw.world, params:raw.params ?? raw.settings ?? {}, locks:raw.locks ?? {}};
     if (raw.version !== VERSION) throw new RangeError('Unsupported project version.');
-    if (raw.rngVersion !== undefined && ![1,2,RNG_VERSION].includes(raw.rngVersion)) throw new RangeError('Unsupported random source version.');
-    const gen = generator(raw.generator);
+    if (raw.rngVersion !== undefined && ![1,2,3,RNG_VERSION].includes(raw.rngVersion)) throw new RangeError('Unsupported random source version.');
+    const gen = generator(raw.generator,raw.rngVersion??1);
     const result = {...create(gen.id), rngVersion:raw.rngVersion??1, seed:normalizeParameter({key:'seed',type:'integer',min:0,max:MAX_SEED,step:1},raw.seed), palette:ensurePalette(raw.palette, raw.customColors), params:paramsFor(gen, raw.params, true),
       locks:locksFor(gen, raw.locks ?? {}), sequence:uint(raw.sequence ?? 0)};
     if (raw.customColors !== undefined) result.customColors = validateColors(raw.customColors);
     if (raw.colorNames !== undefined) result.colorNames = validateNames(raw.colorNames);
     const memory = raw.memory ?? {};
     if (!object(memory)) throw new TypeError('Invalid generator history list.');
-    for (const entry of globalThis.EntropyGenerators) {
+    for (const item of globalThis.EntropyGenerators) {
+      const entry = generator(item.id,result.rngVersion);
       if (entry.id === gen.id || !Object.hasOwn(memory, entry.id)) continue;
       const snapshot = memory[entry.id];
       if (!object(snapshot)) throw new TypeError('Invalid generator history entry.');
@@ -1989,7 +2260,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     return result;
   }
   function selectGenerator(state, id, useDefaultPalette=true) {
-    const target = generator(id);
+    const target = generator(id,state.rngVersion??1);
     if (id === state.generator) return state;
     const memory = {...state.memory, [state.generator]:{params:{...state.params}, locks:{...state.locks}}};
     const stored = memory[id];
@@ -2005,18 +2276,18 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       }
     }
     const next={...state,generator:id,params,locks,memory};
-    if (useDefaultPalette && !stored && target.defaultPalette && state.palette==='ember' && !state.locks.palette)
+    if (useDefaultPalette && !stored && target.defaultPalette && state.palette===(state.rngVersion>=4?'study-aurora-arc':'ember') && !state.locks.palette)
       return setPalette(next,target.defaultPalette);
     return next;
   }
   function toggleLock(state, key) {
-    if (!keysFor(generator(state.generator)).includes(key)) throw new RangeError('Unknown lock.');
+    if (!keysFor(generator(state.generator,state.rngVersion??1)).includes(key)) throw new RangeError('Unknown lock.');
     const locks = {...state.locks};
     if (locks[key]) delete locks[key]; else locks[key] = true;
     return {...state, locks};
   }
   function setParam(state, key, value) {
-    const spec = generator(state.generator).params.find(p => p.key === key);
+    const spec = generator(state.generator,state.rngVersion??1).params.find(p => p.key === key);
     if (!spec) throw new RangeError('Unknown parameter.');
     return {...state, params:{...state.params, [key]:snap(value, spec)}};
   }
@@ -2029,7 +2300,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     return setCustomColors(state,incoming);
   }
   function rng(seed, version=RNG_VERSION) {
-    if (![1,2,RNG_VERSION].includes(version)) throw new RangeError('Unsupported random source version.');
+    if (![1,2,3,RNG_VERSION].includes(version)) throw new RangeError('Unsupported random source version.');
     let count = seed >>> 0;
     return () => {
       count = (count + 0x6d2b79f5) >>> 0;
@@ -2053,8 +2324,8 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     // Older projects retain the catalog used when their batch was created.
     // An explicit choice of newer worlds opts this pool into those entries.
     const all=globalThis.EntropyGenerators, version=state.rngVersion??1;
-    const worlds=version===RNG_VERSION ? all :
-      all.filter(g=>(g.catalogVersion??1)<=version || pool?.worlds.includes(g.id));
+    const worlds=version>=4 ? all.filter(g=>!g.retired) :
+      all.filter(g=>(g.catalogVersion??1)<=version || pool?.worlds.includes(g.id)).map(g=>generator(g.id,version));
     const pinned=Object.keys(state.params).filter(key=>state.locks[key]);
     // A restricted batch starts each draw at the same artwork. Keep that
     // artwork eligible, otherwise one selected world would always be missing.
@@ -2129,12 +2400,14 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     }
     if (scope !== 'generator' && scope !== 'colors') {
       const params = {...next.params};
-      for (const spec of generator(next.generator).params) {
+      for (const spec of generator(next.generator,next.rngVersion??1).params) {
         if (next.locks[spec.key] || (!['all','variation'].includes(scope) && scope !== paramGroup(spec))) continue;
         // A triangular distribution's mode is the generator author's recommended default.
         const split = (spec.value-spec.min)/(spec.max-spec.min || 1);
         const u = random();
         const sample = u < split ? Math.sqrt(u*split) : 1-Math.sqrt((1-u)*(1-split));
+        // Keep render precision independent of random composition changes.
+        if(next.rngVersion>=4 && ['orbitDetail','threadDetail'].includes(spec.key))continue;
         const target = spec.min + sample*(spec.max-spec.min);
         params[spec.key] = snap(params[spec.key] + strength*(target-params[spec.key]), spec);
       }
@@ -2170,7 +2443,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     "cell-membranes": [["Tissue Section","cherry",{scale:2.4,warp:.79},"Large cells with wavy walls."],["Membrane Tissue","marine",{scale:4.8,warp:.17},"Small, more regularly spaced cells."]],
     "lichen-colonies": [["Colony Edge","sienna",{scale:3.1,coverage:.56},"Separate patches with thick rims."],["Mossy Bark","willow",{scale:5.7,coverage:.43},"Small, interconnected colonies."]],
     "siphonophore": [["Deep-Sea Colony","abyss",{density:8,warp:.91},"Slowly repeating, curved translucent chambers."],["Luminous Chain","neon",{density:14,warp:.35},"A denser chain of chambers with small deflections."]],
-    "silk": [["Copper Pleat","ember",{"threads":172.0,"fold":1.86,"spread":84.0},"Copper threads gather in narrow bundles."],["Water Mirror","marine",{"threads":96.0,"fold":0.76,"spread":168.0},"Broad, shallow waves in marine tones."]],
+    "silk": [["Violet Pleat","study-ultraviolet-haze",{"threads":172.0,"fold":1.86,"spread":84.0},"Violet threads gather in narrow bundles."],["Water Mirror","marine",{"threads":96.0,"fold":0.76,"spread":168.0},"Broad, shallow waves in marine tones."]],
     "guilloche-lines": [["Banknote Engraving","willow",{"petals":19.0,"layers":98.0},"A dense, fine-lined rosette in olive green."],["Five Lobes","gold",{"petals":5.0,"layers":39.0},"Five clearly defined branches of gold thread."]],
     "sunflower-disc": [["Golden Seeds","gold",{"count":2300.0,"angle":137.51},"A densely and evenly dotted golden-angle seed head."],["Spoked Seed Head","willow",{"count":940.0,"angle":138.5},"A shift from the golden angle groups seeds into spokes."]],
     "truchet-arcs": [["Blue Metro","lapis",{"tiles":17.0,"bands":3.0},"Thin arcs in small cells."],["Porcelain Path","glacier",{"tiles":6.0,"bands":8.0},"A few tiles with thick parallel arcs."]],
@@ -2197,10 +2470,10 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     "veined-marble": [["Green Onyx","marine",{"scale":3.1,"warp":1.57},"Cool mineral veins with tight twists."],["Warm Calcite","sienna",{"scale":1.55,"warp":0.71},"Wide, gently curving rock bands."]],
     "contour-islands": [["Tide Map","marine",{"scale":1.65,"density":16.0},"Tight contour lines surround broad coastal forms."],["Mountain Range","willow",{"scale":4.3,"density":7.0},"Many small peaks with widely spaced contours."]],
     "timber-rings": [["Cut Cedar","sienna",{"density":14.0,"warp":0.54},"Dense growth rings on a gently rippling section."],["Driftwood","lunar",{"density":7.0,"warp":1.48},"Strongly folded grain in silver gray."]],
-    "dune-light": [["Saharan Morning","gold",{"scale":2.05,"warp":0.56},"Broad sand ridges in warm light."],["Wind Furrows","sienna",{"scale":5.8,"warp":1.12},"Closely spaced ridges shaped by the wind."]],
+    "dune-light": [["Silk Dunes · Smooth","glacier",{"scale":2.05,"warp":0.56,"grain":0},"Broad sand ridges in warm light."],["Wind Furrows · Grain","sienna",{"scale":5.8,"warp":1.12,"grain":100},"Closely spaced ridges shaped by the wind."]],
     "folded-silk": [["Night Velvet","orchid",{"scale":1.95,"warp":1.35},"Large folds in deep purple."],["Icy Pleats","glacier",{"scale":4.15,"warp":0.75},"Dense, angular folds in silver blue."]],
     "fresnel-basin": [["Close Tuning","indigo",{"density":18.0,"distance":0.28},"Dense waves from closely spaced sources."],["Wave Meeting","reef",{"density":11.0,"distance":1.16},"Broad wave bands from distant focal points."]],
-    "chladni-plate": [["Sand Drawing","gold",{"density":4.0,"width":0.09},"Thin nodal lines at lower vibration modes."],["Blue Membrane","glacier",{"density":9.0,"width":0.24},"Higher vibration modes in wide, bright bands."]],
+    "chladni-plate": [["Interlocking petals","neon",{"density":4.0,"width":0.09,"overtone":5,"bend":0.14},"Thin nodal lines at lower vibration modes."],["Blue Membrane","glacier",{"density":9.0,"width":0.24,"overtone":2,"bend":1.03},"Higher vibration modes in wide, bright bands."]],
     "polar-lace": [["Meridian","gold",{"density":6.0,"twist":0.44},"A six-sector radial pattern with little distortion."],["Reverse Twist","orchid",{"density":14.0,"twist":-2.83},"Many lace sectors twist in the opposite direction."]],
     "metaball-lagoon": [["Oxbow","marine",{"density":5,"radius":0.24},"A few green pools flow into each other."],["Mercury Drops","lunar",{"density":12,"radius":0.12},"Many small metallic islands with sharp contours."]],
     "glass-cells": [["Amber Glass","gold",{"scale":2.0,"width":0.22},"Large amber panes with thick edges."],["Sea Mosaic","marine",{"scale":6.7,"width":0.09},"A fine lead lattice around small, cool-colored panes."]],
@@ -2265,7 +2538,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     if (state.locks.palette) return updated;
     return preset.palette==='custom' ? setCustomColors(updated,colors(preset),preset.colorNames) : setPalette(updated,preset.palette);
   }
-  const upgradeRandomCatalog=state=>state.rngVersion===RNG_VERSION?state:{...state,rngVersion:RNG_VERSION};
+  const upgradeRandomCatalog=state=>state.rngVersion===RNG_VERSION?state:validate({...state,rngVersion:RNG_VERSION});
   function serialize(state) { return JSON.stringify(validate(state), null, 2); }
   function deserialize(source) {
     if (typeof source !== 'string' || source.length > 1048576) throw new RangeError('Projects must be 1 MiB or smaller.');
@@ -2290,7 +2563,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       redo() { if(index+1<entries.length)onRatio(entries[++index].ratioChange?.after); return current(); },
     };
   }
-  globalThis.StudioModel = Object.freeze({normalizeParameter, parameterPosition, upgradeRandomCatalog, palettes, colorLocks:Object.freeze(COLOR_LOCKS), colors, setCustomColors, setColorNames, create, validate, selectGenerator, setParam, setSeed, setPalette, toggleLock, randomize, shuffledWorlds, presets, applyPreset, serialize, deserialize, history, rng, paramGroup});
+  globalThis.StudioModel = Object.freeze({generator, normalizeParameter, parameterPosition, upgradeRandomCatalog, palettes, colorLocks:Object.freeze(COLOR_LOCKS), colors, setCustomColors, setColorNames, create, validate, selectGenerator, setParam, setSeed, setPalette, toggleLock, randomize, shuffledWorlds, presets, applyPreset, serialize, deserialize, history, rng, paramGroup});
 })();
 
 </script>
@@ -2466,7 +2739,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   const fragmentSource = `#version 300 es
     precision highp float;
     precision highp int;
-    uniform vec2 size, controls;
+    uniform vec2 size, controls, plate;
     uniform vec4 transform;
     uniform float phase;
     uniform int mode;
@@ -2478,6 +2751,11 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     float field(vec2 pos) {
       float x=pos.x, y=pos.y, a=controls.x, b=controls.y, t=phase;
       if (mode == 0) {
+        if(plate.x>0.){
+          float n=a+plate.x,u=2.*x+.7*cos(t)+plate.y*sin(2.*y+t),v=2.*y+.7*sin(t)+plate.y*cos(2.*x-t);
+          float z=sin(a*u)*sin(n*v)-(.73+.32*cos(t))*sin(n*u+t)*sin(a*v);
+          return .055+.78*exp(-abs(z)/b)+.19*abs(z);
+        }
         float u=(x+.1*cos(t))*2.0, v=(y+.1*sin(t))*2.0;
         float z=sin(a*u)*sin((a+1.)*v)-sin((a+1.)*u)*sin(a*v);
         return .1+.75*exp(-abs(z)/b)+.07*abs(z);
@@ -2552,7 +2830,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     gl.useProgram(program);
     gl.disable(gl.DITHER);
     const uniforms={};
-    for(const key of ['size','controls','transform','phase','mode','palette']){
+    for(const key of ['size','controls','plate','transform','phase','mode','palette']){
       uniforms[key]=gl.getUniformLocation(program,key);
     }
     gl.uniform1i(uniforms.palette,0);
@@ -2595,6 +2873,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       if(renderer.paletteKey!==paletteKey){uploadPalette(gl,colors);renderer.paletteKey=paletteKey;}
       const n=Number(seed)|0,angle=(hash(293,7,n)-.5)*.8;
       gl.uniform2f(uniforms.size,width,height);
+      gl.uniform2f(uniforms.plate,params.overtone??0,params.bend??0);
       gl.uniform2f(uniforms.controls,params[mode[1]],params[mode[2]]);
       gl.uniform4f(uniforms.transform,Math.cos(angle),Math.sin(angle),(hash(61,1,n)-.5)*.16,(hash(33,79,n)-.5)*.16);
       gl.uniform1f(uniforms.phase,hash(37,71,n)*2*Math.PI);
@@ -2858,7 +3137,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   const galleryKey = 'entropy.studio.gallery.v1';
   const evolutionKey = 'entropy.studio.evolution.v1';
   const model = () => globalThis.StudioModel;
-  const generator = s => globalThis.EntropyGenerators.find(g => g.id === s.generator);
+  const generator = s => model().generator(s.generator,s.rngVersion);
   const palette = s => s.palette === 'custom' ? {id:'custom',name:'Custom palette',colors:model().colors(s)} : model().palettes.find(p => p.id === s.palette);
   const clone = s => model().deserialize(model().serialize(s));
   const folded = value => value.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('en');
@@ -2903,15 +3182,15 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       .lab-heading,.lab-toolbar,.lab-buttons,.lab-headrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
       .lab-heading{justify-content:space-between;padding:18px 22px;border-bottom:1px solid #3c3b36}
       .lab-heading h2{color:#f3eee6;margin:0;font:500 24px/1.2 Georgia,serif}.lab-body{padding:18px 22px}
-      .lab-status{display:block;color:#ecd1b5;min-height:1.45em;margin:8px 0}
+      .lab-status{display:block;color:#9ce9e7;min-height:1.45em;margin:8px 0}
       .entropy-lab button,.entropy-lab input,.entropy-lab select{font:inherit;color:inherit;border:1px solid #50504a;border-radius:5px;background:#282a27;padding:7px 10px;min-height:34px}
-      .entropy-lab button{cursor:pointer}.entropy-lab button:hover,.entropy-lab button[aria-pressed=true]{border-color:#e1a674}.entropy-lab :focus-visible{outline:2px solid #ffc89b;outline-offset:2px}
-      .entropy-lab button:disabled{opacity:.48;cursor:default}.entropy-lab .lab-primary{background:#e5ad82;color:#211a15;border-color:#e5ad82;font-weight:650}
-      .lab-field{display:inline-flex;flex-direction:column;gap:3px;color:#c5c6bc;font-size:12px}.lab-toolbar{align-items:flex-end}.lab-field input[type=range]{width:124px;padding:0;accent-color:#e2af85}
-      .lab-field input[type=checkbox]{align-self:flex-start;accent-color:#e2af85}
+      .entropy-lab button{cursor:pointer}.entropy-lab button:hover,.entropy-lab button[aria-pressed=true]{border-color:#60e5d1}.entropy-lab :focus-visible{outline:2px solid #9ce9e7;outline-offset:2px}
+      .entropy-lab button:disabled{opacity:.48;cursor:default}.entropy-lab .lab-primary{background:#60e5d1;color:#211a15;border-color:#60e5d1;font-weight:650}
+      .lab-field{display:inline-flex;flex-direction:column;gap:3px;color:#c5c6bc;font-size:12px}.lab-toolbar{align-items:flex-end}.lab-field input[type=range]{width:124px;padding:0;accent-color:#60e5d1}
+      .lab-field input[type=checkbox]{align-self:flex-start;accent-color:#60e5d1}
       .lab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(205px,100%),1fr));gap:12px;margin:12px 0}
       .lab-card{position:relative;min-width:0;background:#20221f;border:1px solid #3e403a;border-radius:7px;overflow:hidden;padding-bottom:10px}
-      .lab-card.lab-selected{border-color:#efb98f}.lab-card canvas,.lab-card>img,.lab-preview{display:block;width:100%;height:auto;background:#111412;aspect-ratio:16/9}
+      .lab-card.lab-selected{border-color:#9ce9e7}.lab-card canvas,.lab-card>img,.lab-preview{display:block;width:100%;height:auto;background:#111412;aspect-ratio:16/9}
       .lab-card .lab-buttons,.lab-headrow{padding:8px 10px 0}.lab-headrow{justify-content:space-between;gap:4px}.lab-headrow strong{overflow-wrap:anywhere}.lab-caption{color:#b7b9af;font-size:12px;margin:4px 10px}
       .lab-tags{display:flex;gap:5px;flex-wrap:wrap;margin:6px 10px 0}.lab-tag{border:1px solid #52564d;border-radius:999px;padding:2px 7px;color:#ddd5ca;font-size:11px}
       .lab-tag-edit{display:flex;align-items:flex-end;gap:5px;padding:7px 10px 0}.lab-tag-edit .lab-field{flex:1}.lab-tag-edit input{width:100%;min-width:0}
@@ -2969,7 +3248,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
         painted?.(canvas);
       }
       catch (err) {
-        ctx.fillStyle = '#d7c7b5';
+        ctx.fillStyle = '#9ce9e7';
         ctx.fillText('Preview error',10,24);
         canvas.title = String(err);
         painted?.(null);
@@ -4032,9 +4311,9 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     const s=el('style');s.id='studio-graph-style';
     s.textContent=`
     .studio-graph{color-scheme:dark;box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:16px;width:min(1240px,97vw);max-height:94dvh;overflow:auto;background:#1b1c1c;color:#f1ece5;border:1px solid #52514c;border-radius:10px;font:14px/1.4 system-ui,sans-serif}.studio-graph::backdrop{background:#090a09bd}.studio-graph *{box-sizing:border-box}
-    .g-head,.g-toolbar,.g-files{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.g-head{justify-content:space-between}.g-head h2{margin:0;font:500 24px Georgia,serif}.studio-graph button,.studio-graph input,.studio-graph select{font:inherit;background:#282a29;color:inherit;padding:5px 8px;border:1px solid #51514b;border-radius:4px;min-height:32px}.studio-graph button{cursor:pointer}.studio-graph :focus-visible{outline:2px solid #ffbc89}
-    .g-main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(255px,.7fr);gap:12px}.g-scroll{overflow:auto;min-width:0;height:380px;border:1px solid #454642;border-radius:5px;background-color:#141616;background-image:radial-gradient(#393b36 1px,transparent 1px);background-size:16px 16px}.g-board{position:relative}.g-board svg{position:absolute;inset:0;pointer-events:none}.studio-graph .g-node{position:absolute;width:154px;height:60px;text-align:left;background:#272b29;padding:7px 12px;touch-action:none;user-select:none;display:flex;flex-direction:column;justify-content:center;gap:3px}.g-node small{color:#babbb3;font:11px monospace;letter-spacing:.02em}.studio-graph .g-node[aria-pressed=true]{border-color:#f1af7a;background:#3a312a}
-    .g-socket{position:absolute;left:-4px;width:7px;height:7px;border-radius:50%;background:#dfa87d}.g-socket.out{left:auto;right:-4px}.g-socket.mask{background:#a7c7b1}.g-preview{border:1px solid #454642;border-radius:5px;background:repeating-conic-gradient(#282928 0 25%,#202120 0 50%) 0 0/14px 14px;min-width:0;align-self:start}.g-preview canvas{width:100%;height:auto;display:block}.g-settings{padding:10px 0}.g-settings h3{margin:6px 0}.g-settings label,.g-toolbar label{display:inline-flex;flex-direction:column;gap:3px;font-size:12px;color:#c6c6bd;margin:0 7px 6px 0}.g-settings input[type=number]{width:100px}.g-settings p{margin:6px 0}.g-error{min-height:1.4em;color:#e4b997;display:block}.g-note{font-size:12px;color:#b9bbb2}.g-files{border-top:1px solid #3a3b37;padding-top:10px;margin-bottom:0}
+    .g-head,.g-toolbar,.g-files{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.g-head{justify-content:space-between}.g-head h2{margin:0;font:500 24px Georgia,serif}.studio-graph button,.studio-graph input,.studio-graph select{font:inherit;background:#282a29;color:inherit;padding:5px 8px;border:1px solid #51514b;border-radius:4px;min-height:32px}.studio-graph button{cursor:pointer}.studio-graph :focus-visible{outline:2px solid #9ce9e7}
+    .g-main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(255px,.7fr);gap:12px}.g-scroll{overflow:auto;min-width:0;height:380px;border:1px solid #454642;border-radius:5px;background-color:#141616;background-image:radial-gradient(#393b36 1px,transparent 1px);background-size:16px 16px}.g-board{position:relative}.g-board svg{position:absolute;inset:0;pointer-events:none}.studio-graph .g-node{position:absolute;width:154px;height:60px;text-align:left;background:#272b29;padding:7px 12px;touch-action:none;user-select:none;display:flex;flex-direction:column;justify-content:center;gap:3px}.g-node small{color:#babbb3;font:11px monospace;letter-spacing:.02em}.studio-graph .g-node[aria-pressed=true]{border-color:#60e5d1;background:#233b3d}
+    .g-socket{position:absolute;left:-4px;width:7px;height:7px;border-radius:50%;background:#60e5d1}.g-socket.out{left:auto;right:-4px}.g-socket.mask{background:#a7c7b1}.g-preview{border:1px solid #454642;border-radius:5px;background:repeating-conic-gradient(#282928 0 25%,#202120 0 50%) 0 0/14px 14px;min-width:0;align-self:start}.g-preview canvas{width:100%;height:auto;display:block}.g-settings{padding:10px 0}.g-settings h3{margin:6px 0}.g-settings label,.g-toolbar label{display:inline-flex;flex-direction:column;gap:3px;font-size:12px;color:#c6c6bd;margin:0 7px 6px 0}.g-settings input[type=number]{width:100px}.g-settings p{margin:6px 0}.g-error{min-height:1.4em;color:#9ce9e7;display:block}.g-note{font-size:12px;color:#b9bbb2}.g-files{border-top:1px solid #3a3b37;padding-top:10px;margin-bottom:0}
     .g-layers{border-block:1px solid #3f413b;margin:10px 0;padding:8px 0}.g-layers summary{cursor:pointer;font-weight:650;margin-bottom:6px}.g-layer-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #353733;padding:6px 0}.g-layer-row strong{min-width:135px}.g-layer-row label{display:flex;align-items:center;gap:4px;font-size:12px}.g-layer-row input[type=number]{width:65px}.g-layer-row small{color:#c6c6bd}
     @media(max-width:820px){.g-main{grid-template-columns:minmax(0,1fr)}.g-scroll{height:240px}.g-preview{max-width:500px;width:100%}} `;
     document.head.append(s);
@@ -4162,7 +4441,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
         inspector.append(field(label,e));
       }
       if(n.type==='source') {
-        const gs=globalThis.EntropyGenerators;
+        const gs=globalThis.EntropyGenerators.filter(q=>!q.retired||q.id===n.state.generator);
         const pick=select(gs.map(q=>[q.id,q.name]),n.state.generator);
         pick.onchange=()=>change(s=>s.state=model().selectGenerator(s.state,pick.value));
         inspector.append(field('Algorithm',pick));
@@ -4170,7 +4449,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
         if(n.state.customColors)opts.push(['custom','Custom palette']);
         const pal=select(opts,n.state.palette);pal.onchange=()=>change(s=>s.state=model().setPalette(s.state,pal.value));inspector.append(field('Palette',pal));
         numeric('Seed',n.state.seed,0,4294967295,1,(s,v)=>s.state=model().setSeed(s.state,v));
-        for(const p of gs.find(g=>g.id===n.state.generator).params)numeric(p.label,n.state.params[p.key],p.min,p.max,p.step,(s,v)=>s.state=model().setParam(s.state,p.key,v));
+        for(const p of model().generator(n.state.generator,n.state.rngVersion).params)numeric(p.label,n.state.params[p.key],p.min,p.max,p.step,(s,v)=>s.state=model().setParam(s.state,p.key,v));
         inspector.append(btn('Apply source to studio',()=>{apply(model().validate(n.state));dialog.close();}));
       }
       if(n.type==='blend'){
@@ -4403,7 +4682,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
 (() => {
   'use strict';
   const M = () => globalThis.StudioModel;
-  const genFor = state => globalThis.EntropyGenerators.find(g=>g.id === state.generator);
+  const genFor = state => globalThis.StudioModel.generator(state.generator,state.rngVersion);
   const modes = ['loop','pingpong','once'];
   const curves = ['linear','smooth','in','out','hold'];
   const rounded = value => Math.round(value*1e6)/1e6;
@@ -4592,13 +4871,13 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       #animationDialog h2{margin:0;font:500 24px/1.2 Georgia,serif}
       #animationDialog .ab{padding:16px 20px;display:grid;grid-template-columns: minmax(0,1.9fr) minmax(190px,1fr);gap:18px}
       #animationDialog .ac{min-width:0} #animationDialog canvas{display:block;width:100%;height:auto;background:#111;aspect-ratio:16/9}
-      #animationDialog .at{margin:10px 0} #animationDialog input[type=range]{width:100%;accent-color:#e4ad85}
+      #animationDialog .at{margin:10px 0} #animationDialog input[type=range]{width:100%;accent-color:#60e5d1}
       #animationDialog .ay{display:flex;flex-direction:column;gap:3px;margin:9px 0;font-size:12px;color:#c1bdb7}
       #animationDialog input,#animationDialog select,#animationDialog button{font:inherit;padding:5px 8px;min-height:32px;max-width:100%;color:#eeece7;background:#272827;border:1px solid #4d4c47;border-radius:4px}
       #animationDialog button{cursor:pointer} #animationDialog button:disabled{opacity:.48;cursor:default}
-      #animationDialog .af{display:flex;gap:4px;flex-wrap:wrap} #animationDialog .af button[aria-current=true]{border-color:#e4ad85}
-      #animationDialog footer{padding:0 20px 15px} #animationDialog .an{color:#d1bead;min-height:1.4em;font-size:13px}
-      #animationDialog output{color:#d7c3b0;font-variant-numeric:tabular-nums} #animationDialog .sub{color:#b7b2ac;font-size:12px;margin:2px 0}
+      #animationDialog .af{display:flex;gap:4px;flex-wrap:wrap} #animationDialog .af button[aria-current=true]{border-color:#60e5d1}
+      #animationDialog footer{padding:0 20px 15px} #animationDialog .an{color:#9ce9e7;min-height:1.4em;font-size:13px}
+      #animationDialog output{color:#9ce9e7;font-variant-numeric:tabular-nums} #animationDialog .sub{color:#b7b2ac;font-size:12px;margin:2px 0}
       @media(max-width:650px){#animationDialog .ab{grid-template-columns:1fr;padding:12px;gap:4px}}
       </style>
       <div class="ah"><h2 id="anim-title">Animation studio</h2><button data-a="close">Close</button></div>
@@ -5280,13 +5559,14 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
 (() => {
   'use strict';
   const key='entropy.studio.randomPool.v1';
-  const catalog={worlds:globalThis.EntropyGenerators,palettes:StudioModel.palettes};
+  const stored={worlds:globalThis.EntropyGenerators,palettes:StudioModel.palettes};
+  const catalog={...stored,worlds:stored.worlds.filter(g=>!g.retired)};
   const kinds=Object.keys(catalog);
   const label=p=>p.worlds.length+' worlds · '+p.palettes.length+' palettes';
   function validate(pool) {
     if(!pool || !kinds.every(k=>Array.isArray(pool[k]) && pool[k].length>0 &&
-      pool[k].length<=catalog[k].length && new Set(pool[k]).size===pool[k].length &&
-      pool[k].every(id=>catalog[k].some(item=>item.id===id))))
+      pool[k].length<=stored[k].length && new Set(pool[k]).size===pool[k].length &&
+      pool[k].every(id=>stored[k].some(item=>item.id===id))))
       throw Error('Random pool has missing or invalid items. Review the selection or reset it.');
     return {worlds:[...pool.worlds],palettes:[...pool.palettes]};
   }
@@ -5298,14 +5578,22 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       const raw=localStorage.getItem(key);
       if(raw===null) return;
       const data=JSON.parse(raw);
-      local=validate(data);
+      const saved=validate(data);
+      saved.worlds=saved.worlds.filter(id=>!StudioModel.generator(id).retired);
+      local=validate(saved);
     } catch(error) {
       if(error.name==='SecurityError') temporary=true;
       else invalid=true;
     }
   }
-  function current() {
+  function current(project) {
     if(invalid) throw Error('Review or reset Random pool before randomizing.');
+    if(!local && project && project.rngVersion<4){
+      // A new draw from an old artwork uses its era's active set. Recovered
+      // batches bypass this UI helper and retain the saved catalog verbatim.
+      return {worlds:catalog.worlds.filter(g=>(g.catalogVersion??1)<=project.rngVersion).map(g=>g.id),
+        palettes:catalog.palettes.slice(0,project.rngVersion===1?130:undefined).map(p=>p.id)};
+    }
     return local;
   }
   function open(kind) {
@@ -5934,42 +6222,42 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   #entropy-export label{display:grid;gap:5px;color:#d6d4ce;font-size:13px;flex:1;min-width:0}
   #entropy-export select,#entropy-export input,#entropy-export button{box-sizing:border-box;border:1px solid #494b4d;border-radius:5px;background:#232528;color:#f1eee8;padding:8px 10px;font:inherit;width:100%;height:auto;min-width:0}
   #entropy-export button{cursor:pointer;width:auto}
-  #entropy-export button[type=submit]{font-weight:650;background:#e6a77c;color:#19130f;border-color:#e6a77c}
+  #entropy-export button[type=submit]{font-weight:650;background:#60e5d1;color:#102522;border-color:#60e5d1}
   #entropy-export .ex-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
-  #entropy-export progress{width:100%;accent-color:#e6a77c}
+  #entropy-export progress{width:100%;accent-color:#60e5d1}
   #entropy-export small{color:#bab8b4}
-  #entropy-export output{display:block;color:#dbb798;margin:10px 0;min-height:1.5em}
+  #entropy-export output{display:block;color:#9ce9e7;margin:10px 0;min-height:1.5em}
   #entropy-export [data-quality],#entropy-export .ex-check{display:flex;align-items:center;gap:8px;cursor:pointer}
-  #entropy-export input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:#e6a77c}
+  #entropy-export input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:#60e5d1}
   #entropy-export [data-estimate]{display:grid;gap:3px;margin-top:12px;padding:10px 12px;border-radius:6px;background:#272a2c;font-variant-numeric:tabular-nums}
   #entropy-export [data-samples]{min-width:0;display:grid;gap:6px}
   #entropy-export [data-strip]{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
   #entropy-export [data-strip] button{padding:2px;font:11px/1.5 system-ui;color:#cdced0}
   #entropy-export [data-strip] img{display:block;width:100%;height:44px;object-fit:contain;background:#121417}
-  #entropy-export [data-strip] button:is([aria-pressed=true],:hover,:focus-visible){border-color:#ffbe8e;color:#ffbe8e}
+  #entropy-export [data-strip] button:is([aria-pressed=true],:hover,:focus-visible){border-color:#9ce9e7;color:#9ce9e7}
   #entropy-export [data-samples]>img{width:100%;height:clamp(100px,25vh,220px);object-fit:contain;background:#121417;border-radius:6px}
   #entropy-export [data-estimate] canvas{grid-row:1/3;align-self:center;max-width:84px;max-height:68px;margin-right:6px;background:repeating-conic-gradient(#888 0 25%,#555 0 50%) 0 0/14px 14px}
   #entropy-export [data-estimate]:has(canvas:not([hidden])){grid-template-columns:auto minmax(0,1fr)}
   #entropy-export [data-estimate] strong{font-size:14px;color:#f5f2ec}
-  #entropy-export [data-estimate].ex-warning small{color:#ffbe8e}
+  #entropy-export [data-estimate].ex-warning small{color:#9ce9e7}
   #entropy-export output:empty{display:none}
   #entropy-export [data-recipes]{border-bottom:1px solid #393b3e;padding-bottom:10px;min-width:0}
-  #entropy-export summary{cursor:pointer;color:#ffbe8e;font-size:14px}
+  #entropy-export summary{cursor:pointer;color:#9ce9e7;font-size:14px}
   #entropy-export [data-controls]{display:grid;gap:8px;margin-top:10px}
   #entropy-export [data-controls] .ex-row{gap:6px;flex-wrap:wrap}
   #entropy-export [data-controls] button{font-size:13px}
   #entropy-export [data-controls] button:disabled{opacity:.5}
   #entropy-export [data-recipes] small{display:block;margin-top:8px;overflow-wrap:anywhere}
-  #entropy-export [data-saved] section{display:grid;gap:6px;border:1px solid #94664e;background:#2c2522;border-radius:7px;padding:12px}
+  #entropy-export [data-saved] section{display:grid;gap:6px;border:1px solid #3e8b88;background:#233b3d;border-radius:7px;padding:12px}
   #entropy-export [data-saved] section+section{margin-top:8px}
-  #entropy-export [data-saved] button:first-child{color:#ffbe8e;font-weight:600}
+  #entropy-export [data-saved] button:first-child{color:#9ce9e7;font-weight:600}
   #entropy-export [data-sequence],#entropy-export [data-persist]{display:grid;gap:5px}
-  #entropy-export [data-random-4k]{background:#352a24;color:#ffbe8e;border-color:#94664e}
+  #entropy-export [data-random-4k]{background:#233b3d;color:#9ce9e7;border-color:#3e8b88}
   #entropy-export [data-sequence] .ex-row{align-items:end}
   #entropy-export .ex-footer{background:#191b1d;padding-top:8px;border-top:1px solid #393b3e}
   #entropy-export [data-estimate]{margin-top:0}
   #entropy-export .ex-actions{margin-top:6px}
-  #entropy-export [data-receipt]:not([hidden]){display:block;color:#ffbe8e;margin-top:6px}
+  #entropy-export [data-receipt]:not([hidden]){display:block;color:#9ce9e7;margin-top:6px}
   #entropy-export output{margin:4px 0}
   #entropy-export fieldset{padding-bottom:10px}
   @media(min-height:560px){
@@ -6035,7 +6323,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     let controller = null, starting=false;
     // Freeze the selection for estimates, retries and every image of this batch.
     let pool,poolError;
-    try {pool=globalThis.StudioPool?.current();} catch(error){poolError=error;}
+    try {pool=globalThis.StudioPool?.current(project);} catch(error){poolError=error;}
     function activePool(random) {
       if(random && poolError) throw poolError;
       return random ? pool : undefined;
@@ -6772,9 +7060,9 @@ function createStudioPicks(options) {
   'use strict';
   const $ = id => document.getElementById(id);
   const model = globalThis.StudioModel;
-  const generators = globalThis.EntropyGenerators;
+  const generators = globalThis.EntropyGenerators.filter(g=>!g.retired);
   checkGeneratorRegistry(generators);
-  const byId = new Map(generators.map(g => [g.id,g]));
+  const byId = new Map(globalThis.EntropyGenerators.map(g => [g.id,g]));
   const el = (tag, cls, text) => {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
@@ -6862,7 +7150,7 @@ function createStudioPicks(options) {
   }
   const settingsKey='entropy.studio.view.v1';
   const ratios={'3:2':1.5,'16:9':16/9,'1:1':1,'4:5':.8,'9:16':9/16};
-  const profiles={'Quick':640,'Normal':1000,'Detailed':1600};
+  const profiles={'Quick':640,'Normal':1600,'Detailed':2400};
   let view={ratio:'16:9',quality:'Normal',gpu:true};
   try {
     const saved=JSON.parse(localStorage.getItem(settingsKey));
@@ -6871,7 +7159,7 @@ function createStudioPicks(options) {
     const quality = legacyProfiles.get(saved?.quality) ?? saved?.quality;
     if(saved && Object.hasOwn(ratios,saved.ratio) && Object.hasOwn(profiles,quality))view={ratio:saved.ratio,quality,gpu:saved.gpu!==false};
   }catch{}
-  function applyView(){const ratio=ratios[view.ratio];$('viewport').style.aspectRatio=String(ratio);$('viewport').style.maxWidth=ratio<1.3?'min(100%, '+Math.round(ratio*67)+'vh)':'100%';}
+  function applyView(){const ratio=ratios[view.ratio];$('viewport').style.setProperty('--ratio',ratio);$('viewport').style.aspectRatio=String(ratio);$('viewport').style.maxWidth=ratio<1.3?'min(100%, '+Math.round(ratio*67)+'vh)':'100%';}
   applyView();
   const previews = createStudioPreviewCache(dispatchStudioPreview);
   window.addEventListener('pagehide', () => { cancelAnimationFrame(frame); previews.clear(); });
@@ -6918,10 +7206,15 @@ function createStudioPicks(options) {
     row.append(el('strong','',label),lock(key,label)); parent.append(row);
   }
   function drawInspector() {
-    const g = byId.get(project.generator);
+    const g = model.generator(project.generator,project.rngVersion);
     const world = $('world'); world.replaceChildren(); heading(world,'Visual world','generator');
     const select = el('select'); select.setAttribute('aria-label','Visual world');
     generators.forEach(x => select.add(new Option(x.name,x.id)));
+    if(g.retired) {
+      const archived=new Option(g.name+' (archived)',g.id);
+      archived.disabled=true;
+      select.add(archived);
+    }
     select.value=g.id; select.onchange=() => apply(model.selectGenerator(project,select.value)); world.append(select);
     const box=$('palette'); box.replaceChildren(); heading(box,'Color palette','palette');
     const psel = el('select'); psel.setAttribute('aria-label','Color palette');
@@ -7003,14 +7296,15 @@ function createStudioPicks(options) {
     for(const g of visible) {
       const b=button('',()=>apply(model.selectGenerator(project,g.id)),'gen');
       b.dataset.gen=g.id;b.setAttribute('aria-pressed',String(project.generator===g.id));
-      const c=el('canvas');c.width=70;c.height=48;c.setAttribute('aria-hidden','true');
-      c.thumbProject=model.create(g.id);
+      const c=el('canvas');c.width=138;c.height=99;c.setAttribute('aria-hidden','true');
+      const swatches=['study-aurora-arc','glacier','study-malachite','indigo','study-ion-tail','abyss','study-ultraviolet-haze','marine','study-blue-hydrangea','neon'];
+      c.thumbProject=model.setPalette(model.create(g.id),swatches[generators.indexOf(g)%swatches.length]);
       const name=el('span'); name.append(el('strong','',g.name),el('small','',g.category));b.append(c,name);container.append(b);thumbnails.observe(c);
     }
     if(!visible.length)container.append(el('p','empty','No matches.'));
   }
   function presets() {
-    const items=model.presets(project.generator);
+    const items=byId.get(project.generator).retired ? [] : model.presets(project.generator);
     const container=$('presets');container.replaceChildren();
     for(const preset of items.slice(0,4)) {
       const b=button('',()=>apply(model.applyPreset(project,preset.state)),'',preset.description||preset.name);
@@ -7128,7 +7422,7 @@ function createStudioPicks(options) {
   }
   function drawRandom(scope,strength) {
     try {
-      const pool=['all','colors','generator'].includes(scope) ? StudioPool.current() : undefined;
+      const pool=['all','colors','generator'].includes(scope) ? StudioPool.current(project) : undefined;
       if(!$('skipFlat').checked) {
         commitRandom(model.randomize(project,scope,strength,undefined,pool));
         return;
@@ -7176,7 +7470,7 @@ function createStudioPicks(options) {
   $('random').onclick=()=>drawRandom($('scope').value,effectiveStrength());
   $('upgradeCatalog').onclick=()=>{
     apply(model.upgradeRandomCatalog(project));
-    notify('Expanded catalog enabled for future random draws. Undo restores the previous set.');
+    notify('Expanded catalog enabled. Undo restores the previous rendering and catalog.');
     $('random').focus();
   };
 
@@ -7306,4 +7600,4 @@ function createStudioPicks(options) {
 })();
 
 </script>
-<script type="application/json" id="studio-components">{"version":1,"components":[{"source":"src/template.html","sha256":"3ef9fc2f2d995806c6009dcf8950058f5782bc68a8e06496fbb6249c14684526","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/style.css","sha256":"ff0f6623950b2b29c83e93454a2b606fb31a2857e319c77ff96b1eceb09a1b20","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/boot.js","sha256":"2e547c9cb7e55b483ec6eda0ae2721d3d79ef5dfe904e98f228f326d4a4c1326","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/preview.js","sha256":"982b1663daea0e108ca5fc50354ed6e3fab6e12ec4f929aed22d60689353b2c4","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/fields.js","sha256":"19e526c5f57af089c7896e739e642033bb53f390aad5e1756d50ebdda1c84575","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/vectors.js","sha256":"bcb85e483144cca50a23790058059455038b74a77395b1274bde793db5e9e852","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/model.js","sha256":"6de4edd650102295f476974d8c51875812590ca6deed5adf6efb959650c43447","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/autosave.js","sha256":"7029d201f1ec7a4cc0a5141af6029e2a4b3348172e34dfb377634a8b11b98b6f","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/gpu.js","sha256":"5777a1624385132072b64f3a1f26c30bd1758cc6dd2096755060086e7581be91","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/color-math.js","sha256":"6cd4a70dfa3df01086c7253451a611de6ac6f4e804c3ee05fe7af66b47de0897","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/labs.js","sha256":"3a29db673c38dd9e489b5e4499487bb481c23079c62b86c952ba10386582327f","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/graph.js","sha256":"18ba9195579b08f46c67588b9e4c0857f7338461fee005416c2021a2fc7287a1","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/webm.js","sha256":"8b07b49c4c93497558d81a056d306d5db6d2ea2700452ed8ad22daefa0d6ba1c","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/animation.js","sha256":"0f6be19e6af09de7cc1748f3b4ec64ef181cb2c18d9eacd3aa08ca22108d534e","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/svg.js","sha256":"0f0894e9029c477f9d8206b328c5ec834dea2a26729d52a64c7bf1d421cd01ca","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/monitor.js","sha256":"1e9c480fa1dc7ec189373927b4d38019cc71002b9e511317bf4774667836d10c","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/batch-cache.js","sha256":"ae52d3a65477c59536801eb8c3ad47075a76a6d0b6bdd578ff8184d3279cd497","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/random-pool.js","sha256":"bf5f62030458148be6b9f87274e8d7a628b0637a73173bc179401c13a0a5daf2","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/export-recipes.js","sha256":"66973c9bffb15e29917c8694a2ef5f1dc75294fda3462f357de5b73e42406b03","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/export.js","sha256":"fbd120aedfb673cef2a6658d825cbdc81408e3a002eca1ec77df1d5f86d153ed","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/quick-picks.js","sha256":"d4d4ebdcea17f39e5235287fb3ceea377fbae2c0d873099b1f60d735d00c15ec","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/ui.js","sha256":"d64e4a66b51ffbee83dee5772c50d12ef74aab8c1492f768091de9ada855a31e","origin":"ENTROPY STUDIO","license":"NOASSERTION"}]}</script></body></html>
+<script type="application/json" id="studio-components">{"version":1,"components":[{"source":"src/template.html","sha256":"0778e799e510eb47c679f513c6ad553342dc82a34c0041d44589e33ffc5201bc","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/style.css","sha256":"c52fbf13b460fd484fa5d910b6e6f13cde35b700febdfcc2662c34238540a670","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/boot.js","sha256":"2e547c9cb7e55b483ec6eda0ae2721d3d79ef5dfe904e98f228f326d4a4c1326","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/preview.js","sha256":"982b1663daea0e108ca5fc50354ed6e3fab6e12ec4f929aed22d60689353b2c4","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/fields.js","sha256":"a76e1251598d173238e3323f7515e1df50d39338bf4f62f3b72452f285a39448","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/vectors.js","sha256":"c99d5e93f6e70cc895a304838096d0caf5f160294ff05b413cc3d5acbe1ba19c","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/model.js","sha256":"3b5911ff39600ce806dcdc80d49b40d65e4775ef7fc3906e558242d74f17702f","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/autosave.js","sha256":"7029d201f1ec7a4cc0a5141af6029e2a4b3348172e34dfb377634a8b11b98b6f","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/gpu.js","sha256":"6c5234fcf46b7848375a6f3232dcfeb01b5d71fb6bcb0c17b16915d7dcee7ed4","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/color-math.js","sha256":"6cd4a70dfa3df01086c7253451a611de6ac6f4e804c3ee05fe7af66b47de0897","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/labs.js","sha256":"21e8465948e67e77b8340c64642c93fa2ae1a3ef68dda8d55b3ce7a9f377524b","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/graph.js","sha256":"332620c6770068ecb59c956a43ab4737dec206b3bd874bb75b14377c89f312f6","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/webm.js","sha256":"8b07b49c4c93497558d81a056d306d5db6d2ea2700452ed8ad22daefa0d6ba1c","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/animation.js","sha256":"a71b57609fd61e41c97313980a6f54e3c1e2a683ca82e3ca061c83fc98e08567","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/svg.js","sha256":"0f0894e9029c477f9d8206b328c5ec834dea2a26729d52a64c7bf1d421cd01ca","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/monitor.js","sha256":"1e9c480fa1dc7ec189373927b4d38019cc71002b9e511317bf4774667836d10c","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/batch-cache.js","sha256":"ae52d3a65477c59536801eb8c3ad47075a76a6d0b6bdd578ff8184d3279cd497","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/random-pool.js","sha256":"3d34a811396b7ffb109f9c9441b247451e9d832a83c093d71fe0380152901b29","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/export-recipes.js","sha256":"66973c9bffb15e29917c8694a2ef5f1dc75294fda3462f357de5b73e42406b03","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/export.js","sha256":"1fc942480629f27aae286b4f5572c36dda52d248ef3f225cfb79a1c273d086d1","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/quick-picks.js","sha256":"d4d4ebdcea17f39e5235287fb3ceea377fbae2c0d873099b1f60d735d00c15ec","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/ui.js","sha256":"8b9a6497557df5dee514ee1041b1d3f889dd1694ce636c82614942e80a17bb4f","origin":"ENTROPY STUDIO","license":"NOASSERTION"}]}</script></body></html>

@@ -1,5 +1,13 @@
 # Változások
 
+## 2026. december 26. · v68
+
+- A főoldali vászon az ablak magasságához igazodik. Türkiz kiemelés és tízféle paletta a generátorok bélyegképeihez, új munkánál Aurora Arc. A méretfelirat helye az első kép előtt foglalt, így az első visszavonás is azonos méretű képet állít helyre.
+- A Tree Rings sima évgyűrűket, a Gabor Weave folytonos, hajlítható hullámmagokat kapott. A Quasicrystal élessége állítható. A Resonant Plate két új paramétere CPU-n és WebGL2-ben is elérhető. A Spiral Galaxy galaktikus porral és csillagokkal bővült. A Dune Light sima és erősen szemcsés presetet is kapott.
+- Négy reakciómodell nagyobb ráccsal és sima felülettel, két kristálymodell állítható éllel. A Hénon Fold 48 vetületből épül, az Ikeda Knot eltérő fázisú nyalábokat használ. A De Jong Smoke torziója 0,45–4,70, rövid ciklusok szűrésével.
+- A Mycelium Flow teljes képre vetíti a pályákat. A Harmonograph, Branching Canopy, Terrain Mesh és Clifford Cloud képkivágása állítható. A véletlenítés nem rontja le a beállított pálya- és fonalrészletességet.
+- A v4 katalógusban 75 világ és 225 preset aktív. A négy kivezetett generátor a mentett projektekben, illetve a régi kötegek helyreállításakor továbbra is használható.
+
 2026. december 26. A Full random export új Shuffle worlds before repeating kapcsolója egy körben egyszer használ minden elérhető világot. A beállítás receptekben menthető. A becsléshez elkészült képek most nagyíthatók. Javítva az első kattintás elvesztése egy számmező elhagyásakor.
 
 2026. december 26. Új világok három-három presettel — Ringed Giant, Aurora Fjord, Kicked Rotor, Vortex Hologram, Scallop Brocade, Prism Steps, Cathedral Glass és Tidal Press. A régi sorsolások megmaradnak. Az új katalógus kézzel is bekapcsolható.

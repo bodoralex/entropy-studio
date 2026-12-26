@@ -66,7 +66,7 @@ with sync_playwright() as pw:
         """)
         page.reload()
         expect(page.locator('#artName')).to_have_text('Brusselator')
-        for world, preset, palette in [('Burning Ship','Signal Masts','glacier'), ('Newton Basins','Ember Archipelago','ember'), ('Apollonian Medallion','Glacial Seals','glacier')]:
+        for world, preset, palette in [('Newton Basins','Ember Archipelago','ember'), ('Apollonian Medallion','Glacial Seals','glacier')]:
             page.locator('#browsePresets').press('Enter')
             dialog.get_by_role('searchbox').fill(preset)
             expect(dialog.get_by_role('status')).to_have_text('1 preset')

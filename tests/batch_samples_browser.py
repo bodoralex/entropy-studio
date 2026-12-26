@@ -29,7 +29,7 @@ with sync_playwright() as pw:
         field('shuffleWorlds').check()
         field('batchSeed').fill('258705')
         ready()
-        expect(dialog.locator('[data-estimate]')).to_contain_text('79 worlds planned')
+        expect(dialog.locator('[data-estimate]')).to_contain_text('75 worlds planned')
         expect(dialog.locator('[data-samples]')).to_contain_text('Scaled samples')
         assert thumbs.all_text_contents()==['#1','#21','#41','#60','#80','#100']
         thumbs.last.press('Enter')

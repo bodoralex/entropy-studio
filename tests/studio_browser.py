@@ -131,7 +131,7 @@ with sync_playwright() as pw:
         page.locator('#file').set_input_files({'name':'mentett.entropy','mimeType':'application/json','buffer':json.dumps(raw).encode()})
         page.wait_for_function("document.getElementById('artName').textContent==='Silk Stream'")
         ids=page.locator('button.gen').count()
-        assert ids==page.evaluate('new Set(EntropyGenerators.map(g=>g.id)).size') and ids>=68
+        assert ids==page.evaluate('new Set(EntropyGenerators.filter(g=>!g.retired).map(g=>g.id)).size') and ids>=68
         page.locator('#browsePresets').press('Enter')
         preset_browser = page.get_by_role('dialog', name='Preset browser')
         search = preset_browser.get_by_role('searchbox', name='Search presets')

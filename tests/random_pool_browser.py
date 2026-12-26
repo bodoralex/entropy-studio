@@ -39,7 +39,7 @@ with sync_playwright() as pw:
     page.get_by_label('Color palette lock').click()
     page.locator('#random').click()
     expect(page.locator('#world select')).to_have_value('silk')
-    expect(palette).to_have_value('ember')
+    expect(palette).to_have_value('study-aurora-arc')
     page.get_by_label('Visual world lock').click()
     page.get_by_label('Color palette lock').click()
     page.get_by_role('button',name='Randomize unlocked palette colors').click()
