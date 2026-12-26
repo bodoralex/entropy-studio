@@ -1,5 +1,7 @@
 # Változások
 
+2026. december 26. v69. A véletlen képsorozatok méretbecslése figyelembe veszi a teljes sorozat összetételét. A műhely jelzi, ha a hat előnézetnél több képet mért. A tényleges export képei és sorrendje változatlanok.
+
 ## 2026. december 26. · v68
 
 - A főoldali vászon az ablak magasságához igazodik. Türkiz kiemelés és tízféle paletta a generátorok bélyegképeihez, új munkánál Aurora Arc. A méretfelirat helye az első kép előtt foglalt, így az első visszavonás is azonos méretű képet állít helyre.

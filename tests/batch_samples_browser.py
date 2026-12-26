@@ -31,6 +31,11 @@ with sync_playwright() as pw:
         ready()
         expect(dialog.locator('[data-estimate]')).to_contain_text('75 worlds planned')
         expect(dialog.locator('[data-samples]')).to_contain_text('Scaled samples')
+        expect(dialog.locator('[data-estimate]')).to_contain_text('Size based on 12 images')
+        # The same seeded full-size 100-image archive was measured and decoded in Chromium 158.
+        expected = 630747248
+        estimated = int(dialog.locator('[data-estimate]').get_attribute('data-bytes'))
+        assert abs(estimated-expected)/expected<.25,(estimated,expected)
         assert thumbs.all_text_contents()==['#1','#21','#41','#60','#80','#100']
         thumbs.last.press('Enter')
         expect(large).to_be_visible()

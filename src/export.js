@@ -388,9 +388,47 @@
     return Array.from({length:n},(_,i)=>Math.round(i*(count-1)/Math.max(1,n-1)));
   }
 
-  function estimateSizes(job,images,sizes,scaled) {
+  // Keep the six public sample positions stable. A shuffled series can put
+  // mostly sparse line art in those slots even when most files are dense fields.
+  function estimatePlan(job){
+    const visible=sampleIndices(job.count),indices=[...visible];
+    const equal={visible,indices};
+    if(!job.randomBatch || job.count<=visible.length || job.project.locks.generator)return equal;
+    const groups=[[],[]],worlds=new Set();
+    for(let i=0;i<job.count;i++){
+      const id=job.worldOrder?.[i]??plannedImage(job,i).project.generator;
+      worlds.add(id);
+      groups[Number(Boolean(globalThis.StudioModel.generator(id).supportsSVG))].push(i);
+    }
+    if(worlds.size===1)return equal;
+    // At most eight extra encodes at the preview resolution. Choose evenly
+    // spaced unsampled positions within each family, then weight by population.
+    const extra=groups.map(group=>{
+      const remaining=group.filter(i=>!visible.includes(i));
+      const seen=group.length-remaining.length;
+      const target=Math.max(2,Math.round(12*group.length/job.count));
+      const needed=Math.max(0,Math.min(remaining.length,target-seen));
+      return {remaining,needed};
+    });
+    const slots=8;
+    while(extra[0].needed+extra[1].needed>slots){
+      extra[extra[0].needed>extra[1].needed?0:1].needed--;
+    }
+    for(const {remaining,needed} of extra){
+      for(let j=0;j<needed;j++)indices.push(remaining[Math.floor((j+.5)*remaining.length/needed)]);
+    }
+    const weights=new Map();
+    for(const group of groups){
+      const samples=group.filter(i=>indices.includes(i));
+      for(const i of samples)weights.set(i,group.length/samples.length);
+    }
+    return {visible,indices,weights:indices.map(i=>weights.get(i))};
+  }
+
+  function estimateSizes(job,images,sizes,scaled,weights) {
     const {count,randomBatch}=job;
-    const mean=sizes.reduce((a,b)=>a+b,0)/sizes.length;
+    const mean=weights ? sizes.reduce((sum,size,i)=>sum+size*weights[i],0)/count :
+      sizes.reduce((a,b)=>a+b,0)/sizes.length;
     const weight=count/sizes.length;
     let overhead=0;
     if (count>1) {
@@ -417,7 +455,8 @@
       const budget=worker ? (count===1 ? 3840*2160 : 1024*1024) : 360000;
       const scale=extension==='svg' ? 1 : Math.min(1,Math.sqrt(budget/(width*height)),4096/Math.max(width,height));
       const w=Math.max(1,Math.round(width*scale)), h=Math.max(1,Math.round(height*scale));
-      for (const index of sampleIndices(count)) {
+      const plan=estimatePlan(job);
+      for (const index of plan.indices) {
         signal.throwIfAborted();
         const image=plannedImage(job,index);
         images.push(image);
@@ -425,7 +464,7 @@
         const measure=async (sw,sh)=>{
           const blob=await renderImage(worker,image.project,sw,sh,formats[extension],transparent,signal,()=>{},quality,job.frame);
           signal.throwIfAborted();
-          if(job.randomBatch && sw===w && sh===h) sample=blob;
+          if(job.randomBatch && plan.visible.includes(index) && sw===w && sh===h) sample=blob;
           if(index===0 && transparent && extension==='png' && sw===w && sh===h) previewAlpha(blob,w,h);
           return blob.size;
         };
@@ -440,7 +479,7 @@
         sizes.push(size);
         if(sample)previewSample({blob:sample,index,project:image.project,size,scaled:scale<1});
       }
-      return estimateSizes(job,images,sizes,scale<1);
+      return {...estimateSizes(job,images,sizes,scale<1,plan.weights),measured:sizes.length};
     } finally {worker?.terminate();}
   }
 
@@ -848,6 +887,7 @@
           if (job.quality!==undefined) notes.push(Math.round(job.quality*100)+'% quality');
           if (job.count>1) notes.push('~'+bytes(mean)+' per image');
           if (scaled) notes.push('Scaled samples');
+          if (result.measured>6) notes.push('Size based on '+result.measured+' images');
           if (job.randomBatch) notes.push('Full random sizes may vary widely');
           notes.push(route);
           if (risk) notes.push('May exceed the limit. Reduce size or count.');
@@ -1134,5 +1174,5 @@
   }
   globalThis.StudioExportTools = Object.freeze({Zip, getWorker, renderImage, checkSize});
   globalThis.openStudioExport = openStudioExport;
-  if (typeof module !== 'undefined' && module.exports) module.exports={Zip,checkSize,frameRect,streamRasterPNG,fileStem,plannedImage,sampleIndices,estimateSizes,manifestText};
+  if (typeof module !== 'undefined' && module.exports) module.exports={Zip,checkSize,frameRect,streamRasterPNG,fileStem,plannedImage,sampleIndices,estimatePlan,estimateSizes,manifestText};
 })();

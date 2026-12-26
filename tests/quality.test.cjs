@@ -59,3 +59,48 @@ test('De Jong torsion endpoints and seeded full random draws produce dispersed o
     assert.ok(lit>300,'Sparse orbit at seed '+state.seed+' with '+lit+' lit pixels');
   }
 });
+
+const {estimatePlan,estimateSizes,plannedImage,sampleIndices}=require('../src/export.js');
+test('mixed batch size accounts for both populations without altering visible previews or the sequence',()=>{
+  const project=M.create('silk'),batchSeed=258705,count=100;
+  const job={project,count,randomBatch:true,batchSeed,extension:'png',template:'{index}-{generator}',
+    worldOrder:M.shuffledWorlds(project,undefined,batchSeed,count)};
+  const original=JSON.stringify(job),plan=estimatePlan(job);
+  assert.deepEqual(plan.visible,[0,20,40,59,79,99]);
+  assert.deepEqual(plan.indices.slice(0,6),plan.visible);
+  assert.deepEqual(estimatePlan(job),plan);
+  const vectors=job.worldOrder.filter(id=>M.generator(id).supportsSVG).length;
+  assert.equal(vectors,32);
+  assert.equal(plan.visible.filter(i=>M.generator(job.worldOrder[i]).supportsSVG).length,4);
+  const images=plan.indices.map(i=>plannedImage(job,i));
+  const sizes=images.map(img=>M.generator(img.project.generator).supportsSVG?1000:4000);
+  assert.equal(estimateSizes(job,images,sizes,true,plan.weights).mean,(vectors*1000+(count-vectors)*4000)/count);
+  assert.equal(JSON.stringify(job),original);
+});
+
+test('one rare world is sampled even if every preview comes from the same rendering family',()=>{
+  const project=M.create('silk');
+  for(const count of [7,11,12,25,100,1000]){
+    const worldOrder=Array(count).fill('silk');
+    const visible=sampleIndices(count);
+    const rare=worldOrder.findIndex((_,i)=>!visible.includes(i));
+    worldOrder[rare]='dune-light';
+    const job={project,randomBatch:true,count,worldOrder};
+    const plan=estimatePlan(job);
+    assert.ok(plan.indices.includes(rare));
+    assert.equal(plan.weights[plan.indices.indexOf(rare)],1);
+    assert.ok(plan.indices.length<=14);
+    assert.equal(new Set(plan.indices).size,plan.indices.length);
+    assert.ok(Math.abs(plan.weights.reduce((a,b)=>a+b,0)-count)<1e-8);
+    assert.deepEqual(estimatePlan({...job,randomBatch:false}).indices,visible);
+    assert.deepEqual(estimatePlan({...job,project:M.toggleLock(project,'generator')}).indices,visible);
+  }
+});
+
+test('small jobs and single-world pools keep their original sample budget',()=>{
+  const project=M.create('silk');
+  for(const count of [1,2,6,9,1000]){
+    const job={project,count,batchSeed:101,randomBatch:true,template:'{index}',extension:'png',pool:{worlds:['silk'],palettes:['abyss']}};
+    assert.deepEqual(estimatePlan(job).indices,sampleIndices(count));
+  }
+});

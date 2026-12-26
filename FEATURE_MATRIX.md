@@ -1,5 +1,7 @@
 # Funkciómátrix
 
+2026. december 26. v69. A Full random ZIP-méret becslése 6 látható és legfeljebb 8 további mérésből készül, a két renderelési mód arányával súlyozva. Az egyvilágos és kis kötegek az eredeti mintakeretet használják.
+
 2026. december 26. v68. A v4 katalógus 51 raszteres és 24 vektoros világot kínál. A korábbi 79 világ mindegyikének azonosítója használható visszaállításkor. A v1–v3 sorsolási referenciák 900 eredményt fednek le. A főoldal az elérhető magassághoz méretezi az előnézetet, a világlista és a hosszú beállítások külön görgethetők.
 
 2026. december 26. Full random esetén választható a világok ismétlés nélküli bejárása körönként. A sorozat elejétől a végéig legfeljebb hat nagyítható minta mutatja a világot, a seedet és az adott kép méretét. A nagy kimenetek mintája kicsinyített, a méret becslés.

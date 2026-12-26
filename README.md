@@ -52,7 +52,7 @@ For vector artwork, choose **PNG** and **Background → Transparent** to see a c
 
 JPEG and WebP start at **100% quality**. Check **Smaller files (90% quality)** to reduce file size for a single image or the entire batch. Maximum quality still depends on the browser encoder. Use PNG when you need lossless pixels.
 
-**Export** shows the estimated download size, including ZIP overhead, and the limit for the selected destination. Large jobs use scaled samples. **Full random** samples up to six images from the same sequence you will export. The range is approximate and highly varied scenes can fall outside it. During export, the panel shows bytes written, the projected total, the last image size, the average size and the estimated remaining image data. The final size appears when the download starts or the ZIP is saved.
+**Export** shows the estimated download size, including ZIP overhead, and the limit for the selected destination. Large jobs use scaled samples. **Full random** shows up to six previews from the actual sequence. For mixed batches, it can measure up to eight additional images and weight the results by the number of raster and vector artworks in the full plan. The extra measurements take a few seconds and leave the export order unchanged. The range is approximate and highly varied scenes can fall outside it. During export, the panel shows bytes written, the projected total, the last image size, the average size and the estimated remaining image data. The final size appears when the download starts or the ZIP is saved.
 
 ## Fine-tune an artwork
 

@@ -1,5 +1,7 @@
 # Fejlesztési backlog
 
+2026. december 26. v69. X04 becslés javítva. Vegyes világoknál a vektoros és raszteres arányt külön számoljuk. A 100 × 4K kontroll eredménye −7,0%. A szélsőséges tömöríthetőség miatti eltérés továbbra is lehetséges.
+
 2026. december 26. v68. VIZ-LEGACY elkészült. Megtörtént a 79 korábbi és 75 aktív világ képi ellenőrzése és a jelzett hibák javítása. Új világot nem vettünk fel. A felhasználó kérésére a képminőség elsőbbséget élvez a darabszámcélokkal szemben. A v68 100 × 4K próbáján a becslés 49,5%-kal kisebb volt a ZIP-nél. Az X04 pontossága külön javítandó. A következő feladat a P10 új palettáinak ellenőrzése és a D06 meglévő presetjeinek gondozása. Fizikai GPU, Safari és Firefox marad külön ellenőrzendő.
 
 2026. december 26. X08 és X10 bővítése elkészült. Keverés körönként, visszajátszható sorrend, nagyítható előnézet. A változatos világok fájlmérete eltérhet a mintavétel becslésétől. A P10 és D06 továbbra is részleges.

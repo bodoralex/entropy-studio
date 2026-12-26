@@ -6145,9 +6145,47 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     return Array.from({length:n},(_,i)=>Math.round(i*(count-1)/Math.max(1,n-1)));
   }
 
-  function estimateSizes(job,images,sizes,scaled) {
+  // Keep the six public sample positions stable. A shuffled series can put
+  // mostly sparse line art in those slots even when most files are dense fields.
+  function estimatePlan(job){
+    const visible=sampleIndices(job.count),indices=[...visible];
+    const equal={visible,indices};
+    if(!job.randomBatch || job.count<=visible.length || job.project.locks.generator)return equal;
+    const groups=[[],[]],worlds=new Set();
+    for(let i=0;i<job.count;i++){
+      const id=job.worldOrder?.[i]??plannedImage(job,i).project.generator;
+      worlds.add(id);
+      groups[Number(Boolean(globalThis.StudioModel.generator(id).supportsSVG))].push(i);
+    }
+    if(worlds.size===1)return equal;
+    // At most eight extra encodes at the preview resolution. Choose evenly
+    // spaced unsampled positions within each family, then weight by population.
+    const extra=groups.map(group=>{
+      const remaining=group.filter(i=>!visible.includes(i));
+      const seen=group.length-remaining.length;
+      const target=Math.max(2,Math.round(12*group.length/job.count));
+      const needed=Math.max(0,Math.min(remaining.length,target-seen));
+      return {remaining,needed};
+    });
+    const slots=8;
+    while(extra[0].needed+extra[1].needed>slots){
+      extra[extra[0].needed>extra[1].needed?0:1].needed--;
+    }
+    for(const {remaining,needed} of extra){
+      for(let j=0;j<needed;j++)indices.push(remaining[Math.floor((j+.5)*remaining.length/needed)]);
+    }
+    const weights=new Map();
+    for(const group of groups){
+      const samples=group.filter(i=>indices.includes(i));
+      for(const i of samples)weights.set(i,group.length/samples.length);
+    }
+    return {visible,indices,weights:indices.map(i=>weights.get(i))};
+  }
+
+  function estimateSizes(job,images,sizes,scaled,weights) {
     const {count,randomBatch}=job;
-    const mean=sizes.reduce((a,b)=>a+b,0)/sizes.length;
+    const mean=weights ? sizes.reduce((sum,size,i)=>sum+size*weights[i],0)/count :
+      sizes.reduce((a,b)=>a+b,0)/sizes.length;
     const weight=count/sizes.length;
     let overhead=0;
     if (count>1) {
@@ -6174,7 +6212,8 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       const budget=worker ? (count===1 ? 3840*2160 : 1024*1024) : 360000;
       const scale=extension==='svg' ? 1 : Math.min(1,Math.sqrt(budget/(width*height)),4096/Math.max(width,height));
       const w=Math.max(1,Math.round(width*scale)), h=Math.max(1,Math.round(height*scale));
-      for (const index of sampleIndices(count)) {
+      const plan=estimatePlan(job);
+      for (const index of plan.indices) {
         signal.throwIfAborted();
         const image=plannedImage(job,index);
         images.push(image);
@@ -6182,7 +6221,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
         const measure=async (sw,sh)=>{
           const blob=await renderImage(worker,image.project,sw,sh,formats[extension],transparent,signal,()=>{},quality,job.frame);
           signal.throwIfAborted();
-          if(job.randomBatch && sw===w && sh===h) sample=blob;
+          if(job.randomBatch && plan.visible.includes(index) && sw===w && sh===h) sample=blob;
           if(index===0 && transparent && extension==='png' && sw===w && sh===h) previewAlpha(blob,w,h);
           return blob.size;
         };
@@ -6197,7 +6236,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
         sizes.push(size);
         if(sample)previewSample({blob:sample,index,project:image.project,size,scaled:scale<1});
       }
-      return estimateSizes(job,images,sizes,scale<1);
+      return {...estimateSizes(job,images,sizes,scale<1,plan.weights),measured:sizes.length};
     } finally {worker?.terminate();}
   }
 
@@ -6605,6 +6644,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
           if (job.quality!==undefined) notes.push(Math.round(job.quality*100)+'% quality');
           if (job.count>1) notes.push('~'+bytes(mean)+' per image');
           if (scaled) notes.push('Scaled samples');
+          if (result.measured>6) notes.push('Size based on '+result.measured+' images');
           if (job.randomBatch) notes.push('Full random sizes may vary widely');
           notes.push(route);
           if (risk) notes.push('May exceed the limit. Reduce size or count.');
@@ -6891,7 +6931,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   }
   globalThis.StudioExportTools = Object.freeze({Zip, getWorker, renderImage, checkSize});
   globalThis.openStudioExport = openStudioExport;
-  if (typeof module !== 'undefined' && module.exports) module.exports={Zip,checkSize,frameRect,streamRasterPNG,fileStem,plannedImage,sampleIndices,estimateSizes,manifestText};
+  if (typeof module !== 'undefined' && module.exports) module.exports={Zip,checkSize,frameRect,streamRasterPNG,fileStem,plannedImage,sampleIndices,estimatePlan,estimateSizes,manifestText};
 })();
 
 </script>
@@ -7600,4 +7640,4 @@ function createStudioPicks(options) {
 })();
 
 </script>
-<script type="application/json" id="studio-components">{"version":1,"components":[{"source":"src/template.html","sha256":"0778e799e510eb47c679f513c6ad553342dc82a34c0041d44589e33ffc5201bc","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/style.css","sha256":"c52fbf13b460fd484fa5d910b6e6f13cde35b700febdfcc2662c34238540a670","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/boot.js","sha256":"2e547c9cb7e55b483ec6eda0ae2721d3d79ef5dfe904e98f228f326d4a4c1326","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/preview.js","sha256":"982b1663daea0e108ca5fc50354ed6e3fab6e12ec4f929aed22d60689353b2c4","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/fields.js","sha256":"a76e1251598d173238e3323f7515e1df50d39338bf4f62f3b72452f285a39448","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/vectors.js","sha256":"c99d5e93f6e70cc895a304838096d0caf5f160294ff05b413cc3d5acbe1ba19c","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/model.js","sha256":"3b5911ff39600ce806dcdc80d49b40d65e4775ef7fc3906e558242d74f17702f","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/autosave.js","sha256":"7029d201f1ec7a4cc0a5141af6029e2a4b3348172e34dfb377634a8b11b98b6f","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/gpu.js","sha256":"6c5234fcf46b7848375a6f3232dcfeb01b5d71fb6bcb0c17b16915d7dcee7ed4","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/color-math.js","sha256":"6cd4a70dfa3df01086c7253451a611de6ac6f4e804c3ee05fe7af66b47de0897","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/labs.js","sha256":"21e8465948e67e77b8340c64642c93fa2ae1a3ef68dda8d55b3ce7a9f377524b","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/graph.js","sha256":"332620c6770068ecb59c956a43ab4737dec206b3bd874bb75b14377c89f312f6","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/webm.js","sha256":"8b07b49c4c93497558d81a056d306d5db6d2ea2700452ed8ad22daefa0d6ba1c","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/animation.js","sha256":"a71b57609fd61e41c97313980a6f54e3c1e2a683ca82e3ca061c83fc98e08567","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/svg.js","sha256":"0f0894e9029c477f9d8206b328c5ec834dea2a26729d52a64c7bf1d421cd01ca","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/monitor.js","sha256":"1e9c480fa1dc7ec189373927b4d38019cc71002b9e511317bf4774667836d10c","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/batch-cache.js","sha256":"ae52d3a65477c59536801eb8c3ad47075a76a6d0b6bdd578ff8184d3279cd497","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/random-pool.js","sha256":"3d34a811396b7ffb109f9c9441b247451e9d832a83c093d71fe0380152901b29","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/export-recipes.js","sha256":"66973c9bffb15e29917c8694a2ef5f1dc75294fda3462f357de5b73e42406b03","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/export.js","sha256":"1fc942480629f27aae286b4f5572c36dda52d248ef3f225cfb79a1c273d086d1","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/quick-picks.js","sha256":"d4d4ebdcea17f39e5235287fb3ceea377fbae2c0d873099b1f60d735d00c15ec","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/ui.js","sha256":"8b9a6497557df5dee514ee1041b1d3f889dd1694ce636c82614942e80a17bb4f","origin":"ENTROPY STUDIO","license":"NOASSERTION"}]}</script></body></html>
+<script type="application/json" id="studio-components">{"version":1,"components":[{"source":"src/template.html","sha256":"0778e799e510eb47c679f513c6ad553342dc82a34c0041d44589e33ffc5201bc","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/style.css","sha256":"c52fbf13b460fd484fa5d910b6e6f13cde35b700febdfcc2662c34238540a670","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/boot.js","sha256":"2e547c9cb7e55b483ec6eda0ae2721d3d79ef5dfe904e98f228f326d4a4c1326","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/preview.js","sha256":"982b1663daea0e108ca5fc50354ed6e3fab6e12ec4f929aed22d60689353b2c4","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/fields.js","sha256":"a76e1251598d173238e3323f7515e1df50d39338bf4f62f3b72452f285a39448","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/vectors.js","sha256":"c99d5e93f6e70cc895a304838096d0caf5f160294ff05b413cc3d5acbe1ba19c","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/model.js","sha256":"3b5911ff39600ce806dcdc80d49b40d65e4775ef7fc3906e558242d74f17702f","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/autosave.js","sha256":"7029d201f1ec7a4cc0a5141af6029e2a4b3348172e34dfb377634a8b11b98b6f","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/gpu.js","sha256":"6c5234fcf46b7848375a6f3232dcfeb01b5d71fb6bcb0c17b16915d7dcee7ed4","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/color-math.js","sha256":"6cd4a70dfa3df01086c7253451a611de6ac6f4e804c3ee05fe7af66b47de0897","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/labs.js","sha256":"21e8465948e67e77b8340c64642c93fa2ae1a3ef68dda8d55b3ce7a9f377524b","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/graph.js","sha256":"332620c6770068ecb59c956a43ab4737dec206b3bd874bb75b14377c89f312f6","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/webm.js","sha256":"8b07b49c4c93497558d81a056d306d5db6d2ea2700452ed8ad22daefa0d6ba1c","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/animation.js","sha256":"a71b57609fd61e41c97313980a6f54e3c1e2a683ca82e3ca061c83fc98e08567","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/svg.js","sha256":"0f0894e9029c477f9d8206b328c5ec834dea2a26729d52a64c7bf1d421cd01ca","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/monitor.js","sha256":"1e9c480fa1dc7ec189373927b4d38019cc71002b9e511317bf4774667836d10c","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/batch-cache.js","sha256":"ae52d3a65477c59536801eb8c3ad47075a76a6d0b6bdd578ff8184d3279cd497","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/random-pool.js","sha256":"3d34a811396b7ffb109f9c9441b247451e9d832a83c093d71fe0380152901b29","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/export-recipes.js","sha256":"66973c9bffb15e29917c8694a2ef5f1dc75294fda3462f357de5b73e42406b03","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/export.js","sha256":"ab8f3daa9ac91b903c51fa93fc62597ea7a3daaef0ffe1649048c5459e5a139a","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/quick-picks.js","sha256":"d4d4ebdcea17f39e5235287fb3ceea377fbae2c0d873099b1f60d735d00c15ec","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/ui.js","sha256":"8b9a6497557df5dee514ee1041b1d3f889dd1694ce636c82614942e80a17bb4f","origin":"ENTROPY STUDIO","license":"NOASSERTION"}]}</script></body></html>

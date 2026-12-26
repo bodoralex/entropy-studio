@@ -1,5 +1,7 @@
 # Fejlesztési ütemterv
 
+2026. december 26. v69. Az X04 pontosítása elkészült. A következő feladat a P10 és D06 minőségi gondozása. A kis mintás becslés továbbra is közelítő érték.
+
 2026. december 26. v68. A képernyőhöz igazított műhely és a vizuális audit elsőbbséget kapott a katalógusbővítéssel szemben. Az aktív kínálat 75 világ, 225 preset és 160 paletta. A következő P10 és D06 munka a meglévő világokhoz illő színeket és kompozíciókat célozza. Új világhoz külön képi bírálat szükséges.
 
 2026. december 26. Az X08 körönkénti keverése és a köteg nagyítható mintái elkészültek. Az X10 helyreállítás a mentett készlettel folytatódik. Következő cél a P10, majd D06 további minőségi bővítése.
