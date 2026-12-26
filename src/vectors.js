@@ -448,6 +448,7 @@
     g.params=[...g.params,p('framing','Framing',.95,2.1,value,'Fill the canvas or crop into the composition.',.01)];
   }
   entries.find(g=>g.id==='braided-stream').retired=true;
+  Object.assign(entries.find(g=>g.id==='branch-crown'),{retired:true,retiredSince:5});
   globalThis.registerEntropyGenerators(entries);
   if(typeof module!=='undefined' && module.exports) module.exports={tangentPacking};
 })();

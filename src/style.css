@@ -12,11 +12,13 @@
 .entropy-command{width:min(480px,95vw);background:#212222;border:1px solid #554f49;border-radius:8px;color:var(--ink);padding:17px}
 .entropy-command::backdrop{background:#121314bb}.entropy-command input{width:100%;margin-bottom:8px}.command-list{display:grid;max-height:50vh;overflow:auto;gap:3px}.command-list button{text-align:left}
 .presetHead{gap:8px;flex-wrap:wrap}
+#wallpapers{color:var(--accent);margin-left:auto}
+#presetWorld{margin-left:auto}
 .preset-browser{width:min(720px,95vw)}
 .preset-browser select{width:100%}
 .preset-browser .command-list{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));align-content:start;margin:8px 0}
 .preset-browser .command-list button{display:grid;gap:4px;padding:6px;min-width:0;align-content:start}
-.preset-browser canvas{display:block;width:100%;aspect-ratio:192/85;object-fit:contain;background:#101112;border-radius:4px}
+.preset-browser canvas{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#101112;border-radius:4px}
 .preset-browser small{color:var(--soft)}
 @media(max-width:850px){nav{overflow-x:auto;gap:16px;scrollbar-width:thin}nav button{white-space:nowrap;flex-shrink:0}.offline{display:none}}
 .view-option{display:flex;align-items:center;justify-content:space-between;margin:16px 0;gap:12px}.view-option input[type=checkbox]{width:auto;margin:0}.viewport{margin-inline:auto}.entropy-command>button{margin:4px 8px 0 0}
@@ -116,3 +118,43 @@ button svg{vertical-align:-2px}header button svg{margin-left:3px}.gen:focus-visi
   #presets canvas{height:40px;margin-bottom:4px}
 }
 .caption{min-height:14px}
+
+.palette-picker{grid-template-columns:minmax(0,1fr) auto auto}
+.palette-picker button{font-size:12px;padding:7px}
+#compareColors{color:var(--accent);border-color:#40746e}
+#paletteCompare{width:min(1020px,96vw);max-width:96vw;max-height:94dvh;overflow:auto;color:var(--ink);background:#191f25;border:1px solid #48545e;border-radius:15px;padding:18px;box-shadow:0 12px 70px #0009}
+#paletteCompare::backdrop{background:#050a10cc}
+#paletteCompare h2{margin:0;font-size:21px}
+#paletteCompare p,#paletteCompare [role=status],.pc-pager span{font-size:12px;color:var(--soft);margin:5px 0 0}
+#paletteCompare button,#paletteCompare select,#paletteCompare input{font-size:13px;min-width:0}
+.pc-top,.pc-tools,.pc-output,.pc-pager,.pc-files{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pc-top{justify-content:space-between;flex-wrap:nowrap}
+.pc-tools{margin:14px 0 12px}
+.pc-tools input{flex:1 1 190px}
+.pc-tools select{flex:0 1 185px}
+.pc-tools button[aria-pressed=true],.pc-star[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:#1b3c39}
+.pc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pc-card{position:relative;min-width:0}
+#paletteCompare .pc-choose{width:100%;display:grid;padding:0;gap:0;overflow:hidden;text-align:left;background:#222b32;border-radius:9px}
+.pc-choose:hover,.pc-choose:focus-visible{border-color:var(--accent)}
+.pc-choose img{display:block;width:100%;height:clamp(110px,21vh,196px);object-fit:contain;background:#101419}
+.pc-strip{display:flex;height:6px}
+.pc-strip i{flex:1}
+.pc-choose strong{padding:10px 43px 10px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:18px}
+#paletteCompare .pc-star{position:absolute;right:5px;bottom:4px;padding:0;width:32px;height:31px;font-size:20px;line-height:1}
+.pc-pager{margin:10px 0}
+.pc-pager span,.pc-output strong{margin-right:auto}
+.pc-output strong{font-size:13px}
+.pc-footer{border-top:1px solid var(--line);padding-top:12px}
+.pc-files a{color:var(--accent);margin-top:5px;font-size:13px}
+#paletteCompare [hidden]{display:none}
+@media(max-width:720px){
+  #paletteCompare{padding:12px}.pc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .pc-tools input,.pc-tools select{flex:1 1 43%;max-width:100%}
+  #paletteCompare .pc-tools button{padding:7px}.pc-choose img{height:clamp(84px,24vw,150px)}
+  .pc-choose strong{padding-left:6px;font-size:12px}
+  .pc-top button{flex:none}
+  .pc-output{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pc-output select{width:100%}
+  .pc-output [data-export]:has(+ [hidden]){grid-column:1/-1}
+}

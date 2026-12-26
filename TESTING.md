@@ -1,5 +1,13 @@
 # Tesztelés
 
+2026. december 26. v70. A paletták kontaktlapjához állítsd az ENTROPY_COLOR_PROOF változót a cél JPEG útvonalára, majd futtasd a `python3 scripts/browser-tests.py --suite palette_sheet_browser` parancsot. A palette_compare_browser a hat bélyegképet, a csillagokat, a lakatok hatását, a megszakítást, két 4K PNG-t, a .entropy importot és a mobilnézetet ellenőrzi. A wallpapers_browser alapesetben 640 × 360 méretben ellenőrzi a 12 kompozíciót. A letölthető példacsomag ismétlése a kész HTML renderelőjével
+
+```sh
+ENTROPY_WALLPAPERS_4K=../Entropy-Wallpapers-4K.zip python3 scripts/browser-tests.py --suite wallpapers_browser
+```
+
+A v1–v4 regressziós adatok katalógusonként 300 sorsolást fednek le. A v4 eredeti palettáinak sorrendjét és a 258705 seedű 100-as keverést is ellenőrizzük.
+
 2026. december 26. v69. A `python3 scripts/estimate-audit.py ../delivery-v68/Entropy-Studio.html` a 76, 310, 71519, 53129, 0 és 4294967295 kötegseedeket használja. Az eredmény 6 × 32 kevert 384 × 216 PNG, ellenőrzött ZIP és manifest. A nagy próba az ENTROPY_RANDOM_4K=shuffle beállítással futott. A böngészős teszt védi a 6 látható képet és a 12 mért mintát a 258705-ös terven. A súlyok összege a képszám, a mért minták száma legfeljebb 14.
 
 2026. december 26. v68. A `python3 scripts/quality-audit.py ../audit` az aktív világokat 1920 × 1080 méreten a 71519-es, 640 × 360 méreten a 310-es és 53129-es seeddel vizsgálja. A `python3 scripts/quality-proof.py ../proof` a v3 és v4 alapbeállításokat ugyanazzal a palettával és seeddel veti össze, nyolc valódi 3840 × 2160 méretű mezőrészlettel, kilenc kompozícióval és három-három változattal. A Dune Light utolsó sorában a Grain értéke rendre 0, 20 és 100. Mindkét parancs a kész offline HTML-t használja. A böngésző megadható a CHROMIUM_PATH változóval. A `quality_browser` az elrendezést öt ablakméretben, a képkivágást fekvő és álló képeken vizsgálja. A `quality.test.cjs` védi a régi katalógust, a lakatokat és a De Jong pályák kiterjedését.

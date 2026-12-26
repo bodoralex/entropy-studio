@@ -1,8 +1,25 @@
 # ENTROPY STUDIO
 
-Create procedural art in a single offline HTML file. Open **[Entropy-Studio.html](Entropy-Studio.html)** in a desktop browser to explore 75 active visual worlds, 225 presets and 160 palettes. All rendering and export run locally.
+Create procedural art in a single offline HTML file. Open **[Entropy-Studio.html](Entropy-Studio.html)** in a desktop browser to explore 74 active visual worlds, 234 presets and 250 palettes. All rendering and export run locally.
 
 ![The studio showing Silk Stream, with the generator library on the left and editing controls on the right](docs/screenshots/studio.png)
+
+## Wallpapers and color sets in v70
+
+Open **Wallpapers** above the preset strip for twelve ready-to-edit compositions. Start with **Redline** for black and scarlet ribbons, **Solstice** for a northern sky, or **Nightfall** for liquid silver. Each preset has a fixed seed and its own palette. Your locks still apply. Use the default 16∶9 canvas for the framing shown below.
+
+![Twelve wallpaper presets rendered by the studio](docs/wallpapers-v70.jpg)
+
+### Try six palettes on the same artwork
+
+1. Select **Compare** beside **Color palette**, or press **Ctrl+K** and type *Compare palettes*. Six previews use your current world, seed, parameters, canvas ratio and locked colors.
+2. Use **New 90** to browse the 15 new families. Search by name or hex, filter by family, or shuffle the results. Click a preview to apply it. Undo restores the previous artwork.
+3. Star up to 12 palettes. The star count opens your shortlist. **Use in pool** lets you review it before changing the colors available to Random, RND and Full random. Stars are saved locally where browser storage is available.
+4. **Export ZIP** renders the starred palettes on the current composition without changing the open project. Choose a long edge from 1280 to 3840 pixels and PNG, JPEG or WebP. JPEG and WebP use 100% quality. Each ZIP includes a manifest and one editable artwork file per image. Large sets have separate download links. Download all parts before closing the dialog.
+
+The artwork files contain the generator settings and colors. Use the manifest for output dimensions. The node graph, animation and local shortlist stay out of these files. The full **Save project** command includes the graph and timeline. High-resolution exports need a browser with worker rendering.
+
+[View all 90 new palettes on Silk Stream and Newton Basins](docs/palettes-v70.jpg)
 
 ## What changed in v68
 
@@ -15,7 +32,7 @@ The desktop canvas adapts to the available browser height. Random, its controls 
 
 [Compare nine compositions at the same seed](docs/entropy-comparison.jpg) · [Inspect eight 4K crops](docs/entropy-detail.jpg) · [Compare random variations and grain levels](docs/entropy-variations.jpg)
 
-**Existing projects.** Open a saved artwork to keep its original renderer. Select **Use current renderers** to try the revised controls and catalog. Undo reverts the change. New draws exclude Mandelbrot Coast, Siphonophore, Burning Ship and Braided River. Existing saved artwork and interrupted batches still have their original renderers. If your pool contained only archived worlds, choose an active world or reset the pool.
+**Existing projects.** Open a saved artwork to keep its original renderer. Select **Use current renderers** to try the revised controls and catalog. Undo reverts the change. New draws exclude Mandelbrot Coast, Siphonophore, Burning Ship, Braided River and Branching Canopy. Existing saved artwork and interrupted batches still have their original renderers. If your pool contained only archived worlds, choose an active world or reset the pool.
 
 ## Create your first artwork
 
@@ -88,7 +105,7 @@ Click **Random pool** in the generator list or next to **Color palette**. Select
 
 ## Shuffle worlds and inspect a series
 
-In **Export**, set **Image count** above one and choose **Full random**. Turn on **Shuffle worlds before repeating** for even coverage. With all 75 worlds available, the first 75 images use each world once. A 100-image batch then uses 25 different worlds from the second round. The last world of one round cannot start the next unless only one world is eligible.
+In **Export**, set **Image count** above one and choose **Full random**. Turn on **Shuffle worlds before repeating** for even coverage. With all 74 worlds available, the first 74 images use each world once. A 100-image batch then uses 26 different worlds from the second round. The last world of one round cannot start the next unless only one world is eligible.
 
 - Each round includes the current world if it fits your pool and locks. A world lock keeps every image in that world. Parameter locks may narrow the selection.
 - Leave the checkbox off for independent random draws. Existing recipes use that behavior. New recipes remember your choice.
@@ -133,7 +150,7 @@ The additional six families are **After Hours**, **Geology**, **Botanical**, **S
 
 ![Thirty new palettes rendered on Burning Ship and Newton Basins](docs/palette-expansion.png)
 
-New projects draw from all 160 built-in palettes. An older project's original random catalog stays available so previously seeded batches reproduce the same results. Select **Use current renderers** to upgrade the drawing and its future random draws. Undo restores the older catalog and rendering. A manually selected Random pool can also include new worlds and colors.
+New projects draw from all 250 built-in palettes. An older project's original random catalog stays available so previously seeded batches reproduce the same results. Select **Use current renderers** to upgrade the drawing and its future random draws. Undo restores the older catalog and rendering. A manually selected Random pool can also include new worlds and colors.
 
 ## Eight new worlds
 

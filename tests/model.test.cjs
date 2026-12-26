@@ -16,7 +16,7 @@ test('all built-in defaults, recipes, and palettes can round-trip', () => {
       outputs.add(M.serialize(p.state));
       assert.deepEqual(M.deserialize(M.serialize(p.state)),p.state);
     }
-    assert.equal(outputs.size,3);
+    assert.equal(outputs.size,g.id==='silk'?4:3);
   }
   for(const p of M.palettes) assert.equal(M.colors(M.setPalette(M.create(),p.id)).length,5);
 });
@@ -176,8 +176,8 @@ test('versioned model random streams match legacy reference words', () => {
   assert.deepEqual(M.randomize(legacy).params,M.randomize(M.validate(legacy)).params);
   assert.equal(M.deserialize(M.serialize(legacy)).rngVersion,1);
   assert.equal(M.validate({...legacy,rngVersion:2}).rngVersion,2);
-  assert.throws(()=>M.validate({...legacy,rngVersion:5}),/random source version/);
-  assert.throws(()=>M.rng(0,5),/random source version/);
+  assert.throws(()=>M.validate({...legacy,rngVersion:6}),/random source version/);
+  assert.throws(()=>M.rng(0,6),/random source version/);
 });
 
 test('restricted random pools preserve the old full-catalog sequence and respect locks',()=>{

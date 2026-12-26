@@ -167,7 +167,17 @@
     box.querySelector('.heading strong').after(poolButton);
     const shuffle = button('RND',() => drawRandom('colors',1),'','Randomize unlocked palette colors');
     shuffle.disabled = Boolean(project.locks.palette) || model.colorLocks.every(key => project.locks[key]);
-    paletteRow.append(psel,shuffle); box.append(paletteRow);
+    const compare=button('Compare',()=>{
+      const source=project;
+      globalThis.openPaletteCompare(source,ratios[view.ratio],art=>{
+        if(project!==source)return notify('Artwork changed. Reopen Compare to use the current artwork.');
+        apply(art);
+      });
+    },'','Compare palettes');
+    compare.title='Preview this artwork in different palettes and export your starred choices.';
+    compare.id='compareColors';
+    compare.disabled=shuffle.disabled;
+    paletteRow.append(psel,compare,shuffle); box.append(paletteRow);
     const sw=el('div','swatch');
     model.colors(project).forEach((color,i)=>{
       const control=lock(model.colorLocks[i],'Color '+(i+1));
@@ -255,7 +265,9 @@
   }
   let presetCatalog;
   const normalizePresetSearch = value => value.toLocaleLowerCase('en').normalize('NFD').replace(/\p{M}/gu,'');
-  $('browsePresets').onclick=()=>{
+  $('wallpapers').onclick=()=>browsePresets('wallpapers');
+  $('browsePresets').onclick=()=>browsePresets('browsePresets');
+  function browsePresets(opener){
     presetCatalog ??= generators.flatMap(generator => model.presets(generator.id).map(preset => ({
       generator, preset,
       searchText:normalizePresetSearch([preset.name,generator.name,generator.category,preset.description].join(' '))
@@ -270,6 +282,7 @@
     const category = el('select');
     category.setAttribute('aria-label','Preset category');
     category.add(new Option('All categories',''));
+    category.add(new Option('Wallpapers','Wallpapers',false,opener==='wallpapers'));
     const categories = [...new Set(catalog.map(({generator})=>generator.category))].sort((a,b)=>a.localeCompare(b,'en'));
     for (const name of categories) category.add(new Option(name,name));
     const list = el('div','command-list');
@@ -288,7 +301,8 @@
       list.replaceChildren();
       let total = 0;
       for (const {generator,preset,searchText} of catalog) {
-        if (category.value && category.value !== generator.category) continue;
+        if (category.value==='Wallpapers' ? preset.collection!=='Wallpapers' :
+          category.value && category.value!==generator.category) continue;
         if (!words.every(word=>searchText.includes(word))) continue;
         const card = button('',()=>{
           const target = model.selectGenerator(project,generator.id);
@@ -297,8 +311,8 @@
         });
         card.title = preset.description;
         const preview = el('canvas');
-        preview.width = 192;
-        preview.height = 85;
+        preview.width = 256;
+        preview.height = 144;
         preview.setAttribute('aria-hidden','true');
         preview.thumbProject = preset.state;
         const name = preset.name.replace(generator.name+' · ','');
@@ -316,12 +330,12 @@
       if (event.key==='Escape') dialog.close();
       else list.querySelector('button')?.click();
     };
-    dialog.onclose = ()=>{ clearPreviews(); dialog.remove(); $('browsePresets').focus(); };
+    dialog.onclose = ()=>{ clearPreviews(); dialog.remove(); $(opener).focus(); };
     document.body.append(dialog);
     dialog.showModal();
     filter();
     query.focus();
-  };
+  }
   function sync() {
     const active=document.activeElement;
     const focusId=active?.id, focusLabel=active?.getAttribute('aria-label');
@@ -514,7 +528,7 @@
   function openCommands(){
     const d=el('dialog','entropy-command'), h=el('h2','','Commands'), q=el('input'), list=el('div','command-list');
     d.setAttribute('aria-label','Commands');q.placeholder='Search commands or generators…';q.setAttribute('aria-label','Search commands');
-    const actions=[['Random','random'],['View settings','settingsButton'],['Run benchmark','monitorButton'],['Export image','exportButton'],['Gallery','gallery'],['Color lab','color'],['Evolution','evolution'],['Animation','animationButton'],['Node editor','graphButton'],['Save project','saveFile'],['Open project','loadFile'],['Undo','undo'],['Redo','redo']].map(([label,id])=>[label,()=>$(id).click()]);
+    const actions=[['Random','random'],['View settings','settingsButton'],['Run benchmark','monitorButton'],['Export image','exportButton'],['Gallery','gallery'],['Color lab','color'],['Compare palettes','compareColors'],['Wallpapers','wallpapers'],['Evolution','evolution'],['Animation','animationButton'],['Node editor','graphButton'],['Save project','saveFile'],['Open project','loadFile'],['Undo','undo'],['Redo','redo']].map(([label,id])=>[label,()=>$(id).click()]);
     generators.forEach(g=>actions.push([g.name,()=>apply(model.selectGenerator(project,g.id))]));
     function filter(){list.replaceChildren();for(const [label,action] of actions){
       if(label.toLocaleLowerCase('en').includes(q.value.toLocaleLowerCase('en'))) list.append(button(label,()=>{d.close();action();}));

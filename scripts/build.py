@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = (
     'boot', 'preview', 'fields', 'vectors', 'model', 'autosave', 'gpu', 'color-math',
-    'labs', 'graph', 'webm', 'animation', 'svg', 'monitor', 'batch-cache', 'random-pool', 'export-recipes', 'export', 'quick-picks', 'ui',
+    'labs', 'graph', 'webm', 'animation', 'svg', 'monitor', 'batch-cache', 'random-pool', 'export-recipes', 'export', 'quick-picks', 'palette-compare', 'ui',
 )
 
 

@@ -1,5 +1,7 @@
 # Funkciómátrix
 
+2026. december 26. v70. A Wallpapers 12 kompozíciót kínál. A Compare megtartja az egyedi lakatokat, a seedet és az arányt. A kedvencek helyben tárolódnak, külön jóváhagyással átadhatók a Random poolnak. Az export 1280, 1920, 2560 és 3840 pixeles hosszú élt, PNG, JPEG és WebP képet, szerkeszthető művet és manifestet ad.
+
 2026. december 26. v69. A Full random ZIP-méret becslése 6 látható és legfeljebb 8 további mérésből készül, a két renderelési mód arányával súlyozva. Az egyvilágos és kis kötegek az eredeti mintakeretet használják.
 
 2026. december 26. v68. A v4 katalógus 51 raszteres és 24 vektoros világot kínál. A korábbi 79 világ mindegyikének azonosítója használható visszaállításkor. A v1–v3 sorsolási referenciák 900 eredményt fednek le. A főoldal az elérhető magassághoz méretezi az előnézetet, a világlista és a hosszú beállítások külön görgethetők.
@@ -8,7 +10,7 @@
 
 2026. december 26. A v3 katalógus 79 világot, 237 presetet és 160 palettát tartalmaz. A v1 és v2 sorsolásra külön referencia van. A váltás visszavonható.
 
-2026. december 23. 160 kereshető paletta, 30 új színösszeállítás hat családban. Új projektek 2-es random verzióval készülnek. A régi v1 katalógus és az explicit készletek reprodukálhatósága megmarad.
+2026. december 23. 250 kereshető paletta, hat élő összehasonlító előnézet és legfeljebb 12 megcsillagozott paletta közös exportja, 30 új színösszeállítás hat családban. Új projektek 2-es random verzióval készülnek. A régi v1 katalógus és az explicit készletek reprodukálhatósága megmarad.
 
 2026. december 23. P08. Opcionális előnézeti szűrő a Random, palette RND és Evolution útvonalakon. A látható, alfa-súlyozott sRGB vagy alfa szórása méri az egyhangúságot; legalább 2 százalékpontos csatornaszórás szükséges. A köteg exportálási tervét nem változtatja.
 
@@ -51,13 +53,13 @@
 | Terület | Ellenőrzött kiadási képesség | Nyitott specifikációs cél |
 |---|---|---|
 | Nyelv | Angol kezelőfelület, katalógus, súgószövegek, angol README és visszafelé kompatibilis nézetbeállítások | Futás közbeni nyelvváltás |
-| Műhely | 75 aktív és 4 archivált generátor, 225 preset, 160 paletta, pontos bevitel Enterrel és elvetés Escape-pel, fókuszt megőrző alapérték-visszaállítás mezőnként, kereshető és szűrhető presetböngésző, lakatok megőrzése presetváltáskor, verziózott véletlenforrás 128 referenciamintával, célzott véletlenítés, nagyítás, eltolás, parancskeresés, visszavonás | 100 generátor, 1000 preset, bővebb paramétertípusok |
+| Műhely | 74 aktív és 5 archivált generátor, 234 preset, 250 paletta, pontos bevitel Enterrel és elvetés Escape-pel, fókuszt megőrző alapérték-visszaállítás mezőnként, kereshető és szűrhető presetböngésző, lakatok megőrzése presetváltáskor, verziózott véletlenforrás 128 referenciamintával, célzott véletlenítés, nagyítás, eltolás, parancskeresés, visszavonás | 100 generátor, 1000 preset, bővebb paramétertípusok |
 | Offline build | Két üres célkönyvtárba forrásból épített, bájtazonos egyfájlos kiadás | További operációs rendszerek |
 | Renderelés | 51 aktív raszteres és 24 aktív vektoros világ, képből mért Moiré-periódus, 6 WebGL2-előnézet CPU-visszaeséssel, offline telepíthető Chromium/SwiftShader tesztkörnyezet | Fizikai GPU minősítése, több GPU-algoritmus |
 | Képexport | PNG, JPEG, WebP, szerkeszthető vektoros SVG, 8K állókép és 16K sávos mező-PNG, reprodukálható variációs ZIP és teljesen véletlen képsorozat; 100 × 4K PNG közvetlen ZIP-fájlírással, körönkénti keverés és nagyítható kötegminták | HDR és szélesebb csempézési támogatás |
 | Rétegek és gráf | 7 csomóponttípus, típusos bekötés, maszk, tónus, elmosás, 17 keverési mód, rétegsorrend, láthatóság és fedettség, 4K PNG | 150 node-típus, összetettebb effektlánc és külső képforrás |
 | Animáció | Numerikus sávok és kulcskockák, 5 átmenet, folytonos interpoláció, lágy hurokzárás, képkockaléptetés, 6–60 FPS, projektmentés, képkockapontos VP8/WebM és PNG-sorozat ZIP-ben | Hangreakció és összetettebb időfüggvények |
-| Szín és evolúció | Öt külön zárolható színpont, 160 kereshető paletta, előnézeti hisztogram és fénysűrűségi statisztika, OKLab–sRGB leképezés telített kék rámpák folytonossági próbájával, öt OKLCH-harmónia rögzíthető alapárnyalattal és interaktív színkerékkel, helyi képből történő palettakinyerés, névvel ellátott színminták v2 palettafájlban és v1 import, több szülő, elágazó generációk, három választható képi cél | 250 beépített paletta; a gradiens szerkesztési megállói külön fájlba még nem menthetők |
+| Szín és evolúció | Öt külön zárolható színpont, 250 kereshető paletta, hat élő összehasonlító előnézet és legfeljebb 12 megcsillagozott paletta közös exportja, előnézeti hisztogram és fénysűrűségi statisztika, OKLab–sRGB leképezés telített kék rámpák folytonossági próbájával, öt OKLCH-harmónia rögzíthető alapárnyalattal és interaktív színkerékkel, helyi képből történő palettakinyerés, névvel ellátott színminták v2 palettafájlban és v1 import, több szülő, elágazó generációk, három választható képi cél | 250 beépített paletta; a gradiens szerkesztési megállói külön fájlba még nem menthetők |
 | Tárolás | Helyi automatikus mentés, 4 MiB-os UTF-8 méretkorlátú v2 projektfájl műhelyképpel, gráffal és animációval, szerkesztés megőrzése elhúzódó importnál, WebP-bélyegképes, kereshető és rendezhető galéria javítható sérült címkékkel és gyűjteménynevekkel, közös nagyítású A/B képösszevetéssel, független másolatokkal, átnevezéssel, tartós kedvencekkel, szerkeszthető címkékkel, többes címke- és jelölésszűréssel, másolat nélküli többes gyűjteménytagsággal, 30 percig visszavonható galériatörlés újranyitás után is, munkamenet és fájlmentés automentési hiba esetén, többfüles automentés külön letölthető változatokkal | Gyűjtemények hordozható exportja |
 | Mérés | Ismételhető előnézeti mérések és külön 4K/8K PNG-mérés, CSV és JSON | Több platformon mért összehasonlító adatok |
 

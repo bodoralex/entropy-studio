@@ -1,5 +1,9 @@
 # Átadás · studio ág
 
+2026. december 26. v70. A kiinduló v69 commit 8d2af95. A StudioModel v5 első 160 palettájának és az eddigi generátoroknak a sorrendjét őrizd meg. A branch-crown retiredSince értéke 5. A StudioPool.current az új sorsolásokat szűri, a mentett köteg saját választékkal folytatódik. A tests/fixtures/legacy-random-catalog-v4.json a változtatás előtti v69-ből készült.
+
+A src/palette-compare.js a meglévő exportmotort használja. A 12 csillagozott azonosító helyi tárolókulcsa entropy.studio.palettePicks.v1. A képenkénti .entropy csak a művet tartalmazza. A vászon mérete a manifestben van. A Wallpapers beállításai külön stabil azonosítót kaptak. A tesztcsomag és a 4K próba a TESTING.md leírása szerint újra előállítható. Következő a saját presetek és kedvencek hordozható mentése.
+
 2026. december 26. v69. A v68 3c13d3e commitjára épül. Az estimatePlan a hat látható mintát változatlanul hagyja. A több világot érintő Full random tervekben még legfeljebb nyolc képet mér, és a vektoros, illetve raszteres világok átlagát a terv tényleges arányával súlyozza. A rajzolás, a mentett projektek, a kötegsorrend és a ZIP írása változatlan. Következő a P10 és D06 minőségi gondozása.
 
 2026. december 26. v68. Az előrehozott minőségjavítás alapja a v67, 03025a4. A registry a régi fájlokhoz mind a 79 azonosítót megtartja. Az aktív készletet a retired jelző szűri. A StudioModel.generator(id, rngVersion) a v1–v3 projektek eredeti paramétereit adja. A korábbi kulcsok hiánya választja ki a megfelelő régi rajzolási útvonalat. A Use current renderers a régebbi konfigurációt visszavonhatóan frissíti. A StudioPool.current(project) az új felületi sorsolásokat szűri, a mentett köteg saját verzióval és pillanatképpel folytatódik. A következő katalógusváltás előtt rögzíts v4 sorsolási referenciát. Ne válts automatikusan új megjelenítésre régi munkán. Következő a P10 és D06 minőségi gondozása.

@@ -1,5 +1,7 @@
 # Projektfájl és randomizálás
 
+Catalog v5 keeps the existing artwork schema. New artwork uses 250 palettes and 74 active generators. Version 1 defaults to 130 palettes and versions 2–4 to 160. Explicit pools can opt into newer palettes. Branching Canopy remains available to v4 replay and old files. New UI draws filter all five archived worlds. The comparison ZIP stores a single validated artwork per .entropy file, plus its pixel dimensions and palette ID in manifest.json.
+
 A hordozható dokumentum UTF-8 JSON. A fájl a jelenlegi kompozíciót és a meglátogatott generátorok értékeit rögzíti. A visszavonási verem az aktuális szerkesztési munkamenethez tartozik.
 
 | Kulcs | Tartalom |

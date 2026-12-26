@@ -20,7 +20,8 @@ with sync_playwright() as pw:
         page.goto((root/'Entropy-Studio.html').as_uri())
         studies = page.evaluate("""ids => ids.flatMap(id=>{
             const g=EntropyGenerators.find(w=>w.id===id);
-            return StudioModel.presets(id).map(({name,state})=>{
+            // The original expansion sheet only shows the three launch studies per world.
+            return StudioModel.presets(id).filter(p=>!p.collection).map(({name,state})=>{
                 const c=document.createElement('canvas');
                 c.width=384;c.height=216;
                 const ctx=c.getContext('2d');

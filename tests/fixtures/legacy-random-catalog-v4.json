@@ -1,0 +1,25 @@
+{
+  "version": 4,
+  "source": {
+    "version": 1,
+    "rngVersion": 4,
+    "generator": "silk",
+    "seed": 71519,
+    "palette": "study-aurora-arc",
+    "params": {
+      "threads": 138,
+      "fold": 1.18,
+      "spread": 126
+    },
+    "locks": {},
+    "sequence": 0,
+    "memory": {}
+  },
+  "digests": {
+    "default": "a27af12c755b1286068d4f1baf274bf04d7ea92ccdd9b95dd6ab70e07d3fcc3d",
+    "full": "a27af12c755b1286068d4f1baf274bf04d7ea92ccdd9b95dd6ab70e07d3fcc3d",
+    "partial": "960beac6b591ad65464b362d56dd6384495ff9cbab5bd5639d1820383dd45c2a"
+  },
+  "shuffle": "063275fafb112facbfc8be5405a8e2d5178d552d0cb07af4eff6ea1c763a394e",
+  "palettes": "368fcd180aad31888497d944f20d175c380afad6b3157a6ab01becc3bd19f444"
+}

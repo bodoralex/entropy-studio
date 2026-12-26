@@ -1,5 +1,7 @@
 # Változások
 
+2026. december 26. v70. A Wallpapers gomb 12 kész, szerkeszthető hátteret nyit. A Compare hat színváltozatot rajzol ugyanabból a képből. A csillaggal jelölt palettákat ZIP-ben vagy közös véletlen készletként használhatod. A 90 új palettával 250-re nőtt a kínálat. A Branching Canopy a korábbi projektekhez megmaradt.
+
 2026. december 26. v69. A véletlen képsorozatok méretbecslése figyelembe veszi a teljes sorozat összetételét. A műhely jelzi, ha a hat előnézetnél több képet mért. A tényleges export képei és sorrendje változatlanok.
 
 ## 2026. december 26. · v68

@@ -2,17 +2,17 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 for(const f of ['boot','fields','vectors','model'])require('../src/'+f+'.js');
 const M=StudioModel;
-const archived=['mandelbrot-coast','siphonophore','burning-ship','braided-stream'];
+const archived=['mandelbrot-coast','siphonophore','burning-ship','braided-stream','branch-crown'];
 
-test('only legacy jobs replay the four archived worlds, even when a saved pool still lists them',()=>{
+test('only legacy jobs replay the five archived worlds, even when a saved pool still lists them',()=>{
   const pool={worlds:[...archived,'silk'],palettes:['abyss']};
   const source=M.create('chladni-plate');
   const previous=M.validate({...source,rngVersion:3});
   assert.deepEqual(Object.keys(previous.params),['density','width']);
-  assert.deepEqual(new Set(M.shuffledWorlds(previous,pool,312,5)),new Set(pool.worlds));
+  assert.deepEqual(new Set(M.shuffledWorlds(previous,pool,312,6)),new Set(pool.worlds));
   assert.deepEqual(new Set(M.shuffledWorlds(source,pool,312,100)),new Set(['silk']));
   for(let i=0;i<100;i++)assert.equal(M.randomize(source,'all',1,i,pool).generator,'silk');
-  assert.equal(EntropyGenerators.filter(g=>!g.retired).length,75);
+  assert.equal(EntropyGenerators.filter(g=>!g.retired).length,74);
   for(const id of archived){
     const legacy=M.selectGenerator(previous,id);
     assert.deepEqual(M.deserialize(M.serialize(legacy)),legacy);
@@ -25,7 +25,7 @@ test('older geometry, remembered settings and locks survive loading and an undoa
   assert.equal(original.params.phaseShift,undefined);
   const old=M.selectGenerator(original,'timber-rings'), history=M.history(old);
   const next=history.push(M.upgradeRandomCatalog(old));
-  assert.equal(next.rngVersion,4);
+  assert.equal(next.rngVersion,5);
   assert.ok(next.params.latewood>0);
   const back=M.selectGenerator(next,'dejong-smoke');
   assert.equal(back.locks.twist,true);
@@ -62,7 +62,7 @@ test('De Jong torsion endpoints and seeded full random draws produce dispersed o
 
 const {estimatePlan,estimateSizes,plannedImage,sampleIndices}=require('../src/export.js');
 test('mixed batch size accounts for both populations without altering visible previews or the sequence',()=>{
-  const project=M.create('silk'),batchSeed=258705,count=100;
+  const project={...M.create('silk'),rngVersion:4},batchSeed=258705,count=100;
   const job={project,count,randomBatch:true,batchSeed,extension:'png',template:'{index}-{generator}',
     worldOrder:M.shuffledWorlds(project,undefined,batchSeed,count)};
   const original=JSON.stringify(job),plan=estimatePlan(job);

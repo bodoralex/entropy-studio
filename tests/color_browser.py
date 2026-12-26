@@ -108,7 +108,7 @@ with sync_playwright() as pw:
         expect(main_lock).to_have_attribute('aria-pressed','true')
         page.locator('#color').click()
         dialog = page.get_by_role('dialog', name='Color lab')
-        expect(dialog.locator('.lab-palette button')).to_have_count(160)
+        expect(dialog.locator('.lab-palette button')).to_have_count(250)
         for family in ('Darkroom','Ceramic','Bioluminescence'):
             dialog.get_by_label('Palette family').select_option(family)
             expect(dialog.locator('.lab-palette button')).to_have_count(5)
@@ -116,7 +116,7 @@ with sync_playwright() as pw:
         expect(dialog.locator('.lab-note').filter(has_text='#080d27')).to_contain_text('#45242b')
         dialog.get_by_label('Palette family').select_option('')
         dialog.get_by_role('searchbox').fill('cobAlt')
-        expect(dialog.locator('.lab-palette button')).to_have_count(9)
+        expect(dialog.locator('.lab-palette button')).to_have_count(10)
         dialog.get_by_label('Palette family').select_option('Ink')
         expect(dialog.locator('.lab-palette button')).to_have_count(1)
         dialog.get_by_role('button', name='Ink · Cobalt').press('Enter')
@@ -187,7 +187,7 @@ with sync_playwright() as pw:
         artwork = json.loads(downloaded.value.path().read_bytes())['artwork']
         assert artwork['customColors']==expected
         assert artwork['locks']['color-2'] and artwork['locks']['color-4']
-        print('PASS 160 palettes, keyboard color locks, image extraction and project persistence')
+        print('PASS 250 palettes, keyboard color locks, image extraction and project persistence')
 
         page.locator('#color').click()
         dialog.get_by_text('Edit, import or export a palette').click()

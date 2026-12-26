@@ -93,7 +93,7 @@ Súlyozott síkfelosztás geometrikus, bemetszett színtömbökre. Az osztás a 
 | Osztási mélység | 2 – 9 | 7 | Az egymásba ágyazott vágások maximális száma. |
 | Fugaszélesség | 1 – 18 | 6 | A blokkok közötti rés. |
 
-## Elágazó lomb · branch-crown
+## Elágazó lomb · branch-crown (archív, v5 óta)
 
 ![Elágazó lomb](vector-previews/branch-crown.webp)
 
@@ -192,7 +192,7 @@ Egymásra halmozott hullámfrontok, lokális Gauss-burkolóval. A metszetek öss
 | Hullámfrontok | 14 – 100 | 55 | A magassági metszetek száma. |
 | Csúcssűrűség | 1 – 12 | 5 | A rezgések térbeli frekvenciája. |
 
-## Fonott folyó · braided-stream
+## Fonott folyó · braided-stream (archív, v4 óta)
 
 ![Fonott folyó](vector-previews/braided-stream.webp)
 

@@ -24,7 +24,7 @@ with sync_playwright() as pw:
         legacy=page.evaluate('StudioAutosave.read(localStorage).project')
         upgrade.click()
         expect(page.locator('#notice')).to_contain_text('Expanded catalog enabled')
-        page.wait_for_function('StudioAutosave.read(localStorage)?.project.rngVersion===4')
+        page.wait_for_function('StudioAutosave.read(localStorage)?.project.rngVersion===5')
         upgraded=page.evaluate('StudioAutosave.read(localStorage).project')
         assert {**upgraded,'rngVersion':1}==legacy
         expect(upgrade).not_to_be_visible()
@@ -32,12 +32,12 @@ with sync_playwright() as pw:
         expect(upgrade).to_be_visible()
         page.wait_for_function('StudioAutosave.read(localStorage)?.project.rngVersion===1')
         page.locator('#redo').click()
-        page.wait_for_function('StudioAutosave.read(localStorage)?.project.rngVersion===4')
+        page.wait_for_function('StudioAutosave.read(localStorage)?.project.rngVersion===5')
         page.reload()
         expect(upgrade).not_to_be_visible()
         page.locator('#color').click()
         lab=page.get_by_role('dialog',name='Color lab')
-        expect(lab.locator('.lab-palette button')).to_have_count(160)
+        expect(lab.locator('.lab-palette button')).to_have_count(250)
         for family in families:
             lab.get_by_label('Palette family').select_option(family)
             expect(lab.locator('.lab-palette button')).to_have_count(5)
@@ -49,7 +49,7 @@ with sync_playwright() as pw:
         page.wait_for_function('StudioAutosave.read(localStorage)?.project.palette==="study-peach-ice"')
         page.reload()
         assert page.evaluate('StudioAutosave.read(localStorage).project.palette')=='study-peach-ice'
-        previews=page.evaluate("""() => StudioModel.palettes.slice(130).map(p=>{
+        previews=page.evaluate("""() => StudioModel.palettes.slice(130,160).map(p=>{
           const sample=id=>{
             const g=EntropyGenerators.find(x=>x.id===id),s=StudioModel.create(id);
             const c=document.createElement('canvas');c.width=180;c.height=100;
@@ -79,4 +79,4 @@ with sync_playwright() as pw:
                         preview=Image.open(BytesIO(base64.b64decode(img['png'].split(',')[1]))).convert('RGB')
                         sheet.paste(preview,(x+4+j*182,top+38))
             sheet.save(os.environ['ENTROPY_PALETTE_SHEET'],optimize=True)
-        print('PASS 160 palettes, six new families, search, persistence, legacy upgrade/undo/redo, 60 distinct rendered previews')
+        print('PASS 250 palettes, six new families, search, persistence, legacy upgrade/undo/redo, 60 distinct rendered previews')

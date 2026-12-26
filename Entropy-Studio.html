@@ -13,11 +13,13 @@
 .entropy-command{width:min(480px,95vw);background:#212222;border:1px solid #554f49;border-radius:8px;color:var(--ink);padding:17px}
 .entropy-command::backdrop{background:#121314bb}.entropy-command input{width:100%;margin-bottom:8px}.command-list{display:grid;max-height:50vh;overflow:auto;gap:3px}.command-list button{text-align:left}
 .presetHead{gap:8px;flex-wrap:wrap}
+#wallpapers{color:var(--accent);margin-left:auto}
+#presetWorld{margin-left:auto}
 .preset-browser{width:min(720px,95vw)}
 .preset-browser select{width:100%}
 .preset-browser .command-list{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));align-content:start;margin:8px 0}
 .preset-browser .command-list button{display:grid;gap:4px;padding:6px;min-width:0;align-content:start}
-.preset-browser canvas{display:block;width:100%;aspect-ratio:192/85;object-fit:contain;background:#101112;border-radius:4px}
+.preset-browser canvas{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#101112;border-radius:4px}
 .preset-browser small{color:var(--soft)}
 @media(max-width:850px){nav{overflow-x:auto;gap:16px;scrollbar-width:thin}nav button{white-space:nowrap;flex-shrink:0}.offline{display:none}}
 .view-option{display:flex;align-items:center;justify-content:space-between;margin:16px 0;gap:12px}.view-option input[type=checkbox]{width:auto;margin:0}.viewport{margin-inline:auto}.entropy-command>button{margin:4px 8px 0 0}
@@ -117,6 +119,46 @@ button svg{vertical-align:-2px}header button svg{margin-left:3px}.gen:focus-visi
   #presets canvas{height:40px;margin-bottom:4px}
 }
 .caption{min-height:14px}
+
+.palette-picker{grid-template-columns:minmax(0,1fr) auto auto}
+.palette-picker button{font-size:12px;padding:7px}
+#compareColors{color:var(--accent);border-color:#40746e}
+#paletteCompare{width:min(1020px,96vw);max-width:96vw;max-height:94dvh;overflow:auto;color:var(--ink);background:#191f25;border:1px solid #48545e;border-radius:15px;padding:18px;box-shadow:0 12px 70px #0009}
+#paletteCompare::backdrop{background:#050a10cc}
+#paletteCompare h2{margin:0;font-size:21px}
+#paletteCompare p,#paletteCompare [role=status],.pc-pager span{font-size:12px;color:var(--soft);margin:5px 0 0}
+#paletteCompare button,#paletteCompare select,#paletteCompare input{font-size:13px;min-width:0}
+.pc-top,.pc-tools,.pc-output,.pc-pager,.pc-files{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pc-top{justify-content:space-between;flex-wrap:nowrap}
+.pc-tools{margin:14px 0 12px}
+.pc-tools input{flex:1 1 190px}
+.pc-tools select{flex:0 1 185px}
+.pc-tools button[aria-pressed=true],.pc-star[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:#1b3c39}
+.pc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pc-card{position:relative;min-width:0}
+#paletteCompare .pc-choose{width:100%;display:grid;padding:0;gap:0;overflow:hidden;text-align:left;background:#222b32;border-radius:9px}
+.pc-choose:hover,.pc-choose:focus-visible{border-color:var(--accent)}
+.pc-choose img{display:block;width:100%;height:clamp(110px,21vh,196px);object-fit:contain;background:#101419}
+.pc-strip{display:flex;height:6px}
+.pc-strip i{flex:1}
+.pc-choose strong{padding:10px 43px 10px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:18px}
+#paletteCompare .pc-star{position:absolute;right:5px;bottom:4px;padding:0;width:32px;height:31px;font-size:20px;line-height:1}
+.pc-pager{margin:10px 0}
+.pc-pager span,.pc-output strong{margin-right:auto}
+.pc-output strong{font-size:13px}
+.pc-footer{border-top:1px solid var(--line);padding-top:12px}
+.pc-files a{color:var(--accent);margin-top:5px;font-size:13px}
+#paletteCompare [hidden]{display:none}
+@media(max-width:720px){
+  #paletteCompare{padding:12px}.pc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .pc-tools input,.pc-tools select{flex:1 1 43%;max-width:100%}
+  #paletteCompare .pc-tools button{padding:7px}.pc-choose img{height:clamp(84px,24vw,150px)}
+  .pc-choose strong{padding-left:6px;font-size:12px}
+  .pc-top button{flex:none}
+  .pc-output{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pc-output select{width:100%}
+  .pc-output [data-export]:has(+ [hidden]){grid-column:1/-1}
+}
 </style></head>
 <body><header><div class="brand"><svg viewBox="0 0 42 40" width="38" height="38" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 31 16 7h8L12 31z M18 31 30 7h8L26 31z"/></svg> ENTROPY <b>STUDIO</b></div><div class="headerActions"><button id="saveFile">Save project</button><button id="loadFile">Open</button><input id="file" type="file" accept=".json,.entropy" hidden><button id="quickExport" hidden>Quick export</button><button class="accent" id="exportButton">Export <svg width="12" height="12" viewBox="0 0 16 16" stroke="currentColor" fill="none" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8"/></svg></button></div></header>
 <nav aria-label="Workspaces"><button class="active" id="studio">Studio</button><button id="graphButton">Node editor</button><button id="animationButton">Animation</button><button id="evolution">Evolution</button><button id="color">Color lab</button><button id="gallery">Gallery</button><button id="monitorButton">Performance</button><button id="settingsButton">View</button><button id="commands" title="Commands (Ctrl+K)">Commands</button><span class="offline">● &nbsp; Local session</span></nav>
@@ -128,7 +170,7 @@ button svg{vertical-align:-2px}header button svg{margin-left:3px}.gen:focus-visi
 <button id="recoverAutosaves" class="tiny" hidden>Separate autosaves</button>
 <div class="actions"><button id="random" class="accent"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="3" fill="none" stroke="currentColor"/><path d="M5 5h1v1H5z M10 5h1v1h-1z M7.5 7.5h1v1h-1z M5 10h1v1H5z M10 10h1v1h-1z" fill="currentColor"/></svg> &nbsp; Random<small id="poolSize" hidden></small></button><select id="scope" aria-label="Randomization scope"><option value="all">Entire composition</option><option value="variation">Subtle variation</option><option value="colors">Palette only</option><option value="geometry">Geometry</option><option value="composition">Composition</option><option value="texture">Texture</option><option value="generator">Switch generator</option></select><label class="strength">Strength <input id="strength" aria-label="Mutation strength" type="range" min="1" max="100" value="100"><span id="strengthValue"></span></label><label class="random-filter" title="Try up to four small previews on the CPU. Applies to interactive Random and palette RND; batch export is unchanged."><input type="checkbox" id="skipFlat"> Skip flat previews</label><button id="upgradeCatalog" class="tiny" title="Use current render settings and active worlds for future draws. Undo restores the previous catalog." hidden>Use current renderers</button></div>
 <details id="picks"><summary>Random history <span></span></summary><p>Use Random or palette RND to fill this strip. Open a preview to restore it, or pin up to 10 picks.</p><div class="pick-links" hidden><button class="tiny">Latest</button><button class="tiny">Jump to pinned</button></div><small role="status"></small><div class="pick-strip"></div></details>
-<div class="presetHead"><h2>Presets</h2><span id="presetWorld"></span><button id="browsePresets" class="tiny">All presets</button></div><div id="presets"></div></section>
+<div class="presetHead"><h2>Presets</h2><span id="presetWorld"></span><button id="wallpapers" class="tiny" title="Browse hand-picked desktop wallpapers. Your locks still apply.">Wallpapers</button><button id="browsePresets" class="tiny">All presets</button></div><div id="presets"></div></section>
 <aside class="inspector"><div class="eyebrow">INSPECTOR</div><h2>Settings</h2><div id="desc"></div><div class="mode"><button id="quick" aria-pressed="true">Quick edit</button><button id="advanced" aria-pressed="false">Advanced</button></div><section id="world"></section><section id="palette"></section><section id="params"></section><section id="seed"></section></aside>
 </main><div id="notice" role="status"></div><script id="boot">
 /** @param {GeneratorEntry[]} entries */
@@ -2006,6 +2048,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     g.params=[...g.params,p('framing','Framing',.95,2.1,value,'Fill the canvas or crop into the composition.',.01)];
   }
   entries.find(g=>g.id==='braided-stream').retired=true;
+  Object.assign(entries.find(g=>g.id==='branch-crown'),{retired:true,retiredSince:5});
   globalThis.registerEntropyGenerators(entries);
   if(typeof module!=='undefined' && module.exports) module.exports={tangentPacking};
 })();
@@ -2016,7 +2059,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
 (() => {
   'use strict';
   const VERSION = 1;
-  const RNG_VERSION = 4;
+  const RNG_VERSION = 5;
   const LEGACY_PALETTE_COUNT = 130;
   const MAX_SEED = 0xffffffff;
   const COLOR_LOCKS = Array.from({length:5}, (_,i) => 'color-'+(i+1));
@@ -2113,12 +2156,103 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     ['High Key','lavender-milk','Lavender Milk','#77718e #a59bbc #c7b9d8 #e3d8e6 #fff4ef'],
     ['High Key','sage-silk','Sage Silk','#667e72 #94ab91 #bed0b5 #dde3cf #f9f7e9'],
     ['High Key','peach-ice','Peach Ice','#6c8492 #a3bcca #e3b8b2 #f6d6c6 #fff6ec'],
+    ['Laser Club','laser-cathedral','Laser Cathedral','#060612 #29206e #287dff #3affdd #e3fff7'],
+    ['Laser Club','hot-pursuit','Hot Pursuit','#100616 #550e44 #e90965 #ff6333 #fff277'],
+    ['Laser Club','bit-crush','Bit Crush','#090520 #590da0 #ef29de #51dcfa #ebfffb'],
+    ['Laser Club','acid-circuit','Acid Circuit','#040f18 #01474f #05a98c #b4f425 #fffdc6'],
+    ['Laser Club','pinball-wizard','Pinball Wizard','#110b30 #3048e7 #c148fe #ff6490 #ffe6ac'],
+    ['Laser Club','subwoofer','Subwoofer','#0e0812 #472039 #c64839 #ffad29 #f9ffcf'],
+    ['Black Glass','dark-current','Dark Current','#010409 #06131f #16344d #277f94 #86e2e8'],
+    ['Black Glass','pulse-red','Pulse Red','#060405 #26040a #680618 #cf0923 #ff6a46'],
+    ['Black Glass','midnight-chrome','Midnight Chrome','#030407 #16191f #424c58 #8999ae #f5faff'],
+    ['Black Glass','ultraviolet-ink','Ultraviolet Ink','#08040f #1d0e35 #44205e #8346b3 #e6bbff'],
+    ['Black Glass','verdigris-steel','Verdigris Steel','#050e0d #0e2320 #19453b #3f9072 #c4fda9'],
+    ['Black Glass','smoked-quartz','Smoked Quartz','#090608 #21191e #504048 #936f65 #ffbf94'],
+    ['Saltwater','aegean-tiles','Aegean Tiles','#041b47 #0356a1 #159ed3 #6de5db #fff4ca'],
+    ['Saltwater','kelp-forest','Kelp Forest','#071e22 #0c4851 #508572 #98bc69 #ffda91'],
+    ['Saltwater','moon-jelly','Moon Jelly','#141a38 #303580 #6b7ddf #aac3fb #ffd5ed'],
+    ['Saltwater','lagoon-sand','Lagoon Sand','#062d39 #13888c #63cebd #e4c394 #fef6cb'],
+    ['Saltwater','cold-swell','Cold Swell','#0a162c #184065 #4b8095 #88b2ba #e9efe7'],
+    ['Saltwater','coral-spawn','Coral Spawn','#28162a #7c294e #d25368 #ffad8c #fcffd7'],
+    ['Signal Flags','regatta','Regatta','#14233d #174fa3 #e72c35 #f9c222 #fbf9ec'],
+    ['Signal Flags','hazard-tape','Hazard Tape','#141415 #423e37 #ca5c05 #f0bd05 #f8f4d0'],
+    ['Signal Flags','diving-bell','Diving Bell','#002e38 #007179 #c94b21 #ff9c33 #fcf4d7'],
+    ['Signal Flags','freight-yard','Freight Yard','#24212a #87252b #e6592a #5ab2ac #e9e9d4'],
+    ['Signal Flags','semaphore','Semaphore','#161e36 #66317c #fe4354 #86ddcb #f5f5c2'],
+    ['Signal Flags','crosswind','Crosswind','#171c26 #004f88 #008ac8 #f9ac04 #fff3e1'],
+    ['Film Stock','bleach-bypass','Bleach Bypass','#14191c #34434c #718086 #b59e89 #f0e6ce'],
+    ['Film Stock','drive-in','Drive In','#240e22 #683459 #ba5671 #d28f62 #fddca2'],
+    ['Film Stock','expired-roll','Expired Roll','#27172b #624455 #9c6e4f #e8ad77 #f7edbb'],
+    ['Film Stock','contact-print','Contact Print','#0e0e0d #383934 #7e7d77 #c1bfb5 #fcfbef'],
+    ['Film Stock','redscale','Redscale','#200a08 #701711 #b84319 #e79038 #ffd389'],
+    ['Film Stock','day-for-night','Day for Night','#0b1021 #122d5d #3e6489 #83a2b0 #d7e9d7'],
+    ['Greenhouse','rain-on-ferns','Rain on Ferns','#061c19 #12583e #479f54 #b1cf64 #f6f2ba'],
+    ['Greenhouse','dragon-fruit','Dragon Fruit','#22172a #7f1f51 #e84575 #acd551 #ffffd9'],
+    ['Greenhouse','cactus-bloom','Cactus Bloom','#27282e #276658 #7e9a6f #ee8093 #fbdcbd'],
+    ['Greenhouse','water-lily','Water Lily','#13203d #276861 #60ada1 #db8ea9 #ffefee'],
+    ['Greenhouse','lemon-balm','Lemon Balm','#2b2c14 #496823 #89b537 #eedf58 #fffae0'],
+    ['Greenhouse','pitcher-plant','Pitcher Plant','#220e18 #732342 #b14e3e #94a650 #eae8a2'],
+    ['Desert Sky','utah-noon','Utah Noon','#2c1a28 #893528 #d27144 #5db8c5 #ffe3b5'],
+    ['Desert Sky','violet-mesa','Violet Mesa','#211533 #604873 #a482b2 #e99b79 #fce1a1'],
+    ['Desert Sky','calima','Calima','#32211e #805045 #c38e60 #e0bb81 #f7eac8'],
+    ['Desert Sky','blue-hour-dunes','Blue Hour Dunes','#0c1530 #19396b #3656a0 #ab83bd #f7b897'],
+    ['Desert Sky','dry-riverbed','Dry Riverbed','#2d2424 #6a584c #a6916d #d3bd8f #e9f6ec'],
+    ['Desert Sky','sand-viper','Sand Viper','#1b130a #643a12 #b8731c #f0c548 #f8f4ba'],
+    ['Porcelain','cobalt-brush','Cobalt Brush','#071342 #1c3e87 #497acd #a5c9e6 #f8f9ee'],
+    ['Porcelain','rice-paper','Rice Paper','#312928 #745d56 #aa9a85 #ded4b7 #fff9e7'],
+    ['Porcelain','crackle-glaze','Crackle Glaze','#182632 #3f5b69 #91aab0 #c6ddce #fbf8e1'],
+    ['Porcelain','tea-stain','Tea Stain','#37221f #854434 #c47862 #e3bf93 #fff6dc'],
+    ['Porcelain','peony-bowl','Peony Bowl','#401739 #95355d #c9748f #edced5 #fff7f1'],
+    ['Porcelain','willow-pattern','Willow Pattern','#142c25 #166350 #4e9686 #a8d4b8 #fcfce8'],
+    ['Polar Night','norwegian-sea','Norwegian Sea','#090f25 #182652 #28609e #4ba8c9 #e0feff'],
+    ['Polar Night','glacier-vein','Glacier Vein','#051c2f #074862 #088c9c #69dacc #e7fff0'],
+    ['Polar Night','frost-halo','Frost Halo','#1e1e35 #504c79 #8b86b5 #d2b6d3 #fff8e0'],
+    ['Polar Night','snow-blind','Snow Blind','#39506a #6689a3 #98bfd5 #cceaf4 #feffff'],
+    ['Polar Night','long-december','Long December','#151223 #352348 #90506e #e99477 #fdeab1'],
+    ['Polar Night','magnetic-north','Magnetic North','#09152a #273267 #086c77 #20db91 #eaff78'],
+    ['Electric Orchard','cherry-soda','Cherry Soda','#25031c #820341 #ed0751 #fd7b79 #ffe2a7'],
+    ['Electric Orchard','lime-voltage','Lime Voltage','#0d162d #183888 #2294bc #97f526 #fbffac'],
+    ['Electric Orchard','mango-rush','Mango Rush','#30102c #9a1d5e #ed4e33 #ffb000 #fff7a0'],
+    ['Electric Orchard','tangerine-tango','Tangerine Tango','#291239 #6f27b8 #de3f78 #ff8e1b #ffeab4'],
+    ['Electric Orchard','grape-laser','Grape Laser','#160831 #530ec7 #ab46fd #dda5ff #caffc6'],
+    ['Electric Orchard','blue-raspberry','Blue Raspberry','#13062b #3424a8 #0ca3ea #15fde0 #fdfdb4'],
+    ['Embers','kiln-door','Kiln Door','#0a0705 #4c1307 #b2320a #ff8016 #fff4a4'],
+    ['Embers','magma-chamber','Magma Chamber','#130715 #47093b #a51344 #f75423 #fbe882'],
+    ['Embers','blacksmith','Blacksmith','#0f131a #2d3641 #865243 #f18d32 #fff4c3'],
+    ['Embers','volcanic-ash','Volcanic Ash','#171215 #443737 #7a6060 #c58160 #f8cbb1'],
+    ['Embers','campfire-smoke','Campfire Smoke','#1c192a #3d4665 #a74f54 #ed9459 #f7e0ad'],
+    ['Embers','coal-spark','Coal Spark','#07080a #171821 #64252c #f14712 #ffd648'],
+    ['City Lights','train-window','Train Window','#0b111c #264157 #428f96 #e5925e #fdf1b8'],
+    ['City Lights','arcade-token','Arcade Token','#150e2c #511f51 #ab3275 #f49a34 #fff59b'],
+    ['City Lights','wet-asphalt','Wet Asphalt','#0c101b #2d3554 #537999 #94b6dd #fceacc'],
+    ['City Lights','rooftop-pool','Rooftop Pool','#12163e #164580 #0288c6 #44ddce #fce9ad'],
+    ['City Lights','last-tram','Last Tram','#15151f #3a2854 #a53e56 #f37264 #fde5cf'],
+    ['City Lights','street-lamp','Street Lamp','#101824 #17423e #797740 #e9b947 #fff3c4'],
+    ['Paper Cut','bauhaus-blocks','Bauhaus Blocks','#171822 #214189 #d82531 #f4bb19 #f9eed3'],
+    ['Paper Cut','carnival-poster','Carnival Poster','#281632 #8d3084 #f0445a #34c4b8 #f6e9a8'],
+    ['Paper Cut','forest-collage','Forest Collage','#1e2926 #366857 #b55536 #d6a44f #faf2d3'],
+    ['Paper Cut','school-atlas','School Atlas','#212641 #345888 #7eb4a3 #f3a687 #f8f2d8'],
+    ['Paper Cut','indigo-sun','Indigo Sun','#171431 #443184 #7659c1 #fd7938 #ffe57b'],
+    ['Paper Cut','paper-kite','Paper Kite','#242344 #275b9b #5fb9db #fb5960 #fef2b4'],
+    ['Soft Light','cloudberries','Cloudberries','#734359 #b56a73 #f09072 #fed6a4 #fff6df'],
+    ['Soft Light','lilac-linen','Lilac Linen','#463762 #847199 #b6a0c9 #ebd7e8 #fff8fb'],
+    ['Soft Light','coconut-foam','Coconut Foam','#405857 #74938a #a4c1af #e2ebd0 #fffeeb'],
+    ['Soft Light','morning-swim','Morning Swim','#365175 #4e8aaf #8bc8d4 #c1e5de #fff2ca'],
+    ['Soft Light','baby-bluebells','Baby Bluebells','#515196 #6f8bd0 #9cc8f5 #dae6ff #fff3f8'],
+    ['Soft Light','rose-quartz','Rose Quartz','#602645 #995c81 #cd91aa #f3c2c1 #fff1e8'],
+    ['Duotone','blueprint-negative','Blueprint Negative','#031530 #103c7d #236bc8 #73b4ed #dff8ff'],
+    ['Duotone','radioactive','Radioactive','#021007 #043f15 #07943e #35fa57 #ddffb7'],
+    ['Duotone','carmine-proof','Carmine Proof','#1b0209 #5e071c #ac1337 #fa4b60 #ffe4ce'],
+    ['Duotone','thermal-paper','Thermal Paper','#150820 #421179 #8a27cc #e679fb #fff1ff'],
+    ['Duotone','warm-sepia','Warm Sepia','#1f120a #60371a #a96f30 #e4b467 #fff4d0'],
+    ['Duotone','printer-toner','Printer Toner','#000207 #26272a #696b70 #b9bbbe #ffffff'],
   ].map(([category,id,name,stops]) => ({category,id:'study-'+id,name,colors:stops.split(' ')}));
   const palettes = Object.freeze([...classicPalettes,...paletteFamilies.flatMap(([id,category,stops]) =>
     paletteHues.map((hue,index) => ({id:id+'-'+index,name:category+' · '+hue,category,
       colors:stops.map(([offset,s,l])=>hslHex(30*index+offset,s,l))}))),
     ...outrunPalettes,...studioPalettes,...expandedPalettes
   ].map(entry=>Object.freeze({...entry,colors:Object.freeze(entry.colors)})));
+  const palettePositions=new Map(palettes.map((entry,i)=>[entry.id,i]));
   function generator(id,version=RNG_VERSION) {
     const result = globalThis.EntropyGenerators.find(entry => entry.id === id);
     if (!result) throw new RangeError('Unknown generator.');
@@ -2242,7 +2376,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     if (!object(raw)) throw new TypeError('Invalid project file.');
     if (raw.version === 0) raw = {...raw, version:1, generator:raw.generator ?? raw.world, params:raw.params ?? raw.settings ?? {}, locks:raw.locks ?? {}};
     if (raw.version !== VERSION) throw new RangeError('Unsupported project version.');
-    if (raw.rngVersion !== undefined && ![1,2,3,RNG_VERSION].includes(raw.rngVersion)) throw new RangeError('Unsupported random source version.');
+    if (raw.rngVersion !== undefined && ![1,2,3,4,RNG_VERSION].includes(raw.rngVersion)) throw new RangeError('Unsupported random source version.');
     const gen = generator(raw.generator,raw.rngVersion??1);
     const result = {...create(gen.id), rngVersion:raw.rngVersion??1, seed:normalizeParameter({key:'seed',type:'integer',min:0,max:MAX_SEED,step:1},raw.seed), palette:ensurePalette(raw.palette, raw.customColors), params:paramsFor(gen, raw.params, true),
       locks:locksFor(gen, raw.locks ?? {}), sequence:uint(raw.sequence ?? 0)};
@@ -2300,7 +2434,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     return setCustomColors(state,incoming);
   }
   function rng(seed, version=RNG_VERSION) {
-    if (![1,2,3,RNG_VERSION].includes(version)) throw new RangeError('Unsupported random source version.');
+    if (![1,2,3,4,RNG_VERSION].includes(version)) throw new RangeError('Unsupported random source version.');
     let count = seed >>> 0;
     return () => {
       count = (count + 0x6d2b79f5) >>> 0;
@@ -2324,7 +2458,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     // Older projects retain the catalog used when their batch was created.
     // An explicit choice of newer worlds opts this pool into those entries.
     const all=globalThis.EntropyGenerators, version=state.rngVersion??1;
-    const worlds=version>=4 ? all.filter(g=>!g.retired) :
+    const worlds=version>=4 ? all.filter(g=>!g.retired || version<(g.retiredSince??4)) :
       all.filter(g=>(g.catalogVersion??1)<=version || pool?.worlds.includes(g.id)).map(g=>generator(g.id,version));
     const pinned=Object.keys(state.params).filter(key=>state.locks[key]);
     // A restricted batch starts each draw at the same artwork. Keep that
@@ -2385,10 +2519,17 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       const current = colors(next);
       // A v1 artwork without an explicit palette pool keeps the original 130
       // choices. A saved explicit v1 pool also keeps its old full/subset rule.
-      const legacy=(state.rngVersion??1)===1;
-      const oldCatalog=palettes.slice(0,LEGACY_PALETTE_COUNT);
-      const oldPool=legacy && (!pool || pool.palettes.every(id=>oldCatalog.some(p=>p.id===id)));
-      const selection=oldPool?oldCatalog:palettes;
+      const version=state.rngVersion??1;
+      let limit=version===1 ? LEGACY_PALETTE_COUNT : version<5 ? 160 : palettes.length;
+      // Preserve the full/subset distinction for explicit v1–v4 jobs too.
+      if(pool && limit<palettes.length) {
+        for(const id of pool.palettes) {
+          const index=palettePositions.get(id);
+          if(index>=160){limit=palettes.length;break;}
+          if(index>=LEGACY_PALETTE_COUNT)limit=160;
+        }
+      }
+      const selection=limit===palettes.length?palettes:palettes.slice(0,limit);
       const includeSource=nonce!==undefined && pool && pool.palettes.length<selection.length;
       const options = selection.filter(p => (!pool || pool.palettes.includes(p.id)) &&
         (includeSource || p.id !== next.palette) && (scope !== 'colors' ||
@@ -2515,6 +2656,21 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       ['Storm Print','study-obsidian-glass',{rows:11,chop:1.23,hatching:3},'Short breaking crests in smoky glass tones.']],
     "inversion-garden": [["Glass Flower","reef",{"density":4.0,"offset":0.74},"Loose floral networks with few mirror folds."],["Mirror Chamber","glacier",{"density":8.0,"offset":1.14},"Repeated inversion produces dense blue discs."]],
   };
+  // Separate IDs keep the numbered studies stable across collection edits.
+  const wallpapers = {
+    'silk':['Redline','study-pulse-red',{threads:213,fold:2.21,spread:148},2912,'Fine scarlet ribbons meet across a black field.'],
+    'folded-silk':['Nightfall','study-midnight-chrome',{scale:4.4,warp:1.43},81811,'Silver folds curve around deep black pools.'],
+    'dune-light':['Afterglow','study-blue-hour-dunes',{scale:1.2,warp:1.05,grain:5},533,'A smooth wave of rose light crosses a blue ridge.'],
+    'veined-marble':['Mineral Vein','study-verdigris-steel',{scale:3.25,warp:1.37},2117,'Soft jade channels twist through dark stone.'],
+    'quasicrystal':['Frozen Glass','study-glacier-vein',{density:7,scale:1.6,facet:5.1},906,'Ice blue rings interlock across a sevenfold lattice.'],
+    'contour-islands':['Salt Flats','study-dry-riverbed',{scale:1.65,density:11},431,'Fine contour lines follow pale ochre islands.'],
+    'spiral-galaxy':['Night Bloom','study-ultraviolet-ink',{density:4,twist:5.3,inclination:2.85},5102,'Four violet arms spiral around an inclined galactic core.'],
+    'ringed-giant':['Blue Eclipse','study-wet-asphalt',{radius:0.72,tilt:0.22,phase:0.18},1169,'A pale blue ring system crosses the shadow of a planet.'],
+    'aurora-fjord':['Solstice','study-magnetic-north',{folds:2.45,horizon:0.3,lift:0.62},2398,'Green curtains of light reflect off a midnight fjord.'],
+    'contour-mesh':['Lidar','study-laser-cathedral',{grid:76,relief:130,framing:1.88},716,'A luminous cyan terrain grid rises against black.'],
+    'orbit-trap':['Tidal Lock','study-moon-jelly',{radius:0.66,straightness:0.63,zoom:1.65},2718,'Two arcs of tiny spirals enclose a pool of blue.'],
+    'polar-lace':['Corona','study-magma-chamber',{density:7,twist:-3.45},193,'Seven waves of fire spiral into a dark center.'],
+  };
   function presets(id) {
     const gen = generator(id);
     const base = create(id);
@@ -2522,11 +2678,17 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       ['Cool Tones','glacier',{},'The default generator form in a cool palette.'],
       ['Intaglio','indigo',{},'The default generator form in an indigo palette.'],
     ];
-    return [{id:id+'-alap',name:gen.defaultPresetName ?? gen.name+' · Original study',description:gen.description ?? gen.name,state:base},
+    const items=[{id:id+'-alap',name:gen.defaultPresetName ?? gen.name+' · Original study',description:gen.description ?? gen.name,state:base},
       ...recipes.map(([name,palette,values,description],index) => ({
         id:id+'-'+(index+1), name, description,
         state:{...base,seed:hash(id+'-'+index),palette,params:paramsFor(gen,values)}
       }))];
+    if (wallpapers[id]) {
+      const [name,palette,values,seed,description]=wallpapers[id];
+      items.push({id:id+'-wallpaper',name,description,collection:'Wallpapers',
+        state:{...base,seed,palette,params:paramsFor(gen,values)}});
+    }
+    return items;
   }
   function applyPreset(state, preset) {
     if (preset.generator !== state.generator) throw new RangeError('This preset belongs to another world.');
@@ -5588,15 +5750,15 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   }
   function current(project) {
     if(invalid) throw Error('Review or reset Random pool before randomizing.');
-    if(!local && project && project.rngVersion<4){
+    if(!local && project && project.rngVersion<5){
       // A new draw from an old artwork uses its era's active set. Recovered
       // batches bypass this UI helper and retain the saved catalog verbatim.
       return {worlds:catalog.worlds.filter(g=>(g.catalogVersion??1)<=project.rngVersion).map(g=>g.id),
-        palettes:catalog.palettes.slice(0,project.rngVersion===1?130:undefined).map(p=>p.id)};
+        palettes:catalog.palettes.slice(0,project.rngVersion===1?130:160).map(p=>p.id)};
     }
     return local;
   }
-  function open(kind) {
+  function open(kind,palettePicks) {
     const d=document.createElement('dialog');
     d.id='poolPicker';
     d.setAttribute('aria-labelledby','poolTitle');
@@ -5616,6 +5778,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       else if(invalid) chosen[k]=new Set();
       else setAll(k);
     }
+    if(palettePicks)chosen.palettes=new Set(palettePicks.filter(id=>catalog.palettes.some(p=>p.id===id)));
     const names={worlds:'Worlds',palettes:'Palettes'};
     function counts() {
       for(const k of kinds) {
@@ -7095,6 +7258,234 @@ function createStudioPicks(options) {
 }
 
 </script>
+<script id="palette-compare">
+/* One immutable artwork, six rendered colorways and a device-local shortlist. */
+(() => {
+  'use strict';
+  const model=globalThis.StudioModel;
+  const catalog=new Map(model.palettes.map(p=>[p.id,p]));
+  const storageKey='entropy.studio.palettePicks.v1';
+  const limit=12, pageSize=6;
+  const formats={png:'image/png',jpg:'image/jpeg',webp:'image/webp'};
+  const pickLimit='Star up to '+limit+' palettes. Remove one to make room.';
+  let saved=[],temporary=false;
+  function readPicks(){
+    if(temporary)return;
+    try{
+      const data=JSON.parse(localStorage.getItem(storageKey)??'[]');
+      saved=Array.isArray(data)?[...new Set(data.filter(id=>catalog.has(id)))].slice(0,limit):[];
+    }catch{temporary=true;}
+  }
+  function size(ratio,longEdge){
+    return ratio>=1?[longEdge,Math.round(longEdge/ratio)]:[Math.round(longEdge*ratio),longEdge];
+  }
+  function open(source,ratio,apply){
+    const tools=globalThis.StudioExportTools;
+    const state=model.validate(source);
+    if(state.locks.palette||model.colorLocks.every(k=>state.locks[k]))return;
+    const paintWith=entry=>model.setPalette(state,entry.id);
+    const d=document.createElement('dialog');
+    d.id='paletteCompare';
+    d.setAttribute('aria-labelledby','compareTitle');
+    d.innerHTML='<div class="pc-top"><div><h2 id="compareTitle">Compare palettes</h2><p data-info></p></div>'+
+      '<button data-close aria-label="Close comparison">Close</button></div>'+
+      '<div class="pc-tools"><input type="search" aria-label="Search comparison palettes" placeholder="Search name or hex…">'+
+      '<select aria-label="Palette family"></select><button data-new aria-pressed="false">New 90</button>'+
+      '<button data-stars aria-pressed="false"></button><button data-mix title="Reorder the filtered results without changing the artwork">Shuffle</button></div>'+
+      '<div class="pc-grid" aria-label="Color previews"></div>'+
+      '<div class="pc-pager"><span data-count></span><button data-back>Previous</button><button data-next>Next</button></div>'+
+      '<div class="pc-footer"><div class="pc-output"><strong>Starred colors</strong><button data-pool title="Review these palettes in Random pool before applying">Use in pool</button>'+
+      '<select aria-label="Color export size"></select><select aria-label="Color export format"><option value="png">PNG</option><option value="jpg">JPEG 100%</option><option value="webp">WebP 100%</option></select>'+
+      '<button class="accent" data-export>Export ZIP</button><button hidden data-stop>Cancel</button></div>'+
+      '<div role="status"></div><div class="pc-files"></div></div>';
+    const get=selector=>d.querySelector(selector);
+    const query=get('input'),family=get('select'),grid=get('.pc-grid'),files=get('.pc-files');
+    const status=get('[role=status]'),resolution=get('[aria-label="Color export size"]');
+    const starFilter=get('[data-stars]'),newFilter=get('[data-new]'),exportButton=get('[data-export]');
+    const world=model.generator(state.generator,state.rngVersion);
+    const locked=model.colorLocks.filter(k=>state.locks[k]).length;
+    get('[data-info]').textContent=world.name+' · Seed '+state.seed+' · '+(locked?locked+' locked swatches retained. ':'')+'Choose a preview to apply. Star palettes to export together.';
+    family.add(new Option('All families',''));
+    for(const name of [...new Set(model.palettes.map(p=>p.category))].sort())family.add(new Option(name,name));
+    for(const edge of [1280,1920,2560,3840]){
+      const [w,h]=size(ratio,edge);
+      resolution.add(new Option(w+' × '+h,edge,false,edge===1920));
+    }
+    const urls=[],cache=new Map();
+    let page=0,deck=[...model.palettes.slice(160),...model.palettes.slice(0,160)];
+    let stars=false,recent=false,shuffle=0,previewJob,exportJob,timer;
+    readPicks();
+    function message(text){
+      status.textContent=text+(temporary?' Stars are available for this session only.':'');
+    }
+    function counts(){
+      starFilter.textContent='★ '+saved.length+' / '+limit;
+      starFilter.setAttribute('aria-label','Starred palettes, '+saved.length+' of '+limit);
+      starFilter.setAttribute('aria-pressed',String(stars));
+      newFilter.setAttribute('aria-pressed',String(recent));
+      exportButton.disabled=get('[data-pool]').disabled=!saved.length||!!exportJob;
+    }
+    function starLabel(b,p){
+      const on=saved.includes(p.id);
+      b.textContent=on?'★':'☆';
+      b.setAttribute('aria-label',(on?'Unstar ':'Star ')+p.name);
+      b.setAttribute('aria-pressed',String(on));
+      b.title=b.getAttribute('aria-label');
+    }
+    function toggle(b,p){
+      readPicks();
+      if(saved.includes(p.id))saved=saved.filter(id=>id!==p.id);
+      else if(saved.length<limit)saved.push(p.id);
+      else {message(pickLimit);return;}
+      try{localStorage.setItem(storageKey,JSON.stringify(saved));}catch{temporary=true;}
+      starLabel(b,p);counts();
+      if(stars){draw();starFilter.focus();}
+      message(saved.length?saved.length+' starred. Export keeps this composition and your color locks.':'Star palettes to save them on this device.');
+    }
+    function stopJob(job){job?.controller.abort();job?.worker?.terminate();}
+    function clearPreviews(){
+      clearTimeout(timer);
+      stopJob(previewJob);previewJob=null;
+      for(const src of urls)URL.revokeObjectURL(src);
+      urls.length=0;
+    }
+    function job(){return {controller:new AbortController(),worker:tools.getWorker()};}
+    async function render(active,art,w,h,mime){
+      return tools.renderImage(active.worker,art,w,h,mime,false,active.controller.signal,()=>{},1);
+    }
+    async function previews(cards){
+      if(!cards.length||!d.open||exportJob)return;
+      const active=previewJob=job();
+      const [w,h]=size(ratio,384);
+      try{
+        for(const {img,art,p} of cards){
+          let blob=cache.get(p.id);
+          if(!blob){
+            blob=await render(active,art,w,h,'image/png');
+            if(active!==previewJob)return;
+            if(cache.size>=30)cache.delete(cache.keys().next().value);
+            cache.set(p.id,blob);
+          }
+          const src=URL.createObjectURL(blob);urls.push(src);img.src=src;
+        }
+      }catch(e){if(!active.controller.signal.aborted)message('Could not render previews. '+e.message);}
+      finally{active.worker?.terminate();if(active===previewJob)previewJob=null;}
+    }
+    function draw(){
+      clearPreviews();counts();
+      const terms=query.value.trim().toLowerCase().split(/\s+/);
+      const all=stars?saved.map(id=>catalog.get(id)):deck;
+      const filtered=all.filter(p=>{
+        if(family.value&&family.value!==p.category)return false;
+        if(recent&&model.palettes.indexOf(p)<160)return false;
+        const text=[p.name,p.category,...p.colors].join(' ').toLowerCase();
+        return terms.every(t=>text.includes(t));
+      });
+      const n=filtered.length;
+      page=Math.max(0,Math.min(page,Math.ceil(n/pageSize)-1));
+      const start=page*pageSize,visible=filtered.slice(start,start+pageSize);
+      get('[data-back]').disabled=!page;
+      get('[data-next]').disabled=start+pageSize>=n;
+      get('[data-count]').textContent=n?(start+1)+'–'+(start+visible.length)+' of '+n:'No matches';
+      grid.replaceChildren();
+      if(!n)grid.textContent=stars&&!saved.length?'Star a palette in the full list to compare it here.':'Try another search or family.';
+      const cards=[];
+      for(const p of visible){
+        const art=paintWith(p),colors=model.colors(art);
+        const box=document.createElement('div'),choose=document.createElement('button'),star=document.createElement('button');
+        const image=document.createElement('img'),name=document.createElement('strong'),strip=document.createElement('span');
+        box.className='pc-card';choose.className='pc-choose';star.className='pc-star';strip.className='pc-strip';
+        image.alt='';name.textContent=p.name;
+        choose.setAttribute('aria-label','Apply '+p.name);
+        choose.title=p.category+' · '+colors.join(' ');
+        for(const color of colors){const chip=document.createElement('i');chip.style.background=color;strip.append(chip);}
+        choose.append(image,strip,name);
+        choose.onclick=()=>{if(!exportJob){d.close();apply(art);}};
+        starLabel(star,p);star.onclick=()=>toggle(star,p);
+        box.append(choose,star);grid.append(box);
+        cards.push({img:image,art,p});
+      }
+      timer=setTimeout(()=>previews(cards),60);
+    }
+    function resetPage(){page=0;draw();}
+    query.oninput=family.onchange=resetPage;
+    get('[data-back]').onclick=()=>{page--;draw();};
+    get('[data-next]').onclick=()=>{page++;draw();};
+    starFilter.onclick=()=>{stars=!stars;recent=false;family.value=query.value='';resetPage();};
+    newFilter.onclick=()=>{recent=!recent;stars=false;family.value=query.value='';resetPage();};
+    get('[data-mix]').onclick=()=>{
+      const random=model.rng((state.seed+(++shuffle)*1009)>>>0);
+      stars=false;
+      for(let i=deck.length-1;i>0;i--){
+        const j=Math.floor(random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];
+      }
+      resetPage();
+    };
+    get('[data-pool]').onclick=()=>{
+      if(!saved.length)return;
+      d.close();
+      globalThis.StudioPool.open('palettes',saved.slice());
+    };
+    function releaseFiles(){
+      for(const a of files.children)URL.revokeObjectURL(a.href);
+      files.replaceChildren();
+    }
+    function busy(value){
+      for(const node of d.querySelectorAll('button,input,select'))node.disabled=value;
+      get('[data-stop]').hidden=!value;get('[data-stop]').disabled=false;
+      if(value)get('[data-stop]').focus();
+    }
+    get('[data-stop]').onclick=()=>stopJob(exportJob);
+    async function exportPicks(){
+      if(exportJob||!saved.length)return;
+      const chosen=saved.map(id=>catalog.get(id)),[width,height]=size(ratio,Number(resolution.value));
+      const format=get('[aria-label="Color export format"]').value;
+      const active=exportJob=job(),signal=active.controller.signal;
+      stopJob(previewJob);previewJob=null;clearTimeout(timer);busy(true);releaseFiles();
+      const parts=[];
+      let zip=new tools.Zip(),images=[],bytes=0;
+      async function finish(){
+        const manifest={version:1,mode:'colorways',source:state,width,height,format,images};
+        await zip.add('manifest.json',new Blob([JSON.stringify(manifest,null,2)]),signal);
+        parts.push(zip.finish());images=[];zip=new tools.Zip();
+      }
+      try{
+        for(let i=0;i<chosen.length;i++){
+          const p=chosen[i],art=paintWith(p);
+          message('Rendering '+(i+1)+' / '+chosen.length+' · '+p.name+' · '+(bytes/1048576).toFixed(1)+' MiB');
+          const blob=await render(active,art,width,height,formats[format]);
+          signal.throwIfAborted();
+          if(images.length&&zip.offset+blob.size>160*1024*1024)await finish();
+          const base=String(i+1).padStart(2,'0')+'-'+p.id;
+          const file=base+'.'+format;
+          await zip.add(file,blob,signal);
+          await zip.add(base+'.entropy',new Blob([model.serialize(art)]),signal);
+          images.push({file,palette:p.id,colors:model.colors(art),project:art});
+          bytes+=blob.size;
+        }
+        await finish();signal.throwIfAborted();
+        parts.forEach((blob,i)=>{
+          const a=document.createElement('a');
+          a.download='entropy-'+state.seed+'-colors-'+(i+1)+'.zip';
+          a.textContent='Download ZIP '+(i+1)+' · '+(blob.size/1048576).toFixed(1)+' MiB';
+          a.href=URL.createObjectURL(blob);files.append(a);
+        });
+        if(parts.length===1)files.firstChild.click();
+        message(chosen.length+' images and matching projects ready. '+(parts.length>1?'Download each ZIP below.':'Use the link below to download again.'));
+      }catch(e){message(signal.aborted?'Export canceled. No partial files saved.':'Export failed. '+e.message);}
+      finally{active.worker?.terminate();exportJob=null;if(d.open){busy(false);draw();exportButton.focus();}}
+    }
+    exportButton.onclick=exportPicks;
+    get('[data-close]').onclick=()=>d.close();
+    d.oncancel=e=>{if(exportJob){e.preventDefault();stopJob(exportJob);}};
+    d.onclose=()=>{clearPreviews();stopJob(exportJob);releaseFiles();cache.clear();d.remove();document.getElementById('compareColors')?.focus();};
+    document.body.append(d);d.showModal();draw();query.focus();
+    message('One image and an editable project per star. Large sets split into separate ZIPs.');
+  }
+  globalThis.openPaletteCompare=open;
+})();
+
+</script>
 <script id="ui">
 (() => {
   'use strict';
@@ -7265,7 +7656,17 @@ function createStudioPicks(options) {
     box.querySelector('.heading strong').after(poolButton);
     const shuffle = button('RND',() => drawRandom('colors',1),'','Randomize unlocked palette colors');
     shuffle.disabled = Boolean(project.locks.palette) || model.colorLocks.every(key => project.locks[key]);
-    paletteRow.append(psel,shuffle); box.append(paletteRow);
+    const compare=button('Compare',()=>{
+      const source=project;
+      globalThis.openPaletteCompare(source,ratios[view.ratio],art=>{
+        if(project!==source)return notify('Artwork changed. Reopen Compare to use the current artwork.');
+        apply(art);
+      });
+    },'','Compare palettes');
+    compare.title='Preview this artwork in different palettes and export your starred choices.';
+    compare.id='compareColors';
+    compare.disabled=shuffle.disabled;
+    paletteRow.append(psel,compare,shuffle); box.append(paletteRow);
     const sw=el('div','swatch');
     model.colors(project).forEach((color,i)=>{
       const control=lock(model.colorLocks[i],'Color '+(i+1));
@@ -7353,7 +7754,9 @@ function createStudioPicks(options) {
   }
   let presetCatalog;
   const normalizePresetSearch = value => value.toLocaleLowerCase('en').normalize('NFD').replace(/\p{M}/gu,'');
-  $('browsePresets').onclick=()=>{
+  $('wallpapers').onclick=()=>browsePresets('wallpapers');
+  $('browsePresets').onclick=()=>browsePresets('browsePresets');
+  function browsePresets(opener){
     presetCatalog ??= generators.flatMap(generator => model.presets(generator.id).map(preset => ({
       generator, preset,
       searchText:normalizePresetSearch([preset.name,generator.name,generator.category,preset.description].join(' '))
@@ -7368,6 +7771,7 @@ function createStudioPicks(options) {
     const category = el('select');
     category.setAttribute('aria-label','Preset category');
     category.add(new Option('All categories',''));
+    category.add(new Option('Wallpapers','Wallpapers',false,opener==='wallpapers'));
     const categories = [...new Set(catalog.map(({generator})=>generator.category))].sort((a,b)=>a.localeCompare(b,'en'));
     for (const name of categories) category.add(new Option(name,name));
     const list = el('div','command-list');
@@ -7386,7 +7790,8 @@ function createStudioPicks(options) {
       list.replaceChildren();
       let total = 0;
       for (const {generator,preset,searchText} of catalog) {
-        if (category.value && category.value !== generator.category) continue;
+        if (category.value==='Wallpapers' ? preset.collection!=='Wallpapers' :
+          category.value && category.value!==generator.category) continue;
         if (!words.every(word=>searchText.includes(word))) continue;
         const card = button('',()=>{
           const target = model.selectGenerator(project,generator.id);
@@ -7395,8 +7800,8 @@ function createStudioPicks(options) {
         });
         card.title = preset.description;
         const preview = el('canvas');
-        preview.width = 192;
-        preview.height = 85;
+        preview.width = 256;
+        preview.height = 144;
         preview.setAttribute('aria-hidden','true');
         preview.thumbProject = preset.state;
         const name = preset.name.replace(generator.name+' · ','');
@@ -7414,12 +7819,12 @@ function createStudioPicks(options) {
       if (event.key==='Escape') dialog.close();
       else list.querySelector('button')?.click();
     };
-    dialog.onclose = ()=>{ clearPreviews(); dialog.remove(); $('browsePresets').focus(); };
+    dialog.onclose = ()=>{ clearPreviews(); dialog.remove(); $(opener).focus(); };
     document.body.append(dialog);
     dialog.showModal();
     filter();
     query.focus();
-  };
+  }
   function sync() {
     const active=document.activeElement;
     const focusId=active?.id, focusLabel=active?.getAttribute('aria-label');
@@ -7612,7 +8017,7 @@ function createStudioPicks(options) {
   function openCommands(){
     const d=el('dialog','entropy-command'), h=el('h2','','Commands'), q=el('input'), list=el('div','command-list');
     d.setAttribute('aria-label','Commands');q.placeholder='Search commands or generators…';q.setAttribute('aria-label','Search commands');
-    const actions=[['Random','random'],['View settings','settingsButton'],['Run benchmark','monitorButton'],['Export image','exportButton'],['Gallery','gallery'],['Color lab','color'],['Evolution','evolution'],['Animation','animationButton'],['Node editor','graphButton'],['Save project','saveFile'],['Open project','loadFile'],['Undo','undo'],['Redo','redo']].map(([label,id])=>[label,()=>$(id).click()]);
+    const actions=[['Random','random'],['View settings','settingsButton'],['Run benchmark','monitorButton'],['Export image','exportButton'],['Gallery','gallery'],['Color lab','color'],['Compare palettes','compareColors'],['Wallpapers','wallpapers'],['Evolution','evolution'],['Animation','animationButton'],['Node editor','graphButton'],['Save project','saveFile'],['Open project','loadFile'],['Undo','undo'],['Redo','redo']].map(([label,id])=>[label,()=>$(id).click()]);
     generators.forEach(g=>actions.push([g.name,()=>apply(model.selectGenerator(project,g.id))]));
     function filter(){list.replaceChildren();for(const [label,action] of actions){
       if(label.toLocaleLowerCase('en').includes(q.value.toLocaleLowerCase('en'))) list.append(button(label,()=>{d.close();action();}));
@@ -7640,4 +8045,4 @@ function createStudioPicks(options) {
 })();
 
 </script>
-<script type="application/json" id="studio-components">{"version":1,"components":[{"source":"src/template.html","sha256":"0778e799e510eb47c679f513c6ad553342dc82a34c0041d44589e33ffc5201bc","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/style.css","sha256":"c52fbf13b460fd484fa5d910b6e6f13cde35b700febdfcc2662c34238540a670","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/boot.js","sha256":"2e547c9cb7e55b483ec6eda0ae2721d3d79ef5dfe904e98f228f326d4a4c1326","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/preview.js","sha256":"982b1663daea0e108ca5fc50354ed6e3fab6e12ec4f929aed22d60689353b2c4","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/fields.js","sha256":"a76e1251598d173238e3323f7515e1df50d39338bf4f62f3b72452f285a39448","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/vectors.js","sha256":"c99d5e93f6e70cc895a304838096d0caf5f160294ff05b413cc3d5acbe1ba19c","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/model.js","sha256":"3b5911ff39600ce806dcdc80d49b40d65e4775ef7fc3906e558242d74f17702f","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/autosave.js","sha256":"7029d201f1ec7a4cc0a5141af6029e2a4b3348172e34dfb377634a8b11b98b6f","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/gpu.js","sha256":"6c5234fcf46b7848375a6f3232dcfeb01b5d71fb6bcb0c17b16915d7dcee7ed4","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/color-math.js","sha256":"6cd4a70dfa3df01086c7253451a611de6ac6f4e804c3ee05fe7af66b47de0897","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/labs.js","sha256":"21e8465948e67e77b8340c64642c93fa2ae1a3ef68dda8d55b3ce7a9f377524b","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/graph.js","sha256":"332620c6770068ecb59c956a43ab4737dec206b3bd874bb75b14377c89f312f6","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/webm.js","sha256":"8b07b49c4c93497558d81a056d306d5db6d2ea2700452ed8ad22daefa0d6ba1c","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/animation.js","sha256":"a71b57609fd61e41c97313980a6f54e3c1e2a683ca82e3ca061c83fc98e08567","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/svg.js","sha256":"0f0894e9029c477f9d8206b328c5ec834dea2a26729d52a64c7bf1d421cd01ca","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/monitor.js","sha256":"1e9c480fa1dc7ec189373927b4d38019cc71002b9e511317bf4774667836d10c","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/batch-cache.js","sha256":"ae52d3a65477c59536801eb8c3ad47075a76a6d0b6bdd578ff8184d3279cd497","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/random-pool.js","sha256":"3d34a811396b7ffb109f9c9441b247451e9d832a83c093d71fe0380152901b29","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/export-recipes.js","sha256":"66973c9bffb15e29917c8694a2ef5f1dc75294fda3462f357de5b73e42406b03","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/export.js","sha256":"ab8f3daa9ac91b903c51fa93fc62597ea7a3daaef0ffe1649048c5459e5a139a","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/quick-picks.js","sha256":"d4d4ebdcea17f39e5235287fb3ceea377fbae2c0d873099b1f60d735d00c15ec","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/ui.js","sha256":"8b9a6497557df5dee514ee1041b1d3f889dd1694ce636c82614942e80a17bb4f","origin":"ENTROPY STUDIO","license":"NOASSERTION"}]}</script></body></html>
+<script type="application/json" id="studio-components">{"version":1,"components":[{"source":"src/template.html","sha256":"3aca3ada20180e9291eac5ffeb5826a9bf0d2f73193876e5f71704e9d767d0ec","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/style.css","sha256":"b6865ef0ba56a4bc2bee5c87557ce8289b768c0833e95ccbd1c8ab82ab53e411","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/boot.js","sha256":"2e547c9cb7e55b483ec6eda0ae2721d3d79ef5dfe904e98f228f326d4a4c1326","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/preview.js","sha256":"982b1663daea0e108ca5fc50354ed6e3fab6e12ec4f929aed22d60689353b2c4","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/fields.js","sha256":"a76e1251598d173238e3323f7515e1df50d39338bf4f62f3b72452f285a39448","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/vectors.js","sha256":"41893c67d8a5d077a29420b91ba8d599ee33459d4480d36ac3d9e6d325c97af5","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/model.js","sha256":"cbc4ab5d97964acb4e64f81d01ca9efe1489efde8c32675191c1122cb6678669","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/autosave.js","sha256":"7029d201f1ec7a4cc0a5141af6029e2a4b3348172e34dfb377634a8b11b98b6f","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/gpu.js","sha256":"6c5234fcf46b7848375a6f3232dcfeb01b5d71fb6bcb0c17b16915d7dcee7ed4","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/color-math.js","sha256":"6cd4a70dfa3df01086c7253451a611de6ac6f4e804c3ee05fe7af66b47de0897","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/labs.js","sha256":"21e8465948e67e77b8340c64642c93fa2ae1a3ef68dda8d55b3ce7a9f377524b","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/graph.js","sha256":"332620c6770068ecb59c956a43ab4737dec206b3bd874bb75b14377c89f312f6","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/webm.js","sha256":"8b07b49c4c93497558d81a056d306d5db6d2ea2700452ed8ad22daefa0d6ba1c","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/animation.js","sha256":"a71b57609fd61e41c97313980a6f54e3c1e2a683ca82e3ca061c83fc98e08567","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/svg.js","sha256":"0f0894e9029c477f9d8206b328c5ec834dea2a26729d52a64c7bf1d421cd01ca","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/monitor.js","sha256":"1e9c480fa1dc7ec189373927b4d38019cc71002b9e511317bf4774667836d10c","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/batch-cache.js","sha256":"ae52d3a65477c59536801eb8c3ad47075a76a6d0b6bdd578ff8184d3279cd497","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/random-pool.js","sha256":"d516981156e0dab5434ca27a8a8dd621a4fffc0ddc3b4c3de6cc8d5af1677dd3","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/export-recipes.js","sha256":"66973c9bffb15e29917c8694a2ef5f1dc75294fda3462f357de5b73e42406b03","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/export.js","sha256":"ab8f3daa9ac91b903c51fa93fc62597ea7a3daaef0ffe1649048c5459e5a139a","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/quick-picks.js","sha256":"d4d4ebdcea17f39e5235287fb3ceea377fbae2c0d873099b1f60d735d00c15ec","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/palette-compare.js","sha256":"638d8c9da79bbe60b3e58127f38be3cd3ffded26c08ff96316592b97f5df1b86","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/ui.js","sha256":"9735983b84afc828035eb694fc3822e9794e480b350d87d3ad585b7ee928df20","origin":"ENTROPY STUDIO","license":"NOASSERTION"}]}</script></body></html>

@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const VERSION = 1;
-  const RNG_VERSION = 4;
+  const RNG_VERSION = 5;
   const LEGACY_PALETTE_COUNT = 130;
   const MAX_SEED = 0xffffffff;
   const COLOR_LOCKS = Array.from({length:5}, (_,i) => 'color-'+(i+1));
@@ -99,12 +99,103 @@
     ['High Key','lavender-milk','Lavender Milk','#77718e #a59bbc #c7b9d8 #e3d8e6 #fff4ef'],
     ['High Key','sage-silk','Sage Silk','#667e72 #94ab91 #bed0b5 #dde3cf #f9f7e9'],
     ['High Key','peach-ice','Peach Ice','#6c8492 #a3bcca #e3b8b2 #f6d6c6 #fff6ec'],
+    ['Laser Club','laser-cathedral','Laser Cathedral','#060612 #29206e #287dff #3affdd #e3fff7'],
+    ['Laser Club','hot-pursuit','Hot Pursuit','#100616 #550e44 #e90965 #ff6333 #fff277'],
+    ['Laser Club','bit-crush','Bit Crush','#090520 #590da0 #ef29de #51dcfa #ebfffb'],
+    ['Laser Club','acid-circuit','Acid Circuit','#040f18 #01474f #05a98c #b4f425 #fffdc6'],
+    ['Laser Club','pinball-wizard','Pinball Wizard','#110b30 #3048e7 #c148fe #ff6490 #ffe6ac'],
+    ['Laser Club','subwoofer','Subwoofer','#0e0812 #472039 #c64839 #ffad29 #f9ffcf'],
+    ['Black Glass','dark-current','Dark Current','#010409 #06131f #16344d #277f94 #86e2e8'],
+    ['Black Glass','pulse-red','Pulse Red','#060405 #26040a #680618 #cf0923 #ff6a46'],
+    ['Black Glass','midnight-chrome','Midnight Chrome','#030407 #16191f #424c58 #8999ae #f5faff'],
+    ['Black Glass','ultraviolet-ink','Ultraviolet Ink','#08040f #1d0e35 #44205e #8346b3 #e6bbff'],
+    ['Black Glass','verdigris-steel','Verdigris Steel','#050e0d #0e2320 #19453b #3f9072 #c4fda9'],
+    ['Black Glass','smoked-quartz','Smoked Quartz','#090608 #21191e #504048 #936f65 #ffbf94'],
+    ['Saltwater','aegean-tiles','Aegean Tiles','#041b47 #0356a1 #159ed3 #6de5db #fff4ca'],
+    ['Saltwater','kelp-forest','Kelp Forest','#071e22 #0c4851 #508572 #98bc69 #ffda91'],
+    ['Saltwater','moon-jelly','Moon Jelly','#141a38 #303580 #6b7ddf #aac3fb #ffd5ed'],
+    ['Saltwater','lagoon-sand','Lagoon Sand','#062d39 #13888c #63cebd #e4c394 #fef6cb'],
+    ['Saltwater','cold-swell','Cold Swell','#0a162c #184065 #4b8095 #88b2ba #e9efe7'],
+    ['Saltwater','coral-spawn','Coral Spawn','#28162a #7c294e #d25368 #ffad8c #fcffd7'],
+    ['Signal Flags','regatta','Regatta','#14233d #174fa3 #e72c35 #f9c222 #fbf9ec'],
+    ['Signal Flags','hazard-tape','Hazard Tape','#141415 #423e37 #ca5c05 #f0bd05 #f8f4d0'],
+    ['Signal Flags','diving-bell','Diving Bell','#002e38 #007179 #c94b21 #ff9c33 #fcf4d7'],
+    ['Signal Flags','freight-yard','Freight Yard','#24212a #87252b #e6592a #5ab2ac #e9e9d4'],
+    ['Signal Flags','semaphore','Semaphore','#161e36 #66317c #fe4354 #86ddcb #f5f5c2'],
+    ['Signal Flags','crosswind','Crosswind','#171c26 #004f88 #008ac8 #f9ac04 #fff3e1'],
+    ['Film Stock','bleach-bypass','Bleach Bypass','#14191c #34434c #718086 #b59e89 #f0e6ce'],
+    ['Film Stock','drive-in','Drive In','#240e22 #683459 #ba5671 #d28f62 #fddca2'],
+    ['Film Stock','expired-roll','Expired Roll','#27172b #624455 #9c6e4f #e8ad77 #f7edbb'],
+    ['Film Stock','contact-print','Contact Print','#0e0e0d #383934 #7e7d77 #c1bfb5 #fcfbef'],
+    ['Film Stock','redscale','Redscale','#200a08 #701711 #b84319 #e79038 #ffd389'],
+    ['Film Stock','day-for-night','Day for Night','#0b1021 #122d5d #3e6489 #83a2b0 #d7e9d7'],
+    ['Greenhouse','rain-on-ferns','Rain on Ferns','#061c19 #12583e #479f54 #b1cf64 #f6f2ba'],
+    ['Greenhouse','dragon-fruit','Dragon Fruit','#22172a #7f1f51 #e84575 #acd551 #ffffd9'],
+    ['Greenhouse','cactus-bloom','Cactus Bloom','#27282e #276658 #7e9a6f #ee8093 #fbdcbd'],
+    ['Greenhouse','water-lily','Water Lily','#13203d #276861 #60ada1 #db8ea9 #ffefee'],
+    ['Greenhouse','lemon-balm','Lemon Balm','#2b2c14 #496823 #89b537 #eedf58 #fffae0'],
+    ['Greenhouse','pitcher-plant','Pitcher Plant','#220e18 #732342 #b14e3e #94a650 #eae8a2'],
+    ['Desert Sky','utah-noon','Utah Noon','#2c1a28 #893528 #d27144 #5db8c5 #ffe3b5'],
+    ['Desert Sky','violet-mesa','Violet Mesa','#211533 #604873 #a482b2 #e99b79 #fce1a1'],
+    ['Desert Sky','calima','Calima','#32211e #805045 #c38e60 #e0bb81 #f7eac8'],
+    ['Desert Sky','blue-hour-dunes','Blue Hour Dunes','#0c1530 #19396b #3656a0 #ab83bd #f7b897'],
+    ['Desert Sky','dry-riverbed','Dry Riverbed','#2d2424 #6a584c #a6916d #d3bd8f #e9f6ec'],
+    ['Desert Sky','sand-viper','Sand Viper','#1b130a #643a12 #b8731c #f0c548 #f8f4ba'],
+    ['Porcelain','cobalt-brush','Cobalt Brush','#071342 #1c3e87 #497acd #a5c9e6 #f8f9ee'],
+    ['Porcelain','rice-paper','Rice Paper','#312928 #745d56 #aa9a85 #ded4b7 #fff9e7'],
+    ['Porcelain','crackle-glaze','Crackle Glaze','#182632 #3f5b69 #91aab0 #c6ddce #fbf8e1'],
+    ['Porcelain','tea-stain','Tea Stain','#37221f #854434 #c47862 #e3bf93 #fff6dc'],
+    ['Porcelain','peony-bowl','Peony Bowl','#401739 #95355d #c9748f #edced5 #fff7f1'],
+    ['Porcelain','willow-pattern','Willow Pattern','#142c25 #166350 #4e9686 #a8d4b8 #fcfce8'],
+    ['Polar Night','norwegian-sea','Norwegian Sea','#090f25 #182652 #28609e #4ba8c9 #e0feff'],
+    ['Polar Night','glacier-vein','Glacier Vein','#051c2f #074862 #088c9c #69dacc #e7fff0'],
+    ['Polar Night','frost-halo','Frost Halo','#1e1e35 #504c79 #8b86b5 #d2b6d3 #fff8e0'],
+    ['Polar Night','snow-blind','Snow Blind','#39506a #6689a3 #98bfd5 #cceaf4 #feffff'],
+    ['Polar Night','long-december','Long December','#151223 #352348 #90506e #e99477 #fdeab1'],
+    ['Polar Night','magnetic-north','Magnetic North','#09152a #273267 #086c77 #20db91 #eaff78'],
+    ['Electric Orchard','cherry-soda','Cherry Soda','#25031c #820341 #ed0751 #fd7b79 #ffe2a7'],
+    ['Electric Orchard','lime-voltage','Lime Voltage','#0d162d #183888 #2294bc #97f526 #fbffac'],
+    ['Electric Orchard','mango-rush','Mango Rush','#30102c #9a1d5e #ed4e33 #ffb000 #fff7a0'],
+    ['Electric Orchard','tangerine-tango','Tangerine Tango','#291239 #6f27b8 #de3f78 #ff8e1b #ffeab4'],
+    ['Electric Orchard','grape-laser','Grape Laser','#160831 #530ec7 #ab46fd #dda5ff #caffc6'],
+    ['Electric Orchard','blue-raspberry','Blue Raspberry','#13062b #3424a8 #0ca3ea #15fde0 #fdfdb4'],
+    ['Embers','kiln-door','Kiln Door','#0a0705 #4c1307 #b2320a #ff8016 #fff4a4'],
+    ['Embers','magma-chamber','Magma Chamber','#130715 #47093b #a51344 #f75423 #fbe882'],
+    ['Embers','blacksmith','Blacksmith','#0f131a #2d3641 #865243 #f18d32 #fff4c3'],
+    ['Embers','volcanic-ash','Volcanic Ash','#171215 #443737 #7a6060 #c58160 #f8cbb1'],
+    ['Embers','campfire-smoke','Campfire Smoke','#1c192a #3d4665 #a74f54 #ed9459 #f7e0ad'],
+    ['Embers','coal-spark','Coal Spark','#07080a #171821 #64252c #f14712 #ffd648'],
+    ['City Lights','train-window','Train Window','#0b111c #264157 #428f96 #e5925e #fdf1b8'],
+    ['City Lights','arcade-token','Arcade Token','#150e2c #511f51 #ab3275 #f49a34 #fff59b'],
+    ['City Lights','wet-asphalt','Wet Asphalt','#0c101b #2d3554 #537999 #94b6dd #fceacc'],
+    ['City Lights','rooftop-pool','Rooftop Pool','#12163e #164580 #0288c6 #44ddce #fce9ad'],
+    ['City Lights','last-tram','Last Tram','#15151f #3a2854 #a53e56 #f37264 #fde5cf'],
+    ['City Lights','street-lamp','Street Lamp','#101824 #17423e #797740 #e9b947 #fff3c4'],
+    ['Paper Cut','bauhaus-blocks','Bauhaus Blocks','#171822 #214189 #d82531 #f4bb19 #f9eed3'],
+    ['Paper Cut','carnival-poster','Carnival Poster','#281632 #8d3084 #f0445a #34c4b8 #f6e9a8'],
+    ['Paper Cut','forest-collage','Forest Collage','#1e2926 #366857 #b55536 #d6a44f #faf2d3'],
+    ['Paper Cut','school-atlas','School Atlas','#212641 #345888 #7eb4a3 #f3a687 #f8f2d8'],
+    ['Paper Cut','indigo-sun','Indigo Sun','#171431 #443184 #7659c1 #fd7938 #ffe57b'],
+    ['Paper Cut','paper-kite','Paper Kite','#242344 #275b9b #5fb9db #fb5960 #fef2b4'],
+    ['Soft Light','cloudberries','Cloudberries','#734359 #b56a73 #f09072 #fed6a4 #fff6df'],
+    ['Soft Light','lilac-linen','Lilac Linen','#463762 #847199 #b6a0c9 #ebd7e8 #fff8fb'],
+    ['Soft Light','coconut-foam','Coconut Foam','#405857 #74938a #a4c1af #e2ebd0 #fffeeb'],
+    ['Soft Light','morning-swim','Morning Swim','#365175 #4e8aaf #8bc8d4 #c1e5de #fff2ca'],
+    ['Soft Light','baby-bluebells','Baby Bluebells','#515196 #6f8bd0 #9cc8f5 #dae6ff #fff3f8'],
+    ['Soft Light','rose-quartz','Rose Quartz','#602645 #995c81 #cd91aa #f3c2c1 #fff1e8'],
+    ['Duotone','blueprint-negative','Blueprint Negative','#031530 #103c7d #236bc8 #73b4ed #dff8ff'],
+    ['Duotone','radioactive','Radioactive','#021007 #043f15 #07943e #35fa57 #ddffb7'],
+    ['Duotone','carmine-proof','Carmine Proof','#1b0209 #5e071c #ac1337 #fa4b60 #ffe4ce'],
+    ['Duotone','thermal-paper','Thermal Paper','#150820 #421179 #8a27cc #e679fb #fff1ff'],
+    ['Duotone','warm-sepia','Warm Sepia','#1f120a #60371a #a96f30 #e4b467 #fff4d0'],
+    ['Duotone','printer-toner','Printer Toner','#000207 #26272a #696b70 #b9bbbe #ffffff'],
   ].map(([category,id,name,stops]) => ({category,id:'study-'+id,name,colors:stops.split(' ')}));
   const palettes = Object.freeze([...classicPalettes,...paletteFamilies.flatMap(([id,category,stops]) =>
     paletteHues.map((hue,index) => ({id:id+'-'+index,name:category+' · '+hue,category,
       colors:stops.map(([offset,s,l])=>hslHex(30*index+offset,s,l))}))),
     ...outrunPalettes,...studioPalettes,...expandedPalettes
   ].map(entry=>Object.freeze({...entry,colors:Object.freeze(entry.colors)})));
+  const palettePositions=new Map(palettes.map((entry,i)=>[entry.id,i]));
   function generator(id,version=RNG_VERSION) {
     const result = globalThis.EntropyGenerators.find(entry => entry.id === id);
     if (!result) throw new RangeError('Unknown generator.');
@@ -228,7 +319,7 @@
     if (!object(raw)) throw new TypeError('Invalid project file.');
     if (raw.version === 0) raw = {...raw, version:1, generator:raw.generator ?? raw.world, params:raw.params ?? raw.settings ?? {}, locks:raw.locks ?? {}};
     if (raw.version !== VERSION) throw new RangeError('Unsupported project version.');
-    if (raw.rngVersion !== undefined && ![1,2,3,RNG_VERSION].includes(raw.rngVersion)) throw new RangeError('Unsupported random source version.');
+    if (raw.rngVersion !== undefined && ![1,2,3,4,RNG_VERSION].includes(raw.rngVersion)) throw new RangeError('Unsupported random source version.');
     const gen = generator(raw.generator,raw.rngVersion??1);
     const result = {...create(gen.id), rngVersion:raw.rngVersion??1, seed:normalizeParameter({key:'seed',type:'integer',min:0,max:MAX_SEED,step:1},raw.seed), palette:ensurePalette(raw.palette, raw.customColors), params:paramsFor(gen, raw.params, true),
       locks:locksFor(gen, raw.locks ?? {}), sequence:uint(raw.sequence ?? 0)};
@@ -286,7 +377,7 @@
     return setCustomColors(state,incoming);
   }
   function rng(seed, version=RNG_VERSION) {
-    if (![1,2,3,RNG_VERSION].includes(version)) throw new RangeError('Unsupported random source version.');
+    if (![1,2,3,4,RNG_VERSION].includes(version)) throw new RangeError('Unsupported random source version.');
     let count = seed >>> 0;
     return () => {
       count = (count + 0x6d2b79f5) >>> 0;
@@ -310,7 +401,7 @@
     // Older projects retain the catalog used when their batch was created.
     // An explicit choice of newer worlds opts this pool into those entries.
     const all=globalThis.EntropyGenerators, version=state.rngVersion??1;
-    const worlds=version>=4 ? all.filter(g=>!g.retired) :
+    const worlds=version>=4 ? all.filter(g=>!g.retired || version<(g.retiredSince??4)) :
       all.filter(g=>(g.catalogVersion??1)<=version || pool?.worlds.includes(g.id)).map(g=>generator(g.id,version));
     const pinned=Object.keys(state.params).filter(key=>state.locks[key]);
     // A restricted batch starts each draw at the same artwork. Keep that
@@ -371,10 +462,17 @@
       const current = colors(next);
       // A v1 artwork without an explicit palette pool keeps the original 130
       // choices. A saved explicit v1 pool also keeps its old full/subset rule.
-      const legacy=(state.rngVersion??1)===1;
-      const oldCatalog=palettes.slice(0,LEGACY_PALETTE_COUNT);
-      const oldPool=legacy && (!pool || pool.palettes.every(id=>oldCatalog.some(p=>p.id===id)));
-      const selection=oldPool?oldCatalog:palettes;
+      const version=state.rngVersion??1;
+      let limit=version===1 ? LEGACY_PALETTE_COUNT : version<5 ? 160 : palettes.length;
+      // Preserve the full/subset distinction for explicit v1–v4 jobs too.
+      if(pool && limit<palettes.length) {
+        for(const id of pool.palettes) {
+          const index=palettePositions.get(id);
+          if(index>=160){limit=palettes.length;break;}
+          if(index>=LEGACY_PALETTE_COUNT)limit=160;
+        }
+      }
+      const selection=limit===palettes.length?palettes:palettes.slice(0,limit);
       const includeSource=nonce!==undefined && pool && pool.palettes.length<selection.length;
       const options = selection.filter(p => (!pool || pool.palettes.includes(p.id)) &&
         (includeSource || p.id !== next.palette) && (scope !== 'colors' ||
@@ -501,6 +599,21 @@
       ['Storm Print','study-obsidian-glass',{rows:11,chop:1.23,hatching:3},'Short breaking crests in smoky glass tones.']],
     "inversion-garden": [["Glass Flower","reef",{"density":4.0,"offset":0.74},"Loose floral networks with few mirror folds."],["Mirror Chamber","glacier",{"density":8.0,"offset":1.14},"Repeated inversion produces dense blue discs."]],
   };
+  // Separate IDs keep the numbered studies stable across collection edits.
+  const wallpapers = {
+    'silk':['Redline','study-pulse-red',{threads:213,fold:2.21,spread:148},2912,'Fine scarlet ribbons meet across a black field.'],
+    'folded-silk':['Nightfall','study-midnight-chrome',{scale:4.4,warp:1.43},81811,'Silver folds curve around deep black pools.'],
+    'dune-light':['Afterglow','study-blue-hour-dunes',{scale:1.2,warp:1.05,grain:5},533,'A smooth wave of rose light crosses a blue ridge.'],
+    'veined-marble':['Mineral Vein','study-verdigris-steel',{scale:3.25,warp:1.37},2117,'Soft jade channels twist through dark stone.'],
+    'quasicrystal':['Frozen Glass','study-glacier-vein',{density:7,scale:1.6,facet:5.1},906,'Ice blue rings interlock across a sevenfold lattice.'],
+    'contour-islands':['Salt Flats','study-dry-riverbed',{scale:1.65,density:11},431,'Fine contour lines follow pale ochre islands.'],
+    'spiral-galaxy':['Night Bloom','study-ultraviolet-ink',{density:4,twist:5.3,inclination:2.85},5102,'Four violet arms spiral around an inclined galactic core.'],
+    'ringed-giant':['Blue Eclipse','study-wet-asphalt',{radius:0.72,tilt:0.22,phase:0.18},1169,'A pale blue ring system crosses the shadow of a planet.'],
+    'aurora-fjord':['Solstice','study-magnetic-north',{folds:2.45,horizon:0.3,lift:0.62},2398,'Green curtains of light reflect off a midnight fjord.'],
+    'contour-mesh':['Lidar','study-laser-cathedral',{grid:76,relief:130,framing:1.88},716,'A luminous cyan terrain grid rises against black.'],
+    'orbit-trap':['Tidal Lock','study-moon-jelly',{radius:0.66,straightness:0.63,zoom:1.65},2718,'Two arcs of tiny spirals enclose a pool of blue.'],
+    'polar-lace':['Corona','study-magma-chamber',{density:7,twist:-3.45},193,'Seven waves of fire spiral into a dark center.'],
+  };
   function presets(id) {
     const gen = generator(id);
     const base = create(id);
@@ -508,11 +621,17 @@
       ['Cool Tones','glacier',{},'The default generator form in a cool palette.'],
       ['Intaglio','indigo',{},'The default generator form in an indigo palette.'],
     ];
-    return [{id:id+'-alap',name:gen.defaultPresetName ?? gen.name+' · Original study',description:gen.description ?? gen.name,state:base},
+    const items=[{id:id+'-alap',name:gen.defaultPresetName ?? gen.name+' · Original study',description:gen.description ?? gen.name,state:base},
       ...recipes.map(([name,palette,values,description],index) => ({
         id:id+'-'+(index+1), name, description,
         state:{...base,seed:hash(id+'-'+index),palette,params:paramsFor(gen,values)}
       }))];
+    if (wallpapers[id]) {
+      const [name,palette,values,seed,description]=wallpapers[id];
+      items.push({id:id+'-wallpaper',name,description,collection:'Wallpapers',
+        state:{...base,seed,palette,params:paramsFor(gen,values)}});
+    }
+    return items;
   }
   function applyPreset(state, preset) {
     if (preset.generator !== state.generator) throw new RangeError('This preset belongs to another world.');

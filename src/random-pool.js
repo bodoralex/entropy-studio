@@ -31,15 +31,15 @@
   }
   function current(project) {
     if(invalid) throw Error('Review or reset Random pool before randomizing.');
-    if(!local && project && project.rngVersion<4){
+    if(!local && project && project.rngVersion<5){
       // A new draw from an old artwork uses its era's active set. Recovered
       // batches bypass this UI helper and retain the saved catalog verbatim.
       return {worlds:catalog.worlds.filter(g=>(g.catalogVersion??1)<=project.rngVersion).map(g=>g.id),
-        palettes:catalog.palettes.slice(0,project.rngVersion===1?130:undefined).map(p=>p.id)};
+        palettes:catalog.palettes.slice(0,project.rngVersion===1?130:160).map(p=>p.id)};
     }
     return local;
   }
-  function open(kind) {
+  function open(kind,palettePicks) {
     const d=document.createElement('dialog');
     d.id='poolPicker';
     d.setAttribute('aria-labelledby','poolTitle');
@@ -59,6 +59,7 @@
       else if(invalid) chosen[k]=new Set();
       else setAll(k);
     }
+    if(palettePicks)chosen.palettes=new Set(palettePicks.filter(id=>catalog.palettes.some(p=>p.id===id)));
     const names={worlds:'Worlds',palettes:'Palettes'};
     function counts() {
       for(const k of kinds) {
