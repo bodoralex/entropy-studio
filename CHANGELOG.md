@@ -1,5 +1,9 @@
 # Változások
 
+2026. december 27. v71. A Random bal oldalára került a Previous step gomb. A korábbi rajzolási módot a megnyitott mű megtartja, az új teljes sorsolás és a világváltás automatikusan a jelenlegi változatot használja. A Gabor Weave és az Orbit Trap kikerült az aktív választékból. A Wallpapers új tagja a Moonlit Silk.
+
+A Tree Rings finom rostokat, a Spiral Galaxy több korongot és nagyítást, a Quasicrystal szélesebb élességtartományt kapott. A Reaction Garden, a Turing Skin, a Brusselator és az Excitable Waves átlósan is számol a szomszédokkal. A Snowflake Front és a Dendritic Plate jégtűket rajzol. A Rössler Coil térben forgatható. A Hénon Fold ívben szétnyíló rétegeket kapott, az Ikeda Knot ellenőrzi a pálya lefedését, a De Jong Smoke fókusza állítható. A Mycelium Flow teljes látómezőből induló szálainak sodrása változtatható.
+
 2026. december 26. v70. A Wallpapers gomb 12 kész, szerkeszthető hátteret nyit. A Compare hat színváltozatot rajzol ugyanabból a képből. A csillaggal jelölt palettákat ZIP-ben vagy közös véletlen készletként használhatod. A 90 új palettával 250-re nőtt a kínálat. A Branching Canopy a korábbi projektekhez megmaradt.
 
 2026. december 26. v69. A véletlen képsorozatok méretbecslése figyelembe veszi a teljes sorozat összetételét. A műhely jelzi, ha a hat előnézetnél több képet mért. A tényleges export képei és sorrendje változatlanok.

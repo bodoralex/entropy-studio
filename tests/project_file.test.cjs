@@ -94,7 +94,7 @@ test('every shipped world opens its versioned default artwork and reproduces its
     const previous=expected(false);
     assert.deepEqual(JSON.parse(model.serialize(model.validate(previous))),previous,id);
     const fresh=model.create(id);
-    assert.equal(fresh.rngVersion,5);
+    assert.equal(fresh.rngVersion,6);
     assert.deepEqual(JSON.parse(model.serialize(fresh)),JSON.parse(JSON.stringify(fresh)),id);
     const original = model.presets(id)[0].state;
     const expectedPreset=fresh;

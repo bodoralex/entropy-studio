@@ -1,6 +1,8 @@
 # Projektfájl és randomizálás
 
-Catalog v5 keeps the existing artwork schema. New artwork uses 250 palettes and 74 active generators. Version 1 defaults to 130 palettes and versions 2–4 to 160. Explicit pools can opt into newer palettes. Branching Canopy remains available to v4 replay and old files. New UI draws filter all five archived worlds. The comparison ZIP stores a single validated artwork per .entropy file, plus its pixel dimensions and palette ID in manifest.json.
+Catalog v6 preserves the artwork schema and uses 250 palettes and 72 active generators. A v5 job can still use all 74 generators from that edition. Gabor Weave and Orbit Trap stay available to old artwork. Stored artwork, ordinary exports, variations and resumed jobs use their recorded version. New world and preset selections, Entire composition, Switch generator and new Full random batches use v6. Export upgrades a copy. Update this artwork explicitly upgrades the editor state, including remembered parameters. It raises unlocked legacy orbit or thread detail values of zero to 100. Undo restores the previous state.
+
+Version 1 defaults to 130 palettes and versions 2–4 to 160. Explicit pools can opt into newer palettes. Branching Canopy remains available to v4 replay and old files. New UI draws filter all seven archived worlds. The comparison ZIP stores a single validated artwork per .entropy file, plus its pixel dimensions and palette ID in manifest.json.
 
 A hordozható dokumentum UTF-8 JSON. A fájl a jelenlegi kompozíciót és a meglátogatott generátorok értékeit rögzíti. A visszavonási verem az aktuális szerkesztési munkamenethez tartozik.
 
@@ -50,6 +52,6 @@ Palette exchange v2 stores exactly five ordered `swatches`, each with a six-digi
 
 Artwork records the numeric random stream version in `rngVersion`. Missing values in older artwork select version 1. Version 1 uses the existing Mulberry32 stream for model randomization and procedural palette draws. Its integer samples are the returned values multiplied by 2³². Unsupported versions are rejected on import. Renderer-specific noise and Evolution's parent-selection stream retain their own algorithms.
 
-A Mycelium Flow hiányzó `params.threadDetail` értéke betöltéskor 0, ezzel a v51 képe változatlan marad. Az új képek és mindhárom gyári preset alapértéke 100. A beállítás a világ memóriájában, a gráfban és az idővonalon is érvényes. A fájlformátum verziója változatlan.
+A Mycelium Flow hiányzó `params.threadDetail` értéke betöltéskor 0, ezzel a v51 képe változatlan marad. Az új képek és mind a négy gyári preset alapértéke 100. A beállítás a világ memóriájában, a gráfban és az idővonalon is érvényes. A fájlformátum verziója változatlan.
 
 A migráció a beolvasott adatokból új állapotot készít. Az első sikeres módosításkor a korábbi érvényes szöveg változtatás nélkül kerül a biztonsági mentésbe. Ha a másolat vagy a fő mentés írása megszakad, a fő kulcsból újraindítható a migráció. Az alkalmazás a teljes, de nem támogatott JSON-dokumentumot a fő és az előző mentés helyén is védi, ilyenkor az új szerkesztés külön kulcsot kap. A szintaktikailag sérült JSON továbbra is javítható az utolsó érvényes példányból. Tárhelyhiba esetén a Save project gombbal hordozható fájl tölthető le.

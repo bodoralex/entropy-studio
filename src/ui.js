@@ -157,7 +157,7 @@
       archived.disabled=true;
       select.add(archived);
     }
-    select.value=g.id; select.onchange=() => apply(model.selectGenerator(project,select.value)); world.append(select);
+    select.value=g.id; select.onchange=() => apply(model.selectGenerator(model.upgradeRandomCatalog(project),select.value)); world.append(select);
     const box=$('palette'); box.replaceChildren(); heading(box,'Color palette','palette');
     const psel = el('select'); psel.setAttribute('aria-label','Color palette');
     model.palettes.forEach(p => psel.add(new Option(p.name,p.id)));
@@ -186,7 +186,8 @@
     });
     box.append(sw);
     const controls=$('params'); controls.replaceChildren(el('strong','','Parameters'));
-    g.params.slice(0,advanced ? undefined : 3).forEach(def => {
+    const params=advanced || !g.quick ? g.params : g.quick.map(key=>g.params.find(s=>s.key===key)).filter(Boolean);
+    params.slice(0,advanced ? undefined : 3).forEach(def => {
       const wrap=el('div','param'), top=el('div','heading'), title=el('label','',def.label);
       const id='param-'+def.key; title.htmlFor=id; title.title=def.help||def.label;
       const tools=el('div');
@@ -246,7 +247,7 @@
     $('count').textContent=String(visible.length);
     visible.sort((a,b)=>Number(b.id==='silk')-Number(a.id==='silk'));
     for(const g of visible) {
-      const b=button('',()=>apply(model.selectGenerator(project,g.id)),'gen');
+      const b=button('',()=>apply(model.selectGenerator(model.upgradeRandomCatalog(project),g.id)),'gen');
       b.dataset.gen=g.id;b.setAttribute('aria-pressed',String(project.generator===g.id));
       const c=el('canvas');c.width=138;c.height=99;c.setAttribute('aria-hidden','true');
       const swatches=['study-aurora-arc','glacier','study-malachite','indigo','study-ion-tail','abyss','study-ultraviolet-haze','marine','study-blue-hydrangea','neon'];
@@ -259,7 +260,7 @@
     const items=byId.get(project.generator).retired ? [] : model.presets(project.generator);
     const container=$('presets');container.replaceChildren();
     for(const preset of items.slice(0,4)) {
-      const b=button('',()=>apply(model.applyPreset(project,preset.state)),'',preset.description||preset.name);
+      const b=button('',()=>apply(model.applyPreset(model.upgradeRandomCatalog(project),preset.state)),'',preset.description||preset.name);
       const c=el('canvas');c.width=192;c.height=85;thumbnail(c,preset.state); b.append(c,el('span','',preset.name.replace(byId.get(project.generator).name+' · ','')));container.append(b);
     }
   }
@@ -305,7 +306,7 @@
           category.value && category.value!==generator.category) continue;
         if (!words.every(word=>searchText.includes(word))) continue;
         const card = button('',()=>{
-          const target = model.selectGenerator(project,generator.id);
+          const target = model.selectGenerator(model.upgradeRandomCatalog(project),generator.id);
           apply(model.applyPreset(target,preset.state));
           dialog.close();
         });
@@ -346,6 +347,7 @@
     if(previousWorld!==g.id)document.querySelectorAll('.gen').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gen===g.id)));
     if(previousPresetKey!==g.id){presets();previousPresetKey=g.id;}
     $('upgradeCatalog').hidden=model.upgradeRandomCatalog(project)===project;
+    $('previousDraw').disabled=!history.canUndo()&&!rememberPick.hasPrevious(project,view.ratio);
     previousWorld=g.id;drawInspector();$('undo').disabled=!history.canUndo();$('redo').disabled=!history.canRedo();render();
     if(refocus){const target=focusId?document.getElementById(focusId):Array.from(document.querySelectorAll('.inspector [aria-label]')).find(x=>x.getAttribute('aria-label')===focusLabel);target?.focus({preventScroll:true});}
   }
@@ -353,6 +355,10 @@
   [...new Set(generators.map(g=>g.category))].forEach(c=>$('category').add(new Option(c,c)));
   $('search').oninput=library;$('category').onchange=library;
   $('quick').onclick=()=>{advanced=false;sync();};$('advanced').onclick=()=>{advanced=true;sync();};
+  $('previousDraw').onclick=()=>{
+    if(history.canUndo())restore(history.undo());
+    else rememberPick.previous(project,view.ratio);
+  };
   $('undo').onclick=()=>{if(history.canUndo())restore(history.undo());};$('redo').onclick=()=>{if(history.canRedo())restore(history.redo());};
   function restoreRatio(ratio) {
     if(!ratio || view.ratio===ratio)return;
@@ -363,6 +369,11 @@
   }
   const rememberPick=createStudioPicks({
     ratios,paint,
+    restorePrevious(state,ratio){
+      restoreRatio(ratio);
+      history=model.history(state,80,restoreRatio);
+      restore(state);
+    },
     open(state,ratio) {
       if(ratio===view.ratio)return apply(state);
       history.push(state,{before:view.ratio,after:ratio});
@@ -378,12 +389,13 @@
   }
   function drawRandom(scope,strength) {
     try {
-      const pool=['all','colors','generator'].includes(scope) ? StudioPool.current(project) : undefined;
+      const source=strength && ['all','generator'].includes(scope) ? model.upgradeRandomCatalog(project) : project;
+      const pool=['all','colors','generator'].includes(scope) ? StudioPool.current(source) : undefined;
       if(!$('skipFlat').checked) {
-        commitRandom(model.randomize(project,scope,strength,undefined,pool));
+        commitRandom(model.randomize(source,scope,strength,undefined,pool));
         return;
       }
-      const canvas=document.createElement('canvas'),source=project,ratio=ratios[view.ratio];
+      const canvas=document.createElement('canvas'),ratio=ratios[view.ratio];
       const width=Math.round(160*Math.min(1,ratio)),height=Math.round(width/ratio);
       const result=StudioColor.boundedCandidates(1,attempt=>
         model.randomize({...source,sequence:(source.sequence+attempt)>>>0},scope,strength,undefined,pool),candidate=>{
@@ -529,7 +541,7 @@
     const d=el('dialog','entropy-command'), h=el('h2','','Commands'), q=el('input'), list=el('div','command-list');
     d.setAttribute('aria-label','Commands');q.placeholder='Search commands or generators…';q.setAttribute('aria-label','Search commands');
     const actions=[['Random','random'],['View settings','settingsButton'],['Run benchmark','monitorButton'],['Export image','exportButton'],['Gallery','gallery'],['Color lab','color'],['Compare palettes','compareColors'],['Wallpapers','wallpapers'],['Evolution','evolution'],['Animation','animationButton'],['Node editor','graphButton'],['Save project','saveFile'],['Open project','loadFile'],['Undo','undo'],['Redo','redo']].map(([label,id])=>[label,()=>$(id).click()]);
-    generators.forEach(g=>actions.push([g.name,()=>apply(model.selectGenerator(project,g.id))]));
+    generators.forEach(g=>actions.push([g.name,()=>apply(model.selectGenerator(model.upgradeRandomCatalog(project),g.id))]));
     function filter(){list.replaceChildren();for(const [label,action] of actions){
       if(label.toLocaleLowerCase('en').includes(q.value.toLocaleLowerCase('en'))) list.append(button(label,()=>{d.close();action();}));
     }if(!list.childElementCount)list.append(el('p','empty','No matches.'));}

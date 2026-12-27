@@ -31,7 +31,7 @@ with sync_playwright() as pw:
                 const g = EntropyGenerators.find(g => g.id === id);
                 const [preset] = StudioModel.presets(id);
                 const state = preset.state;
-                if (StudioModel.presets(id).length !== 3) throw Error(id + ' has missing presets');
+                if (StudioModel.presets(id).length !== (id==='mycelial-flow'?4:3)) throw Error(id + ' has missing presets');
                 g.render(ctx,canvas.width,canvas.height,state.params,state.seed,StudioModel.colors(state));
                 const pixels = ctx.getImageData(0,0,canvas.width,canvas.height).data;
                 if (new Set(pixels.filter((_,i)=>i%4===0)).size < 16) throw Error(id + ' has a flat image');
@@ -129,6 +129,6 @@ with sync_playwright() as pw:
                     if (canvas.toDataURL() !== reference) throw Error(id+' worker mismatch at '+seed);
                 }
             }""", world)
-        print('PASS 55 grid renders across main thread, preview workers and 31-row strips')
+        print('PASS 56 grid renders across main thread, preview workers and 31-row strips')
         assert not errors, errors
         print('PASS 22 distinct offline Chromium renders, reaction-diffusion and fractal presets, preview and save')

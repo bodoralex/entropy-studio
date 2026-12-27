@@ -1,5 +1,7 @@
 # Fejlesztési ütemterv
 
+2026. december 27. v71. A felhasználói képminőségi visszajelzések alapján 14 átdolgozott világ és két archiválás. A következő lépés a saját presetek elnevezése, exportja és visszaállítása. A 42 külön megnyitható mintafájl jó próbakészlet a későbbi csoportos importhoz.
+
 2026. december 26. v70. P10 elérte a 250 palettát. A D06 első háttérkép-válogatása elkészült. Következő lépés a saját, névvel menthető presetek kezelése és a kedvencek hordozható mentése. A meglévő összeállítások minősége elsőbbséget élvez.
 
 2026. december 26. v69. Az X04 pontosítása elkészült. A következő feladat a P10 és D06 minőségi gondozása. A kis mintás becslés továbbra is közelítő érték.
@@ -70,7 +72,7 @@ Egy seedelt fixture két tiszta buildből újrarajzolható, és egy sérült dok
 | [F06](BACKLOG.md#f06) | Adatbiztos migráció | P0 | Ellenőrzött | — |
 | [F07](BACKLOG.md#f07) | Tiszta offline build | P0 | Két izolált forrásmásolatból ellenőrzött | — |
 | [F08](BACKLOG.md#f08) | Projektállapot-invariánsok | P0 | 1000 seedelt paranccsal ellenőrzött | — |
-| [F09](BACKLOG.md#f09) | Generátor-fixture készlet | P0 | 74 aktív és 5 archivált konfigurációval ellenőrzött | — |
+| [F09](BACKLOG.md#f09) | Generátor-fixture készlet | P0 | 72 aktív és 7 archivált konfigurációval ellenőrzött | — |
 | [F10](BACKLOG.md#f10) | Függőségjegyzék | P0 | Ellenőrzött | — |
 
 ## M1 · Használható stúdió
@@ -133,7 +135,7 @@ Legalább 40 világ réteggel és effekttel kompozitálható. GPU-, galéria-, 4
 | [X05](BACKLOG.md#x05) | Exportmegszakítás | P0 | Chromiumban ellenőrzött | F04 |
 | [X06](BACKLOG.md#x06) | 8K mérethitelesítés | P0 | Ellenőrzött | F04 |
 | [X07](BACKLOG.md#x07) | SVG-kimenet rajzolt világokhoz | P0 | Chromiumban ellenőrzött | F04 |
-| [X08](BACKLOG.md#x08) | Sorozat vetőmagokkal | P0 | Keverés 74 aktív világon, visszajátszás a régi 79-en | F04 |
+| [X08](BACKLOG.md#x08) | Sorozat vetőmagokkal | P0 | Keverés 72 aktív világon, visszajátszás a régi 79-en | F04 |
 | [X09](BACKLOG.md#x09) | ZIP-csomagolás | P0 | Chromiumban ellenőrzött | F04 |
 | [X10](BACKLOG.md#x10) | Exportsor helyreállítása | P0 | Chromiumban ellenőrzött | F04 |
 | [G01](BACKLOG.md#g01) | Atomi automentés | P1 | Ellenőrzött (tárolási hibapróba) | F04 |
@@ -317,7 +319,7 @@ Mérési adat vagy felhasználói munkafolyamat indokolja a következő bővít�
 | [D03](BACKLOG.md#d03) | SDK példa node | P2 | Nyitott | F01 |
 | [D04](BACKLOG.md#d04) | Shader hibanapló | P2 | Nyitott | F01 |
 | [D05](BACKLOG.md#d05) | Shader erőforráskeret | P2 | Nyitott | F01 |
-| [D06](BACKLOG.md#d06) | Presetgondozás | P2 | Részleges, 234 aktív preset, 15 kivezetve | F01 |
+| [D06](BACKLOG.md#d06) | Presetgondozás | P2 | Részleges, 228 aktív preset, 22 kivezetve | F01 |
 | [D07](BACKLOG.md#d07) | Effektkatalógus lefedettsége | P2 | Nyitott | F01 |
 | [D08](BACKLOG.md#d08) | Hosszú munkamenet mérése | P2 | Nyitott | F01 |
 | [D09](BACKLOG.md#d09) | Regressziós képek frissítése | P2 | Nyitott | F01 |

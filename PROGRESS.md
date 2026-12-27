@@ -1,5 +1,9 @@
 # Projektállapot
 
+2026. december 27. v71. 14 világ kapott új rajzolót. A Gabor Weave és az Orbit Trap archiválásával 72 aktív és hét archivált világ, 228 aktív és 22 archivált preset van. A Random mellől egy lépéssel vissza lehet lépni. Javítva a régi megnyitott műből induló új sorsolások és világválasztások verziókezelése.
+
+Linux x86-64, Node 24.24.0, Chromium 158.0.8127.0. 171 Node-teszt, 3 Python-teszt, lint, típusellenőrzés és 23 offline összetevő. A 41 böngészős tesztcsomagban szerepel a régi Ikeda, az új Full random ZIP és az újratöltés utáni visszalépés. 79 korábbi alapmű RGBA-azonos, 72 aktív világ három seeddel ellenőrizve. A 14 átdolgozott világból 42 Full HD minta, 42 visszatölthető mű és 14 különböző, sikeresen dekódolt 4K PNG készült.
+
 2026. december 26. v70. P10 elérte a 250 palettát. A 90 új színsor 15 családba rendezve, két aktív világon 180 eltérő, részletgazdag képpel ellenőrzött. A Compare hat előnézetet és 12 helyi kedvencet kezel. A kiválasztott színekkel azonos kompozíciót exportál a lakatok megtartásával. A Wallpapers 12 új, kézzel beállított kompozíciót ad. A Branching Canopy archiválása után 51 raszteres és 23 vektoros világ, 234 aktív preset maradt.
 
 Linux x86-64, Node 24.24.0, Chromium 158.0.8127.0. 170 Node-teszt, 3 Python-teszt, szintaxis, típusellenőrzés és az offline build 23 összetevője rendben. Mind a 40 böngészős program sikeres. A négy régi katalógus 1200 sorsolása egyezik. Két különböző 3840 × 2160 PNG a Compare nézetből, 720 × 1280 JPEG és WebP, megszakítás, visszavonás, 12 csillag és a pool ellenőrizve. A külön háttércsomag 12 dekódolt 4K PNG-t, 12 ellenőrzött .entropy művet és manifestet tartalmaz, 76 307 355 bájt. A 100 × 4K próba ebben a körben előkészítés és mintavétel volt. A teljes sorozat korábbi mérése a v69-re vonatkozik. Fizikai GPU, Safari és Firefox továbbra is nyitott.

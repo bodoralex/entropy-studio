@@ -1,5 +1,9 @@
 # Tesztelés
 
+2026. december 27. v71. Futtasd a `python3 scripts/browser-tests.py --suite rework_browser --suite quality_browser --suite new_worlds_browser` parancsot. A rework_browser a régi 850713743 seedű, 1,39 zoomú, 0,85 visszacsatolású és 38 000 mintás Ikedát ellenőrzi. Az új képen a referencia háttérértéktől több mint 48 vörös szinttel eltérő pixelek aránya 13,58%. A küszöb 2,5%. Vizsgálja a visszavonást, a megnyitott fájltól független friss köteget, a gyorscsúszkákat és az újratöltés utáni visszalépést.
+
+A `python3 scripts/verify-legacy.py /path/to/v70.html` 79 betöltött alapmű állapotát és képpontjait hasonlítja össze 384 × 216 méreten. A `python3 scripts/quality-audit.py /tmp/studio-review` 72 aktív világot mér 71519 seeddel Full HD-ban, majd 310 és 53129 seeddel 640 × 360 méreten. A négy kontaktlap az első mintát mutatja. A külön kiadási ellenőrzés 14 világ első mintáját a StudioExportTools.renderImage munkaszálával 3840 × 2160 PNG-be írta. Minden fájl dekódolható, különböző és legalább egy színcsatornában 50 szintnél nagyobb terjedelmű. Az ellenőrzés Linuxon, offline Chromium 158-ban futott. A 100 képes 4K kötegnél ebben a körben a becslést és a mintákat vizsgáltuk.
+
 2026. december 26. v70. A paletták kontaktlapjához állítsd az ENTROPY_COLOR_PROOF változót a cél JPEG útvonalára, majd futtasd a `python3 scripts/browser-tests.py --suite palette_sheet_browser` parancsot. A palette_compare_browser a hat bélyegképet, a csillagokat, a lakatok hatását, a megszakítást, két 4K PNG-t, a .entropy importot és a mobilnézetet ellenőrzi. A wallpapers_browser alapesetben 640 × 360 méretben ellenőrzi a 12 kompozíciót. A letölthető példacsomag ismétlése a kész HTML renderelőjével
 
 ```sh

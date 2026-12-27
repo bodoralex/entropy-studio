@@ -159,6 +159,13 @@ button svg{vertical-align:-2px}header button svg{margin-left:3px}.gen:focus-visi
   .pc-output select{width:100%}
   .pc-output [data-export]:has(+ [hidden]){grid-column:1/-1}
 }
+
+#previousDraw{display:inline-grid;place-items:center;min-height:34px;padding:7px 9px;color:var(--accent)}
+#previousDraw + #random{margin-left:-3px}
+#upgradeCatalog:not([hidden]){border-color:#a48351;color:#ffdd9e}
+@media(min-width:1051px) and (max-width:1450px){
+  .actions{gap:5px}.actions #random{padding-inline:10px}.actions #strength{width:85px}
+}
 </style></head>
 <body><header><div class="brand"><svg viewBox="0 0 42 40" width="38" height="38" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 31 16 7h8L12 31z M18 31 30 7h8L26 31z"/></svg> ENTROPY <b>STUDIO</b></div><div class="headerActions"><button id="saveFile">Save project</button><button id="loadFile">Open</button><input id="file" type="file" accept=".json,.entropy" hidden><button id="quickExport" hidden>Quick export</button><button class="accent" id="exportButton">Export <svg width="12" height="12" viewBox="0 0 16 16" stroke="currentColor" fill="none" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8"/></svg></button></div></header>
 <nav aria-label="Workspaces"><button class="active" id="studio">Studio</button><button id="graphButton">Node editor</button><button id="animationButton">Animation</button><button id="evolution">Evolution</button><button id="color">Color lab</button><button id="gallery">Gallery</button><button id="monitorButton">Performance</button><button id="settingsButton">View</button><button id="commands" title="Commands (Ctrl+K)">Commands</button><span class="offline">● &nbsp; Local session</span></nav>
@@ -168,7 +175,7 @@ button svg{vertical-align:-2px}header button svg{margin-left:3px}.gen:focus-visi
 <div class="caption"><span id="dimensions"></span><span id="performance"></span></div>
 <div id="storageStatus" class="storage-status" role="status"></div>
 <button id="recoverAutosaves" class="tiny" hidden>Separate autosaves</button>
-<div class="actions"><button id="random" class="accent"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="3" fill="none" stroke="currentColor"/><path d="M5 5h1v1H5z M10 5h1v1h-1z M7.5 7.5h1v1h-1z M5 10h1v1H5z M10 10h1v1h-1z" fill="currentColor"/></svg> &nbsp; Random<small id="poolSize" hidden></small></button><select id="scope" aria-label="Randomization scope"><option value="all">Entire composition</option><option value="variation">Subtle variation</option><option value="colors">Palette only</option><option value="geometry">Geometry</option><option value="composition">Composition</option><option value="texture">Texture</option><option value="generator">Switch generator</option></select><label class="strength">Strength <input id="strength" aria-label="Mutation strength" type="range" min="1" max="100" value="100"><span id="strengthValue"></span></label><label class="random-filter" title="Try up to four small previews on the CPU. Applies to interactive Random and palette RND; batch export is unchanged."><input type="checkbox" id="skipFlat"> Skip flat previews</label><button id="upgradeCatalog" class="tiny" title="Use current render settings and active worlds for future draws. Undo restores the previous catalog." hidden>Use current renderers</button></div>
+<div class="actions"><button id="previousDraw" type="button" aria-label="Previous step" title="Go back one step without opening Random history" disabled><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10H3m6-6-6 6 6 6"/></svg></button><button id="random" class="accent"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="3" fill="none" stroke="currentColor"/><path d="M5 5h1v1H5z M10 5h1v1h-1z M7.5 7.5h1v1h-1z M5 10h1v1H5z M10 10h1v1h-1z" fill="currentColor"/></svg> &nbsp; Random<small id="poolSize" hidden></small></button><select id="scope" aria-label="Randomization scope"><option value="all">Entire composition</option><option value="variation">Subtle variation</option><option value="colors">Palette only</option><option value="geometry">Geometry</option><option value="composition">Composition</option><option value="texture">Texture</option><option value="generator">Switch generator</option></select><label class="strength">Strength <input id="strength" aria-label="Mutation strength" type="range" min="1" max="100" value="100"><span id="strengthValue"></span></label><label class="random-filter" title="Try up to four small previews on the CPU. Applies to interactive Random and palette RND; batch export is unchanged."><input type="checkbox" id="skipFlat"> Skip flat previews</label><button id="upgradeCatalog" class="tiny" title="This saved artwork uses an older renderer. Update it here, or start a fresh draw with Random. Undo restores the original." hidden>Update this artwork</button></div>
 <details id="picks"><summary>Random history <span></span></summary><p>Use Random or palette RND to fill this strip. Open a preview to restore it, or pin up to 10 picks.</p><div class="pick-links" hidden><button class="tiny">Latest</button><button class="tiny">Jump to pinned</button></div><small role="status"></small><div class="pick-strip"></div></details>
 <div class="presetHead"><h2>Presets</h2><span id="presetWorld"></span><button id="wallpapers" class="tiny" title="Browse hand-picked desktop wallpapers. Your locks still apply.">Wallpapers</button><button id="browsePresets" class="tiny">All presets</button></div><div id="presets"></div></section>
 <aside class="inspector"><div class="eyebrow">INSPECTOR</div><h2>Settings</h2><div id="desc"></div><div class="mode"><button id="quick" aria-pressed="true">Quick edit</button><button id="advanced" aria-pressed="false">Advanced</button></div><section id="world"></section><section id="palette"></section><section id="params"></section><section id="seed"></section></aside>
@@ -363,6 +370,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   const warp=(value=.6)=>param("warp","Distortion",0,1.8,value,"Amplitude of the internal displacement.");
   const band=(value=.16)=>param("width","Band width",.04,.5,value,"Width of the bright region.");
   const entries=[];
+  const editions=new Map();
   function register(id,name,category,description,params,factory) {
     if(typeof factory!=='function') throw new Error('Missing field function: '+id);
     function prepare(p,seed,colors) {
@@ -374,7 +382,9 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       return function paint(ctx,w,h,x0=0,y0=0,tw=w,th=h) {
         // A strip uses the full image dimensions. Reuse its simulation across all strips.
         if (w !== lastWidth || h !== lastHeight) {
-          fn = factory(p,n,t,{w,h,a,b,ox,oy});
+          const revision=editions.get(id);
+          const resolved=revision && p[revision.marker]!==undefined?revision.paint:factory;
+          fn = resolved(p,n,t,{w,h,a,b,ox,oy});
           lastWidth = w;
           lastHeight = h;
         }
@@ -382,7 +392,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
         // Integrate high-frequency ridges over the pixel footprint in small previews.
         const aa=(p.tension!==undefined && Math.min(w,h)<p.scale*p.density*40) ||
           (p.latewood!==undefined && Math.min(w,h)<p.density*40) ||
-          (p.facet!==undefined && Math.min(w,h)<p.scale*p.density*24);
+          (p.facet!==undefined && Math.min(w,h)<p.scale*p.density*24/(p.zoom??1));
         const dx=(a-b)*unit*.25,dy=(a+b)*unit*.25;
         let cursor=0;
         for(let j=0;j<th;j++) {
@@ -765,8 +775,8 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     return {width,height,unit};
   }
 
-  function orbitPlan(w,h,detail,samples,continuous) {
-    const {width,height,unit}=densityPlan(w,h,detail);
+  function orbitPlan(w,h,detail,samples,continuous,current=false) {
+    const {width,height,unit}=densityPlan(w,h,detail,current?120+1.8*detail:300);
     const density=unit/120;
     // Bound the multiplier so the Orbit points control remains effective even at 8K.
     const multiplier=continuous ? Math.min(5,density) : Math.min(72,density**1.65);
@@ -794,7 +804,8 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     if(!p.orbitDetail) return legacyOrbitDensity(p,seed,advance,project,kick);
     const {w,h,a,b,ox,oy}=view;
     const improved=p.fan!==undefined||p.refraction!==undefined||p.phaseShift!==undefined;
-    const plan=orbitPlan(w,h,p.orbitDetail,p.samples,continuous);
+    const current=p.sweep!==undefined || p.focus!==undefined || p.lens!==undefined || p.elevation!==undefined;
+    const plan=orbitPlan(w,h,p.orbitDetail,p.samples,continuous,current);
     const {width,height,unit,density}=plan;
     const points=improved ? Math.min(7800000,Math.round(plan.points*3.5)) : plan.points;
     const grid=new Float32Array(width*height);
@@ -819,16 +830,24 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       lastX=gx;
       lastY=gy;
     }
-    if(p.ink!==undefined) {
+    if(p.sweep!==undefined) {
+      const radius=Math.min(8,Math.round(p.ink*(.18+density*.044)));
+      if(radius)filterOrbit(grid,width,height,radius);
+    }else if(p.ink!==undefined) {
       const radius=Math.max(1,Math.round(p.ink*density*(p.fan!==undefined ? .13 : .22)));
       for(let pass=0;pass<3;pass++) filterOrbit(grid,width,height,radius);
-    } else filterOrbit(grid,width,height,1);
+    } else if(p.focus!==undefined) {
+      const radius=Math.round((1-p.focus)*Math.min(6,.5+.74*density));
+      if(radius)filterOrbit(grid,width,height,radius);
+    } else if(p.lens===undefined)filterOrbit(grid,width,height,1);
     const exposure=improved ? .55+.65*sqrt(p.samples/48000) : 1;
-    const light=p.refraction!==undefined?16800:improved?46500:22000;
+    const light=p.sweep!==undefined?19800:p.focus!==undefined?39500:p.lens!==undefined?16400:
+      p.refraction!==undefined?16800:improved?46500:22000;
     const gain=light*density*density*exposure/points;
     return (x,y)=>{
       const u=cx+unit*(a*(x-ox)+b*(y-oy)), v=cy+unit*(a*(y-oy)-b*(x-ox));
       const count=readDensity(grid,width,height,u,v);
+      if(p.focus!==undefined)return .019+.955*(1-exp(-pow(Math.max(0,count*gain),.38+.33*p.focus)));
       return .025+.94*(1-exp(-1.16*sqrt(Math.max(0,gain*count))));
     };
   }
@@ -1101,7 +1120,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     const cx=(width-1)/2,cy=(height-1)/2;
     const full=p.weft!==undefined, zoom=full?1+(p.zoom-.55)*.76:p.zoom;
     const d=unit*zoom/115;
-    const ink=(full ? .48 : .18)*pow(d,1.8);
+    const ink=p.drift!==undefined ? .24*pow(d,1.54) : (full ? .48 : .18)*pow(d,1.8);
     const xs=new Float64Array(53),ys=new Float64Array(53);
     // Seed the visible rectangle plus a guard band in camera space. An arbitrary
     // aspect ratio or camera rotation must never expose a square emitter.
@@ -1117,8 +1136,15 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
         ys[end]=cy+unit*(a*(zoom*y-oy)-b*(zoom*x-ox));
         if(end===52 || (!full && (abs(x)>=127/115 || abs(y)>=127/115))) break;
         const u=x*p.flow+(full?p.weft*sin(3*y):0),v=y*p.flow+(full?p.weft*cos(3*x):0);
-        x+=.62*(noise(u,v+.04,s)-noise(u,v-.04,s));
-        y+=.62*(noise(u-.04,v,s)-noise(u+.04,v,s));
+        if(p.drift!==undefined){
+          const wind=p.drift*.027,angle=.91*sin(2.6*x+phase)+.63*cos(4*y-phase);
+          const A=.34*noise(u+.44*v,v-.38*u,s+87);
+          x+=.39*(noise(u,v+.04,s)-noise(u,v-.04,s))+wind*cos(angle+A);
+          y+=.39*(noise(u-.04,v,s)-noise(u+.04,v,s))+wind*sin(angle+A);
+        }else{
+          x+=.62*(noise(u,v+.04,s)-noise(u,v-.04,s));
+          y+=.62*(noise(u-.04,v,s)-noise(u+.04,v,s));
+        }
       }
       for(let k=0;k<end;k++) {
         const gx=xs[k],gy=ys[k],sx=xs[k+1]-gx,sy=ys[k+1]-gy;
@@ -1593,6 +1619,374 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     zoom:{help:'Magnify the full-frame flow. The lowest setting still fills the canvas.'}
   });
   for(const id of ['mandelbrot-coast','siphonophore','burning-ship'])entries.find(g=>g.id===id).retired=true;
+  for(const id of ['gabor-weave','orbit-trap']){
+    Object.assign(entries.find(g=>g.id===id),{retired:true,retiredSince:6});
+  }
+  // Current editions
+  // Marker controls are serialized with the artwork. Older records have no
+  // marker and keep the original paint path even inside workers and strips.
+  function edition(id,controls,paint,settings={}){
+    const g=entries.find(item=>item.id===id);
+    g.v5Params=g.params;
+    const overrides={orbitDetail:{help:'Resolve finer paths at export size. Lower to reduce render cost.'},...settings.overrides};
+    g.params=[...g.params.map(spec=>({...spec,...overrides[spec.key]})),...controls];
+    if(settings.quick)g.quick=settings.quick;
+    if(settings.description)g.description=settings.description;
+    editions.set(id,{marker:controls[0].key,paint});
+  }
+
+  edition('timber-rings',[
+    param('cut','Cut offset',0,2.7,1.52,'Move the heart of the trunk across the edge of the frame.'),
+    param('pores','Fine grain',0,1,.43,'Reveal fine fibers between growth bands.')
+  ],(p,s,t)=>{
+    // Accumulate smooth lobes across irregular annual bands, without a sawtooth seam.
+    const cx=cos(t)*p.cut,cy=sin(t)*p.cut;
+    return (x,y)=>{
+      const grain=fbm(1.6*x,1.6*y,s)-.5;
+      const X=x-cx+p.warp*.33*grain,Y=y-cy+p.warp*.18*sin(x*2.1+t);
+      const r=length(X,Y*1.14);
+      const ring=r+p.warp*(.11*grain+.018*sin(6*x+2*y+t))+.028*sin(3*r+t);
+      const growth=ring*(2.2+.49*p.density);
+      const f=growth+.46*(noise(growth*.44,1,s+21)-.5);
+      const fine=noise(36*ring,3*x+2*y,s+38);
+      const band=.5+.5*cos(f*tau+.24*fine);
+      const shade=.16*sin(ring*4.6+t)+.28*grain+.12*noise(f*.24,1,s+3);
+      const fiber=(noise(ring*190,x*10-y*6,s+1)-.5)*.11+.065*sin(49*f+3*fine);
+      return .45+shade+.072*sin(f*tau)-(.06+.16*p.latewood)*band**7+
+        p.pores*(fiber+.14*(fine-.5));
+    };
+  },{quick:['cut','density','warp'],overrides:{density:{value:7},warp:{value:.56}},
+     description:'Fine fibers and irregular annual bands follow a cross section cut away from the heart of the tree.'});
+
+  edition('spiral-galaxy',[
+    param('zoom','Zoom',.38,2.8,1.08,'Move from a distant group of galaxies into a dust lane.'),
+    param('galaxies','Galaxies',1,4,1,'Number of luminous disks in the frame.',1),
+    param('dust','Dust lanes',0,1,.63,'How much light is absorbed by the dust between arms.'),
+    param('stars','Star field',0,1.8,.87,'Brightness of individual stars and stellar clusters.'),
+    param('angle','Disc angle',-135,135,-14,'Rotate the primary disk in degrees.',1)
+  ],(p,s,t,view)=>{
+    const wide=view.w>=view.h,aspect=Math.max(view.w,view.h)/Math.min(view.w,view.h);
+    const disks=Array.from({length:p.galaxies},(_,i)=>{
+      const fraction=(i+.5)/p.galaxies-.5;
+      const along=fraction*Math.min(2.42,1.34*aspect);
+      const across=p.galaxies===1?0:(i%2?1:-1)*(.18+.28*hash(i,8,s));
+      const X=wide?along:across,Y=wide?across:along;
+      const rotation=p.angle*Math.PI/180+(i?3*hash(i,61,s):0);
+      const radius=(i?(.63+.3*hash(i,7,s)):1)*p.zoom/(1+.53*(p.galaxies-1));
+      return {x:view.a*X-view.b*Y+view.ox,y:view.b*X+view.a*Y+view.oy,
+        a:cos(rotation)/radius,b:sin(rotation)/radius,tilt:i?1+2*hash(i,53,s):p.inclination,
+        phase:t+i*4.32,sign:i%2?-1:1,seed:s+i*97};
+    });
+    return (x,y)=>{
+      const sky=fbm(1.7*x,1.7*y,s+811);
+      let value=.014+.23*sky**3;
+      const field=starField(x,y,s)+.61*starField(x*2.5,y*2.5,s+31);
+      let birth=0;
+      for(const d of disks){
+        const dx=x-d.x,dy=y-d.y;
+        const u=(d.a*dx+d.b*dy),v=(d.a*dy-d.b*dx);
+        const q=v*d.tilt, r=length(u,q);
+        if(r>2.65)continue;
+        const fog=fbm(u*6,q*6,d.seed), knots=fbm(u*27,q*27,d.seed+71);
+        const gas=.57*fog+.43*knots;
+        const phase=(atan2(q,u)*p.density-d.sign*p.twist*log(.14+r)*2.65+d.phase)/tau+.66*(gas-.5);
+        const arms=wave(phase)**3, lane=wave(phase-.17)**8;
+        const disk=exp(-1.69*r)*smooth(clamp(2.65-r));
+        const core=exp(-5.1*length(u,1.18*v));
+        const glow=arms*(.26+2.72*gas*gas);
+        const extinction=1-p.dust*(.9*lane*gas+.4*(1-fog));
+        value+=(disk*(.18+glow+.17*knots)+1.22*core)*extinction;
+        birth+=disk*(.23+2.2*glow);
+      }
+      return value+p.stars*(.56*field+birth*(field+.38*noise(310*x,310*y,s)));
+    };
+  },{quick:['zoom','galaxies','inclination'],overrides:{density:{label:'Spiral arms'}}});
+
+  edition('quasicrystal',[
+    param('zoom','Zoom',.24,2.5,.9,'Zoom out for a larger patch of the interference pattern.'),
+    param('etch','Edge light',0,1,.57,'Illuminate the fine boundaries between facets.')
+  ],(p,s,t,{w,h})=>{
+    const freq=tau*p.scale/p.zoom;
+    const axes=Array.from({length:p.density},(_,i)=>[freq*cos(i*Math.PI/p.density),freq*sin(i*Math.PI/p.density)]);
+    const edgeWidth=Math.max(.012,Math.min(.24,freq/Math.min(w,h)*1.3));
+    return (x,y)=>{
+      let z=0;
+      for(let i=0;i<axes.length;i++)z+=cos(axes[i][0]*x+axes[i][1]*y+t);
+      const facet=sin(z*.95);
+      const d=abs(facet)/edgeWidth;
+      const lit=.47+.31*Math.tanh(facet*p.facet*1.7)+.095*cos(4*z);
+      return lit+p.etch*(.45/(1+d*d)-.18*cos(z*2.8));
+    };
+  },{quick:['zoom','facet','density'],overrides:{facet:{min:1,max:19,value:9.5},scale:{value:2.5}}});
+  // v6 uses a 256-square periodic reaction field and an isotropic nine-point
+  // stencil. Reconstruct concentration before evaluating the optical surface.
+  // Four immutable planes (1 MiB) serve palette swaps, camera moves and crops.
+  const reactionCache=new Map();
+  function solveReaction(p,s){
+    const size=256,len=size*size,mask=size-1;
+    const garden=p.morphology!==undefined,waves=p.recovery!==undefined;
+    const bruss=p.feed!==undefined;
+    let u=new Float32Array(len),v=new Float32Array(len),U=new Float32Array(len),V=new Float32Array(len);
+    if(garden){
+      u.fill(1);
+      for(let j=0;j<320;j++){
+        const X=hash(j,12,s)*size,Y=hash(j,13,s)*size,r=3+4*hash(j,14,s);
+        for(let y=floor(Y)-7;y<=Y+7;y++)for(let x=floor(X)-7;x<=X+7;x++){
+          const i=(y&mask)*size+(x&mask),m=smooth(clamp(r-length(X-x,Y-y)));
+          u[i]=1-m*.5;v[i]=m*(.25+.12*hash(i,j,s));
+        }
+      }
+    }else{
+      for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+        const i=y*size+x;
+        const n=fbm(x*.077,y*.077,s)-.5,f=fbm(x*.033,y*.033,s+44)-.5;
+        if(waves){
+          u[i]=n>.115+.05*sin(y*.13)?1.15:-.98;
+          v[i]=-.49+.82*f;
+        }else{
+          u[i]=(bruss?1:0)+.45*n+.09*(hash(x,y,s)-.5);
+          v[i]=(bruss?p.feed:0)-.16*f;
+        }
+      }
+    }
+    const feed=mix(.025,.046,p.morphology??0),kill=mix(.054,.064,p.morphology??0);
+    // Diffusion measured per integration step. Diagonals have 1/4 of an axial
+    // neighbour's weight, reducing preferred growth along the grid axes.
+    const da=(garden?.21:waves?.26:bruss?.024:.026)/6;
+    const db=(garden?.105:waves?.019:bruss?.245:.265)/6;
+    for(let k=0;k<p.steps;k++){
+      for(let y=0;y<size;y++){
+        const row=y*size,above=(y-1&mask)*size,below=(y+1&mask)*size;
+        for(let x=0;x<size;x++){
+          const i=row+x,L=x-1&mask,R=x+1&mask;
+          const a=u[i],b=v[i];
+          const du=4*(u[row+L]+u[row+R]+u[above+x]+u[below+x])+u[above+L]+u[above+R]+u[below+L]+u[below+R]-20*a;
+          const dv=4*(v[row+L]+v[row+R]+v[above+x]+v[below+x])+v[above+L]+v[above+R]+v[below+L]+v[below+R]-20*b;
+          if(garden){
+            const r=a*b*b;
+            U[i]=a+da*du-r+feed*(1-a);
+            V[i]=b+db*dv+r-(feed+kill)*b;
+          }else if(waves){
+            U[i]=signed(a+da*du+.205*(a-a*a*a/3-b+.17));
+            V[i]=signed(b+db*dv+.085*(a+.58-p.recovery*b));
+          }else if(bruss){
+            const reaction=a*a*b-p.feed*a;
+            U[i]=Math.max(0,Math.min(5,a+da*du+.098*(1-a+reaction)));
+            V[i]=Math.max(0,Math.min(5,b+db*dv-.098*reaction));
+          }else{
+            U[i]=signed(a+da*du+.28*(p.gain*a-b-a*a*a+.025));
+            V[i]=signed(b+db*dv+.28*(.55*a-.62*b));
+          }
+        }
+      }
+      [u,U]=[U,u];[v,V]=[V,v];
+    }
+    // A compact separable low pass removes one-cell spikes before resampling.
+    // The transfer curve below restores fine highlights at output resolution.
+    const grid=garden?v:u;
+    if(waves)for(let i=0;i<len;i++)grid[i]+=.65*v[i];
+    for(let pass=0;pass<(garden?1:3);pass++){
+      for(let i=0;i<len;i++)U[i]=.25*(grid[(i&~mask)|((i-1)&mask)]+2*grid[i]+grid[(i&~mask)|((i+1)&mask)]);
+      for(let i=0;i<len;i++)grid[i]=.25*(U[(i-size)&(len-1)]+2*U[i]+U[(i+size)&(len-1)]);
+    }
+    let mean=0,sq=0;
+    for(let i=0;i<len;i++){mean+=grid[i];sq+=grid[i]**2;}
+    mean/=len;
+    const inv=1/Math.max(.00001,sqrt(Math.max(0,sq/len-mean*mean)));
+    return {read:reconstruct(grid,size),mean,inv};
+  }
+  function reactionSurface(p,s,t){
+    const garden=p.morphology!==undefined,waves=p.recovery!==undefined,bruss=p.feed!==undefined;
+    const key=[s,p.steps,p.morphology,p.recovery,p.feed,p.gain].join('/');
+    if(!reactionCache.has(key)){
+      if(reactionCache.size>=4)reactionCache.delete(reactionCache.keys().next().value);
+      reactionCache.set(key,solveReaction(p,s));
+    }
+    const {read,mean,inv}=reactionCache.get(key);
+    const freq=garden?51*p.scale:(waves?78:33)/p.zoom;
+    const edge=p.reliefDepth,curve=p.curve;
+    return (x,y)=>{
+      const X=128+freq*x+curve*(6*sin(2.4*y+t)+1.4*cos(6*x+4*y+t));
+      const Y=128+freq*y+curve*(5*cos(2.2*x+t)+1.6*sin(5*y-3*x));
+      const z=(read(X,Y)-mean)*inv;
+      if(waves){
+        const r=z*.9+.35;
+        return .25+.16*Math.tanh(z)+.39*exp(-5*(r-.46)**2)+
+          .18*exp(-32*(r+.24)**2)+edge*(.41*exp(-460*(r-.04)**2)+.34*exp(-220*(r-1.11)**2));
+      }
+      if(bruss){
+        const r=Math.tanh(.94*z);
+        return .23+.18*r+.35*exp(-4*(r-.49)**2)+.15*r*r+
+          edge*(.34*exp(-110*(r+.05)**2)-.13*exp(-32*(r+.31)**2)+.25*exp(-360*(r-.81)**2));
+      }
+      const r=z*(garden?1.03:.86);
+      const bright=.46+.28*Math.tanh(3*r)+.08*sin(4*r);
+      return bright+edge*(.46*exp(-37*(r-.06)**2)-.16*exp(-9*(r+.4)**2)+.15*exp(-72*(r-.64)**2));
+    };
+  }
+  for(const id of ['gray-scott','turing-activator','brusselator-cells','excitable-waves']){
+    edition(id,[param('curve','Flow bend',.14,1.22,.58,'Curve the fronts in the image plane without enlarging lattice cells.')],reactionSurface);
+  }
+  // Tilt a continuous flow about two independent axes before projecting onto
+  // the camera. A midpoint step avoids the drift of forward Euler spirals.
+  edition('rossler-coil',[
+    param('elevation','Elevation',-78,78,32,'Tilt the orbital plane toward or away from the viewer.',1),
+    param('rotation','Orbit rotation',-135,135,-34,'Turn the coil around its vertical axis.',1),
+    param('opening','Coil opening',.12,1.42,.84,'Stretch the excursion away from the plane.')
+  ],(p,s,t,view)=>{
+    const az=p.rotation*Math.PI/180, el=p.elevation*Math.PI/180;
+    const c=cos(az),d=sin(az),e=cos(el),f=sin(el);
+    return orbitDensity({...p,orbitDetail:Math.max(1,p.orbitDetail)},s,view,(x,y,z)=>{
+      const X=x-.022*(y+z),Y=y+.022*(x+.2*y),Z=z+.022*(.2+z*(x-p.drive));
+      return [x-.044*(Y+Z),y+.044*(X+.2*Y),z+.044*(.2+Z*(X-p.drive))];
+    },(x,y,z)=>{
+      const a=(x*c-y*d)*.105,b=(x*d+y*c)*.09,h=(z-4)*.071*p.opening;
+      return [a+.24*h,b*e-h*f+.07*sin(t)*a];
+    },.72,true);
+  },{quick:['zoom','elevation','rotation'],overrides:{zoom:{value:1.13}}});
+
+  // Keep the Hénon family of quadratic folds but sweep projections through a
+  // continuous arc. Each leaf has a moving center and a separate fold depth.
+  edition('henon-fold',[
+    param('sweep','Ribbon arc',.35,2.4,1.18,'Bend the stack of folds around its center.'),
+    param('roll','Roll',-1.6,1.6,-.38,'Rotate the whole family of ribbons.')
+  ],(p,s,t,view)=>{
+    const layers=100,poses=Array.from({length:layers},(_,i)=>{
+      const u=i/(layers-1)-.5,ang=p.roll+p.sweep*(u*1.72+.54*sin(3.2*u+t));
+      return [cos(ang),sin(ang),u*p.fan,u];
+    });
+    let count=0,fold=1.38;
+    return orbitDensity({...p,orbitDetail:Math.max(1,p.orbitDetail),samples:81000},s,view,(x,y)=>{
+      if(++count%3072===1){
+        fold=1.35+.049*hash(count,7,s);
+        return [.08,.05];
+      }
+      return [1-fold*x*x+y,.3*x];
+    },(x,y,z,i,n)=>{
+      const [c,d,u,k]=poses[Math.min(layers-1,floor(i*layers/n))];
+      const X=x*.96-.18,Y=y*(1.9+u)+(p.fold-1.32)*7*x+.25*sin(2*x+5*k+t);
+      return [c*X-d*Y+1.67*u,d*X+c*Y+.42*sin(u*5+t)];
+    },1);
+  },{quick:['zoom','fan','sweep'],overrides:{zoom:{value:1.18},ink:{value:2,label:'Softness'}}});
+
+  // Search for a broad optical orbit at the selected feedback. A periodic
+  // return must not concentrate a whole image into a few saturated pixels.
+  edition('ikeda-knot',[
+    param('lens','Lens rotation',-1.55,1.55,.29,'Rotate the focal plane of the returning beam.')
+  ],(p,s,t,view)=>{
+    let best=-1,phase=p.refraction;
+    for(let trial=0;trial<14;trial++){
+      const q=trial?p.refraction+1.65*(hash(trial,1,s)-.5):p.refraction;
+      let x=.11,y=.06;
+      const bins=new Set();
+      for(let j=0;j<800;j++){
+        const a=.4-q/(1+x*x+y*y),u=cos(a),v=sin(a);
+        const X=1+p.drive*(x*u-y*v);
+        y=p.drive*(x*v+y*u);x=X;
+        if(j>=320)bins.add(floor(x*14)+200*floor(y*14));
+      }
+      if(bins.size>best){best=bins.size;phase=q;}
+      if(best>168)break;
+    }
+    const c=cos(p.lens),d=sin(p.lens);
+    let age=0,q=phase;
+    return orbitDensity({...p,orbitDetail:Math.max(1,p.orbitDetail)},s,view,(x,y)=>{
+      age++;
+      if(age%(best>120?2048:93)===1 || x*x+y*y>9){
+        q=phase+.013*(hash(age,90,s)-.5);
+        return [hash(age,66,s)-.4,hash(age,67,s)-.5];
+      }
+      const a=.4-q/(1+x*x+y*y);
+      return [1+p.drive*(x*cos(a)-y*sin(a)),p.drive*(x*sin(a)+y*cos(a))];
+    },(x,y)=>{
+      const X=(x-.61)*1.12,Y=(y+.34)*.91;
+      return [X*c-Y*d,Y*c+X*d];
+    },1.0);
+  },{quick:['zoom','drive','lens'],overrides:{zoom:{value:1.2}}});
+
+  edition('dejong-smoke',[
+    param('focus','Filament focus',.1,1,.91,'Resolve narrow ridges in the orbit density.')
+  ],(p,s,t,view)=>orbitDensity({...p,orbitDetail:Math.max(1,p.orbitDetail)},s,view,
+    smokeMap(p,s),(x,y)=>[x*.67,y*.55],.65),
+    {quick:['zoom','twist','focus'],overrides:{zoom:{value:1.19},samples:{value:74000}}});
+
+  edition('mycelial-flow',[
+    param('drift','Drift',-.98,.98,.46,'Carry the strands across the frame on a curved current.')
+  ],mycelium,{quick:['zoom','flow','drift'],overrides:{trails:{value:1700},zoom:{value:1.08}}});
+  // Distances are measured in the crystal plane. Integrate thin needles over
+  // a pixel at the output size so a zoomed export never reveals a cell grid.
+  function frost(d,pixel,bevel){
+    const glass=smooth(clamp(.5-d/pixel));
+    const rim=exp(-abs(d)/(pixel*.72+.0025));
+    return (.30+bevel*.12)*glass+bevel*.36*rim+.18*exp(-Math.max(0,d)*34);
+  }
+  edition('snowflake-front',[
+    param('plates','Plate width',.08,.44,.28,'Grow translucent hexagons around the central star.')
+  ],(p,s,t,{w,h})=>{
+    const unit=1/(p.zoom*(.68+p.steps*.006)),pixel=2*unit/Math.min(w,h);
+    const count=Math.round(5+p.branch*11),angle=t*.41,hex=Math.sqrt(3)/2;
+    const arms=Array.from({length:count},(_,i)=>
+      (.6+.65*hash(i,8,s))*(.07+.22*sin((i+.15)/count*Math.PI))*(.57+p.branch));
+    return (x,y)=>{
+      const r=length(x,y)*unit;
+      const a=abs(fract((atan2(y,x)+angle)*6/tau+.5)-.5)*tau/6;
+      const X=cos(a)*r,Y=sin(a)*r,hx=X*hex+Y*.5;
+      const slot=(X-Y*.57735)*count;
+      let d=Math.max(Y-.006-.013*(1-X),X-1),vein=Math.max(Y,X-1);
+      for(let j=Math.max(1,floor(slot));j<=Math.min(count-1,floor(slot)+1);j++){
+        const dx=X-j/count,u=.5*dx+hex*Y,v=abs(hex*dx-.5*Y);
+        const size=arms[j],end=Math.max(-u,u-size);
+        d=Math.min(d,Math.max(v-.011*(1.3-u/size),end));
+        vein=Math.min(vein,Math.max(v,end));
+        const cut=abs(fract((u-.58*v)*32+.5)-.5)/32;
+        d=Math.min(d,Math.max(cut-.0035,v-.36*(size-u),.045-u));
+      }
+      const plate=Math.max(hx-p.plates,.28*p.plates-hx);
+      const rings=wave(hx*26+.2);
+      const light=.5+.5*cos(atan2(y,x)*3+t);
+      const mist=fbm(2*x,2*y,s);
+      return .035+.16*mist+.08*exp(-r*r)+frost(d,pixel,p.bevel)*(.75+.25*light)
+        +(.17+.16*rings+.16*light)*smooth(clamp(.5-plate/pixel))
+        +.18*exp(-abs(plate)*112)-.18*exp(-vein/(pixel+.002));
+    };
+  },{description:'Six radial spines grow cut-glass plates, tapered arms and fine ice needles.',overrides:{
+    steps:{help:'Set the length of the central spines.'},branch:{help:'Add branches and extend their tips.'}
+  }});
+
+  // Repeated oblique frames, each with a separate taper and branching angle.
+  // Descend through the closest branch at each scale, with no raster atlas.
+  edition('dendritic-front',[
+    param('rake','Frond angle',-.88,.88,-.43,'Rotate the direction of growth across the glass.')
+  ],(p,s,t,{w,h})=>{
+    const c=cos(p.rake),d=sin(p.rake),px=2/(Math.min(w,h)*p.zoom);
+    const step=.065+.084*p.bias,spacing=.91+p.bias*.56;
+    return (x,y)=>{
+      const a=(x*c-y*d)/p.zoom,b=(x*d+y*c)/p.zoom;
+      const X=a+.09*sin(b*3+t)+.026*sin(7*a-4*b+t);
+      const row=floor(X/spacing+.5),phase=hash(row,48,s);
+      const Y=b+.085*sin(X*4+phase*6)+phase*3;
+      let u=Y,v=X-row*spacing,dist=abs(v)-.018,line=abs(v);
+      let pitch=step,width=.0095,extent=spacing*(.33+.0039*p.steps),edge=-1;
+      for(let k=0;k<3;k++){
+        const lean=.34+p.bias*.8+.17*sin(2*Y+phase*5+k);
+        const z=u-abs(v)*lean+(v<0?.47:0)*pitch;
+        const j=floor(z/pitch+.5),slope=z-j*pitch;
+        const size=extent*(.5+.55*hash(j,row*71+k,s));
+        const reach=abs(v)/size;
+        edge=Math.max(edge,abs(v)-size+.28*abs(slope));
+        dist=Math.min(dist,Math.max(abs(slope)-width*(1.1-.85*reach),edge));
+        line=Math.min(line,Math.max(abs(slope),edge));
+        u=abs(v);v=slope;
+        extent=pitch*(.59+.14*sin(Y));pitch*=.249;width*=.37;
+      }
+      const ice=fbm(a*1.6,b*1.6,s+1);
+      const tint=.5+.5*sin(a*2.7-Y*1.8+t);
+      return .04+.19*ice+.12*tint+frost(dist,px,p.bevel)*(.49+.38*ice+.16*tint)
+        +.13*exp(-line/(px+.0013));
+    };
+  },{description:'Long currents split into three scales of slanted frost needles on tinted glass.',overrides:{
+    steps:{help:'Extend the lateral branches across the glass.'},bias:{help:'Change the spacing and slant of the needles.'}
+  }});
   globalThis.registerEntropyGenerators(entries);
 })();
 
@@ -2059,7 +2453,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
 (() => {
   'use strict';
   const VERSION = 1;
-  const RNG_VERSION = 5;
+  const RNG_VERSION = 6;
   const LEGACY_PALETTE_COUNT = 130;
   const MAX_SEED = 0xffffffff;
   const COLOR_LOCKS = Array.from({length:5}, (_,i) => 'color-'+(i+1));
@@ -2256,7 +2650,8 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   function generator(id,version=RNG_VERSION) {
     const result = globalThis.EntropyGenerators.find(entry => entry.id === id);
     if (!result) throw new RangeError('Unknown generator.');
-    if(version<4 && result.originalParams)return {...result,params:result.originalParams};
+    if(version<4 && result.originalParams)return {...result,quick:undefined,params:result.originalParams};
+    if(version<6 && result.v5Params)return {...result,quick:undefined,params:result.v5Params};
     return result;
   }
   function object(value) {
@@ -2376,7 +2771,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     if (!object(raw)) throw new TypeError('Invalid project file.');
     if (raw.version === 0) raw = {...raw, version:1, generator:raw.generator ?? raw.world, params:raw.params ?? raw.settings ?? {}, locks:raw.locks ?? {}};
     if (raw.version !== VERSION) throw new RangeError('Unsupported project version.');
-    if (raw.rngVersion !== undefined && ![1,2,3,4,RNG_VERSION].includes(raw.rngVersion)) throw new RangeError('Unsupported random source version.');
+    if (raw.rngVersion !== undefined && ![1,2,3,4,5,RNG_VERSION].includes(raw.rngVersion)) throw new RangeError('Unsupported random source version.');
     const gen = generator(raw.generator,raw.rngVersion??1);
     const result = {...create(gen.id), rngVersion:raw.rngVersion??1, seed:normalizeParameter({key:'seed',type:'integer',min:0,max:MAX_SEED,step:1},raw.seed), palette:ensurePalette(raw.palette, raw.customColors), params:paramsFor(gen, raw.params, true),
       locks:locksFor(gen, raw.locks ?? {}), sequence:uint(raw.sequence ?? 0)};
@@ -2434,7 +2829,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     return setCustomColors(state,incoming);
   }
   function rng(seed, version=RNG_VERSION) {
-    if (![1,2,3,4,RNG_VERSION].includes(version)) throw new RangeError('Unsupported random source version.');
+    if (![1,2,3,4,5,RNG_VERSION].includes(version)) throw new RangeError('Unsupported random source version.');
     let count = seed >>> 0;
     return () => {
       count = (count + 0x6d2b79f5) >>> 0;
@@ -2458,7 +2853,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     // Older projects retain the catalog used when their batch was created.
     // An explicit choice of newer worlds opts this pool into those entries.
     const all=globalThis.EntropyGenerators, version=state.rngVersion??1;
-    const worlds=version>=4 ? all.filter(g=>!g.retired || version<(g.retiredSince??4)) :
+    const worlds=version>=4 ? all.filter(g=>!g.retired || version<(g.retiredSince??4)).map(g=>generator(g.id,version)) :
       all.filter(g=>(g.catalogVersion??1)<=version || pool?.worlds.includes(g.id)).map(g=>generator(g.id,version));
     const pinned=Object.keys(state.params).filter(key=>state.locks[key]);
     // A restricted batch starts each draw at the same artwork. Keep that
@@ -2668,6 +3063,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     'ringed-giant':['Blue Eclipse','study-wet-asphalt',{radius:0.72,tilt:0.22,phase:0.18},1169,'A pale blue ring system crosses the shadow of a planet.'],
     'aurora-fjord':['Solstice','study-magnetic-north',{folds:2.45,horizon:0.3,lift:0.62},2398,'Green curtains of light reflect off a midnight fjord.'],
     'contour-mesh':['Lidar','study-laser-cathedral',{grid:76,relief:130,framing:1.88},716,'A luminous cyan terrain grid rises against black.'],
+    'mycelial-flow':['Moonlit Silk','study-moon-jelly',{zoom:1.26,flow:2.55,trails:1800,weft:.35,drift:.79},2718,'A tide of silver filaments against deep indigo.'],
     'orbit-trap':['Tidal Lock','study-moon-jelly',{radius:0.66,straightness:0.63,zoom:1.65},2718,'Two arcs of tiny spirals enclose a pool of blue.'],
     'polar-lace':['Corona','study-magma-chamber',{density:7,twist:-3.45},193,'Seven waves of fire spiral into a dark center.'],
   };
@@ -2700,7 +3096,17 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     if (state.locks.palette) return updated;
     return preset.palette==='custom' ? setCustomColors(updated,colors(preset),preset.colorNames) : setPalette(updated,preset.palette);
   }
-  const upgradeRandomCatalog=state=>state.rngVersion===RNG_VERSION?state:validate({...state,rngVersion:RNG_VERSION});
+  function upgradeRandomCatalog(state) {
+    if(state.rngVersion===RNG_VERSION)return state;
+    const updated=validate({...state,rngVersion:RNG_VERSION});
+    // A migrated v1 file can carry the old 256-bin fallback into every subsequent draw.
+    for(const entry of [updated,...Object.values(updated.memory)]){
+      for(const key of ['threadDetail','orbitDetail']){
+        if(entry.params[key]===0 && !entry.locks[key])entry.params[key]=100;
+      }
+    }
+    return updated;
+  }
   function serialize(state) { return JSON.stringify(validate(state), null, 2); }
   function deserialize(source) {
     if (typeof source !== 'string' || source.length > 1048576) throw new RangeError('Projects must be 1 MiB or smaller.');
@@ -5750,11 +6156,11 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
   }
   function current(project) {
     if(invalid) throw Error('Review or reset Random pool before randomizing.');
-    if(!local && project && project.rngVersion<5){
+    if(!local && project && project.rngVersion<6){
       // A new draw from an old artwork uses its era's active set. Recovered
       // batches bypass this UI helper and retain the saved catalog verbatim.
       return {worlds:catalog.worlds.filter(g=>(g.catalogVersion??1)<=project.rngVersion).map(g=>g.id),
-        palettes:catalog.palettes.slice(0,project.rngVersion===1?130:160).map(p=>p.id)};
+        palettes:catalog.palettes.slice(0,project.rngVersion===1?130:project.rngVersion<5?160:catalog.palettes.length).map(p=>p.id)};
     }
     return local;
   }
@@ -6524,8 +6930,9 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
     const stop = form.querySelector('[data-stop]');
     let controller = null, starting=false;
     // Freeze the selection for estimates, retries and every image of this batch.
+    const fresh=globalThis.StudioModel.upgradeRandomCatalog(project);
     let pool,poolError;
-    try {pool=globalThis.StudioPool?.current(project);} catch(error){poolError=error;}
+    try {pool=globalThis.StudioPool?.current(fresh);} catch(error){poolError=error;}
     function activePool(random) {
       if(random && poolError) throw poolError;
       return random ? pool : undefined;
@@ -6543,7 +6950,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
         : 'The first image stays unchanged. The batch seed controls the following variations.';
       field('strength').disabled=form.querySelector('[data-strength]').hidden=!batch || fullRandom();
       form.querySelector('[data-help]').textContent=fullRandom()
-        ? (pool ? 'Random pool · '+StudioPool.label(pool)+'. ' : '')+'Every image randomizes unlocked settings. Locks are respected. For large batches, choose a ZIP destination in Chrome or Edge.'
+        ? (pool ? 'Random pool · '+StudioPool.label(pool)+'. ' : '')+(fresh!==project?'New draws use current renderers. ':'')+'Every image randomizes unlocked settings. Locks are respected. For large batches, choose a ZIP destination in Chrome or Edge.'
         : 'In a batch, the first image is the current artwork. The ZIP includes the variations and their project data.';
       updateMax();
     }
@@ -6692,7 +7099,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       if (randomBatch && !fixed) randomSeed ??= crypto.getRandomValues(new Uint32Array(1))[0];
       const batchSeed=fixed ? field('batchSeed').valueAsNumber : randomBatch ? randomSeed : project.seed;
       field('batchSeed').placeholder=(randomBatch ? 'Auto · ' : 'Artwork · ')+batchSeed;
-      return validateJob({project,width,height,count,extension,quality,randomBatch,batchSeed,
+      return validateJob({project:randomBatch?fresh:project,width,height,count,extension,quality,randomBatch,batchSeed,
         shuffleWorlds:randomBatch && field('shuffleWorlds').checked,
         frame:frameFor(field('framing').value),pool:activePool(randomBatch),template:field('template').value,
         transparent:!field('background').disabled && field('background').value==='alpha',
@@ -6844,7 +7251,7 @@ function createStudioPreviewCache(dispatch, budget = 32 * 1024 * 1024) {
       const s=recipe.settings;
       if(s.recover && (!cache || !navigator.locks || field('recover').disabled))
         throw Error('This recipe needs local batch recovery.');
-      const job=validateJob({...s,project,frame:frameFor(s.framing),batchSeed:project.seed,pool:activePool(s.randomBatch)});
+      const job=validateJob({...s,project:s.randomBatch?fresh:project,frame:frameFor(s.framing),batchSeed:project.seed,pool:activePool(s.randomBatch)});
       if(s.size==='15360' && (s.randomBatch || !((supportsStrips && s.extension==='png') ||
           (supportsSvg && s.extension==='svg')))) throw Error('16K is unavailable for this artwork and format.');
       for(const key of ['size','aspect','width','height','count','template']) field(key).value=String(s[key]);
@@ -7250,11 +7657,24 @@ function createStudioPicks(options) {
   root.ontoggle=renderNext;
   load();
   update(false);
-  return (state,ratio)=>{
+  // After reopening a tab the undo stack is empty, but recent draws survive.
+  function prior(state,ratio){
+    const text=StudioModel.serialize(state);
+    const recent=items.filter(item=>!item.pinned);
+    const index=recent.findIndex(item=>item.ratio===ratio && StudioModel.serialize(item.state)===text);
+    return index<0 ? undefined : recent[index+1];
+  }
+  function remember(state,ratio){
     items.unshift({state:StudioModel.validate(state),ratio,pinned:false});
     update();
     strip.scrollLeft=0;
+  }
+  remember.hasPrevious=(state,ratio)=>!!prior(state,ratio);
+  remember.previous=(state,ratio)=>{
+    const item=prior(state,ratio);
+    if(item)options.restorePrevious(StudioModel.validate(item.state),item.ratio);
   };
+  return remember;
 }
 
 </script>
@@ -7646,7 +8066,7 @@ function createStudioPicks(options) {
       archived.disabled=true;
       select.add(archived);
     }
-    select.value=g.id; select.onchange=() => apply(model.selectGenerator(project,select.value)); world.append(select);
+    select.value=g.id; select.onchange=() => apply(model.selectGenerator(model.upgradeRandomCatalog(project),select.value)); world.append(select);
     const box=$('palette'); box.replaceChildren(); heading(box,'Color palette','palette');
     const psel = el('select'); psel.setAttribute('aria-label','Color palette');
     model.palettes.forEach(p => psel.add(new Option(p.name,p.id)));
@@ -7675,7 +8095,8 @@ function createStudioPicks(options) {
     });
     box.append(sw);
     const controls=$('params'); controls.replaceChildren(el('strong','','Parameters'));
-    g.params.slice(0,advanced ? undefined : 3).forEach(def => {
+    const params=advanced || !g.quick ? g.params : g.quick.map(key=>g.params.find(s=>s.key===key)).filter(Boolean);
+    params.slice(0,advanced ? undefined : 3).forEach(def => {
       const wrap=el('div','param'), top=el('div','heading'), title=el('label','',def.label);
       const id='param-'+def.key; title.htmlFor=id; title.title=def.help||def.label;
       const tools=el('div');
@@ -7735,7 +8156,7 @@ function createStudioPicks(options) {
     $('count').textContent=String(visible.length);
     visible.sort((a,b)=>Number(b.id==='silk')-Number(a.id==='silk'));
     for(const g of visible) {
-      const b=button('',()=>apply(model.selectGenerator(project,g.id)),'gen');
+      const b=button('',()=>apply(model.selectGenerator(model.upgradeRandomCatalog(project),g.id)),'gen');
       b.dataset.gen=g.id;b.setAttribute('aria-pressed',String(project.generator===g.id));
       const c=el('canvas');c.width=138;c.height=99;c.setAttribute('aria-hidden','true');
       const swatches=['study-aurora-arc','glacier','study-malachite','indigo','study-ion-tail','abyss','study-ultraviolet-haze','marine','study-blue-hydrangea','neon'];
@@ -7748,7 +8169,7 @@ function createStudioPicks(options) {
     const items=byId.get(project.generator).retired ? [] : model.presets(project.generator);
     const container=$('presets');container.replaceChildren();
     for(const preset of items.slice(0,4)) {
-      const b=button('',()=>apply(model.applyPreset(project,preset.state)),'',preset.description||preset.name);
+      const b=button('',()=>apply(model.applyPreset(model.upgradeRandomCatalog(project),preset.state)),'',preset.description||preset.name);
       const c=el('canvas');c.width=192;c.height=85;thumbnail(c,preset.state); b.append(c,el('span','',preset.name.replace(byId.get(project.generator).name+' · ','')));container.append(b);
     }
   }
@@ -7794,7 +8215,7 @@ function createStudioPicks(options) {
           category.value && category.value!==generator.category) continue;
         if (!words.every(word=>searchText.includes(word))) continue;
         const card = button('',()=>{
-          const target = model.selectGenerator(project,generator.id);
+          const target = model.selectGenerator(model.upgradeRandomCatalog(project),generator.id);
           apply(model.applyPreset(target,preset.state));
           dialog.close();
         });
@@ -7835,6 +8256,7 @@ function createStudioPicks(options) {
     if(previousWorld!==g.id)document.querySelectorAll('.gen').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gen===g.id)));
     if(previousPresetKey!==g.id){presets();previousPresetKey=g.id;}
     $('upgradeCatalog').hidden=model.upgradeRandomCatalog(project)===project;
+    $('previousDraw').disabled=!history.canUndo()&&!rememberPick.hasPrevious(project,view.ratio);
     previousWorld=g.id;drawInspector();$('undo').disabled=!history.canUndo();$('redo').disabled=!history.canRedo();render();
     if(refocus){const target=focusId?document.getElementById(focusId):Array.from(document.querySelectorAll('.inspector [aria-label]')).find(x=>x.getAttribute('aria-label')===focusLabel);target?.focus({preventScroll:true});}
   }
@@ -7842,6 +8264,10 @@ function createStudioPicks(options) {
   [...new Set(generators.map(g=>g.category))].forEach(c=>$('category').add(new Option(c,c)));
   $('search').oninput=library;$('category').onchange=library;
   $('quick').onclick=()=>{advanced=false;sync();};$('advanced').onclick=()=>{advanced=true;sync();};
+  $('previousDraw').onclick=()=>{
+    if(history.canUndo())restore(history.undo());
+    else rememberPick.previous(project,view.ratio);
+  };
   $('undo').onclick=()=>{if(history.canUndo())restore(history.undo());};$('redo').onclick=()=>{if(history.canRedo())restore(history.redo());};
   function restoreRatio(ratio) {
     if(!ratio || view.ratio===ratio)return;
@@ -7852,6 +8278,11 @@ function createStudioPicks(options) {
   }
   const rememberPick=createStudioPicks({
     ratios,paint,
+    restorePrevious(state,ratio){
+      restoreRatio(ratio);
+      history=model.history(state,80,restoreRatio);
+      restore(state);
+    },
     open(state,ratio) {
       if(ratio===view.ratio)return apply(state);
       history.push(state,{before:view.ratio,after:ratio});
@@ -7867,12 +8298,13 @@ function createStudioPicks(options) {
   }
   function drawRandom(scope,strength) {
     try {
-      const pool=['all','colors','generator'].includes(scope) ? StudioPool.current(project) : undefined;
+      const source=strength && ['all','generator'].includes(scope) ? model.upgradeRandomCatalog(project) : project;
+      const pool=['all','colors','generator'].includes(scope) ? StudioPool.current(source) : undefined;
       if(!$('skipFlat').checked) {
-        commitRandom(model.randomize(project,scope,strength,undefined,pool));
+        commitRandom(model.randomize(source,scope,strength,undefined,pool));
         return;
       }
-      const canvas=document.createElement('canvas'),source=project,ratio=ratios[view.ratio];
+      const canvas=document.createElement('canvas'),ratio=ratios[view.ratio];
       const width=Math.round(160*Math.min(1,ratio)),height=Math.round(width/ratio);
       const result=StudioColor.boundedCandidates(1,attempt=>
         model.randomize({...source,sequence:(source.sequence+attempt)>>>0},scope,strength,undefined,pool),candidate=>{
@@ -8018,7 +8450,7 @@ function createStudioPicks(options) {
     const d=el('dialog','entropy-command'), h=el('h2','','Commands'), q=el('input'), list=el('div','command-list');
     d.setAttribute('aria-label','Commands');q.placeholder='Search commands or generators…';q.setAttribute('aria-label','Search commands');
     const actions=[['Random','random'],['View settings','settingsButton'],['Run benchmark','monitorButton'],['Export image','exportButton'],['Gallery','gallery'],['Color lab','color'],['Compare palettes','compareColors'],['Wallpapers','wallpapers'],['Evolution','evolution'],['Animation','animationButton'],['Node editor','graphButton'],['Save project','saveFile'],['Open project','loadFile'],['Undo','undo'],['Redo','redo']].map(([label,id])=>[label,()=>$(id).click()]);
-    generators.forEach(g=>actions.push([g.name,()=>apply(model.selectGenerator(project,g.id))]));
+    generators.forEach(g=>actions.push([g.name,()=>apply(model.selectGenerator(model.upgradeRandomCatalog(project),g.id))]));
     function filter(){list.replaceChildren();for(const [label,action] of actions){
       if(label.toLocaleLowerCase('en').includes(q.value.toLocaleLowerCase('en'))) list.append(button(label,()=>{d.close();action();}));
     }if(!list.childElementCount)list.append(el('p','empty','No matches.'));}
@@ -8045,4 +8477,4 @@ function createStudioPicks(options) {
 })();
 
 </script>
-<script type="application/json" id="studio-components">{"version":1,"components":[{"source":"src/template.html","sha256":"3aca3ada20180e9291eac5ffeb5826a9bf0d2f73193876e5f71704e9d767d0ec","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/style.css","sha256":"b6865ef0ba56a4bc2bee5c87557ce8289b768c0833e95ccbd1c8ab82ab53e411","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/boot.js","sha256":"2e547c9cb7e55b483ec6eda0ae2721d3d79ef5dfe904e98f228f326d4a4c1326","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/preview.js","sha256":"982b1663daea0e108ca5fc50354ed6e3fab6e12ec4f929aed22d60689353b2c4","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/fields.js","sha256":"a76e1251598d173238e3323f7515e1df50d39338bf4f62f3b72452f285a39448","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/vectors.js","sha256":"41893c67d8a5d077a29420b91ba8d599ee33459d4480d36ac3d9e6d325c97af5","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/model.js","sha256":"cbc4ab5d97964acb4e64f81d01ca9efe1489efde8c32675191c1122cb6678669","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/autosave.js","sha256":"7029d201f1ec7a4cc0a5141af6029e2a4b3348172e34dfb377634a8b11b98b6f","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/gpu.js","sha256":"6c5234fcf46b7848375a6f3232dcfeb01b5d71fb6bcb0c17b16915d7dcee7ed4","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/color-math.js","sha256":"6cd4a70dfa3df01086c7253451a611de6ac6f4e804c3ee05fe7af66b47de0897","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/labs.js","sha256":"21e8465948e67e77b8340c64642c93fa2ae1a3ef68dda8d55b3ce7a9f377524b","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/graph.js","sha256":"332620c6770068ecb59c956a43ab4737dec206b3bd874bb75b14377c89f312f6","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/webm.js","sha256":"8b07b49c4c93497558d81a056d306d5db6d2ea2700452ed8ad22daefa0d6ba1c","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/animation.js","sha256":"a71b57609fd61e41c97313980a6f54e3c1e2a683ca82e3ca061c83fc98e08567","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/svg.js","sha256":"0f0894e9029c477f9d8206b328c5ec834dea2a26729d52a64c7bf1d421cd01ca","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/monitor.js","sha256":"1e9c480fa1dc7ec189373927b4d38019cc71002b9e511317bf4774667836d10c","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/batch-cache.js","sha256":"ae52d3a65477c59536801eb8c3ad47075a76a6d0b6bdd578ff8184d3279cd497","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/random-pool.js","sha256":"d516981156e0dab5434ca27a8a8dd621a4fffc0ddc3b4c3de6cc8d5af1677dd3","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/export-recipes.js","sha256":"66973c9bffb15e29917c8694a2ef5f1dc75294fda3462f357de5b73e42406b03","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/export.js","sha256":"ab8f3daa9ac91b903c51fa93fc62597ea7a3daaef0ffe1649048c5459e5a139a","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/quick-picks.js","sha256":"d4d4ebdcea17f39e5235287fb3ceea377fbae2c0d873099b1f60d735d00c15ec","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/palette-compare.js","sha256":"638d8c9da79bbe60b3e58127f38be3cd3ffded26c08ff96316592b97f5df1b86","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/ui.js","sha256":"9735983b84afc828035eb694fc3822e9794e480b350d87d3ad585b7ee928df20","origin":"ENTROPY STUDIO","license":"NOASSERTION"}]}</script></body></html>
+<script type="application/json" id="studio-components">{"version":1,"components":[{"source":"src/template.html","sha256":"de3b239daade5bab3a72e32d238b9826d471e1d3f2f01ade5dbee79b5e0dfa98","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/style.css","sha256":"3a1c817bbf15fe05d61934773b007368d83c3653b147e4534255bd134bcb4a91","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/boot.js","sha256":"2e547c9cb7e55b483ec6eda0ae2721d3d79ef5dfe904e98f228f326d4a4c1326","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/preview.js","sha256":"982b1663daea0e108ca5fc50354ed6e3fab6e12ec4f929aed22d60689353b2c4","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/fields.js","sha256":"179df4688b23f836f8c71d185b16de30bb70e41d0fd649763616d1c996ef1b76","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/vectors.js","sha256":"41893c67d8a5d077a29420b91ba8d599ee33459d4480d36ac3d9e6d325c97af5","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/model.js","sha256":"73a222836fe795f62c400334d22e217879903348452113a77e7f5961beb325ce","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/autosave.js","sha256":"7029d201f1ec7a4cc0a5141af6029e2a4b3348172e34dfb377634a8b11b98b6f","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/gpu.js","sha256":"6c5234fcf46b7848375a6f3232dcfeb01b5d71fb6bcb0c17b16915d7dcee7ed4","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/color-math.js","sha256":"6cd4a70dfa3df01086c7253451a611de6ac6f4e804c3ee05fe7af66b47de0897","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/labs.js","sha256":"21e8465948e67e77b8340c64642c93fa2ae1a3ef68dda8d55b3ce7a9f377524b","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/graph.js","sha256":"332620c6770068ecb59c956a43ab4737dec206b3bd874bb75b14377c89f312f6","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/webm.js","sha256":"8b07b49c4c93497558d81a056d306d5db6d2ea2700452ed8ad22daefa0d6ba1c","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/animation.js","sha256":"a71b57609fd61e41c97313980a6f54e3c1e2a683ca82e3ca061c83fc98e08567","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/svg.js","sha256":"0f0894e9029c477f9d8206b328c5ec834dea2a26729d52a64c7bf1d421cd01ca","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/monitor.js","sha256":"1e9c480fa1dc7ec189373927b4d38019cc71002b9e511317bf4774667836d10c","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/batch-cache.js","sha256":"ae52d3a65477c59536801eb8c3ad47075a76a6d0b6bdd578ff8184d3279cd497","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/random-pool.js","sha256":"4565cb9fca782a18ae8a75dcd274d4855760d36d9791098f168bc8692f6fdcd9","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/export-recipes.js","sha256":"66973c9bffb15e29917c8694a2ef5f1dc75294fda3462f357de5b73e42406b03","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/export.js","sha256":"c89903e3bc4e3de9d7f1beda27b8c9701424407bc75588b756c042558d1f585b","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/quick-picks.js","sha256":"acb82ec55b49cb092887d6a4175116cb3f3c2e1fbfc8626d72c8b00dd63f8c0f","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/palette-compare.js","sha256":"638d8c9da79bbe60b3e58127f38be3cd3ffded26c08ff96316592b97f5df1b86","origin":"ENTROPY STUDIO","license":"NOASSERTION"},{"source":"src/ui.js","sha256":"fb46aece0e44b0b10aee36699d459ff2fc3f233e9f538d125df6bdb767406de3","origin":"ENTROPY STUDIO","license":"NOASSERTION"}]}</script></body></html>

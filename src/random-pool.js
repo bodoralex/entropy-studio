@@ -31,11 +31,11 @@
   }
   function current(project) {
     if(invalid) throw Error('Review or reset Random pool before randomizing.');
-    if(!local && project && project.rngVersion<5){
+    if(!local && project && project.rngVersion<6){
       // A new draw from an old artwork uses its era's active set. Recovered
       // batches bypass this UI helper and retain the saved catalog verbatim.
       return {worlds:catalog.worlds.filter(g=>(g.catalogVersion??1)<=project.rngVersion).map(g=>g.id),
-        palettes:catalog.palettes.slice(0,project.rngVersion===1?130:160).map(p=>p.id)};
+        palettes:catalog.palettes.slice(0,project.rngVersion===1?130:project.rngVersion<5?160:catalog.palettes.length).map(p=>p.id)};
     }
     return local;
   }

@@ -158,3 +158,10 @@ button svg{vertical-align:-2px}header button svg{margin-left:3px}.gen:focus-visi
   .pc-output select{width:100%}
   .pc-output [data-export]:has(+ [hidden]){grid-column:1/-1}
 }
+
+#previousDraw{display:inline-grid;place-items:center;min-height:34px;padding:7px 9px;color:var(--accent)}
+#previousDraw + #random{margin-left:-3px}
+#upgradeCatalog:not([hidden]){border-color:#a48351;color:#ffdd9e}
+@media(min-width:1051px) and (max-width:1450px){
+  .actions{gap:5px}.actions #random{padding-inline:10px}.actions #strength{width:85px}
+}

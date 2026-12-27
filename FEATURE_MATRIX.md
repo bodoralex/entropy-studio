@@ -1,5 +1,7 @@
 # Funkciómátrix
 
+2026. december 27. v71. A 72 aktív világ közül 49 raszteres és 23 vektoros. A Random bal oldalán Previous step, régi munkán Update this artwork. A Spiral Galaxy 1–4 galaxist, a Quasicrystal 0,24–2,50 nagyítást és 1–19 élességet kínál. A négy reakciómodell 256 × 256-os periodikus síkot számol. A két jégminta élei közvetlenül a kimeneti képmérethez igazodnak.
+
 2026. december 26. v70. A Wallpapers 12 kompozíciót kínál. A Compare megtartja az egyedi lakatokat, a seedet és az arányt. A kedvencek helyben tárolódnak, külön jóváhagyással átadhatók a Random poolnak. Az export 1280, 1920, 2560 és 3840 pixeles hosszú élt, PNG, JPEG és WebP képet, szerkeszthető művet és manifestet ad.
 
 2026. december 26. v69. A Full random ZIP-méret becslése 6 látható és legfeljebb 8 további mérésből készül, a két renderelési mód arányával súlyozva. Az egyvilágos és kis kötegek az eredeti mintakeretet használják.
@@ -53,7 +55,7 @@
 | Terület | Ellenőrzött kiadási képesség | Nyitott specifikációs cél |
 |---|---|---|
 | Nyelv | Angol kezelőfelület, katalógus, súgószövegek, angol README és visszafelé kompatibilis nézetbeállítások | Futás közbeni nyelvváltás |
-| Műhely | 74 aktív és 5 archivált generátor, 234 preset, 250 paletta, pontos bevitel Enterrel és elvetés Escape-pel, fókuszt megőrző alapérték-visszaállítás mezőnként, kereshető és szűrhető presetböngésző, lakatok megőrzése presetváltáskor, verziózott véletlenforrás 128 referenciamintával, célzott véletlenítés, nagyítás, eltolás, parancskeresés, visszavonás | 100 generátor, 1000 preset, bővebb paramétertípusok |
+| Műhely | 72 aktív és 7 archivált generátor, 228 preset, 250 paletta, pontos bevitel Enterrel és elvetés Escape-pel, fókuszt megőrző alapérték-visszaállítás mezőnként, kereshető és szűrhető presetböngésző, lakatok megőrzése presetváltáskor, verziózott véletlenforrás 128 referenciamintával, célzott véletlenítés, nagyítás, eltolás, parancskeresés, visszavonás | 100 generátor, 1000 preset, bővebb paramétertípusok |
 | Offline build | Két üres célkönyvtárba forrásból épített, bájtazonos egyfájlos kiadás | További operációs rendszerek |
 | Renderelés | 51 aktív raszteres és 24 aktív vektoros világ, képből mért Moiré-periódus, 6 WebGL2-előnézet CPU-visszaeséssel, offline telepíthető Chromium/SwiftShader tesztkörnyezet | Fizikai GPU minősítése, több GPU-algoritmus |
 | Képexport | PNG, JPEG, WebP, szerkeszthető vektoros SVG, 8K állókép és 16K sávos mező-PNG, reprodukálható variációs ZIP és teljesen véletlen képsorozat; 100 × 4K PNG közvetlen ZIP-fájlírással, körönkénti keverés és nagyítható kötegminták | HDR és szélesebb csempézési támogatás |

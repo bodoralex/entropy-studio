@@ -29,7 +29,7 @@ with sync_playwright() as pw:
         field('shuffleWorlds').check()
         field('batchSeed').fill('258705')
         ready()
-        expect(dialog.locator('[data-estimate]')).to_contain_text('74 worlds planned')
+        expect(dialog.locator('[data-estimate]')).to_contain_text('72 worlds planned')
         expect(dialog.locator('[data-samples]')).to_contain_text('Scaled samples')
         expect(dialog.locator('[data-estimate]')).to_contain_text('Size based on 12 images')
         # Historical scale check against the v69 archive for this seed. The v5 catalog changes the actual images.

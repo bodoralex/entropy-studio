@@ -30,11 +30,11 @@ Object.assign(costs,{
   'henon-fold':'felbontásfüggő pályasűrűség, legfeljebb 16 millió cella',
   'ikeda-knot':'felbontásfüggő pályasűrűség, legfeljebb 16 millió cella',
   'dejong-smoke':'felbontásfüggő pályasűrűség, legfeljebb 16 millió cella',
-  'turing-activator':'mintavétel 128²-es szimulációrácsból',
-  'brusselator-cells':'mintavétel 128²-es szimulációrácsból',
-  'excitable-waves':'mintavétel 128²-es szimulációrácsból',
-  'snowflake-front':'mintavétel 128²-es hexagonális növekedési rácsból',
-  'dendritic-front':'mintavétel 128²-es négyirányú növekedési rácsból',
+  'turing-activator':'mintavétel 256²-es szimulációrácsból',
+  'brusselator-cells':'mintavétel 256²-es szimulációrácsból',
+  'excitable-waves':'mintavétel 256²-es szimulációrácsból',
+  'snowflake-front':'analitikus távolságok hatszoros szimmetriában',
+  'dendritic-front':'három elágazási szint helyi távolságai',
   'faceted-nucleation':'kilenc szomszédos mag anizotrop távolsága',
   'airy-aperture':'interpoláció 2048 tagú intenzitástáblából',
   'talbot-grating':'hat térfrekvencia',
@@ -46,15 +46,15 @@ const limits={
   'newton-basins':'A három köbgyök befogási tartománya. A pólus és a lépéshatáron belül nem konvergáló pont sötét.',
   'burning-ship':'A komplex komponensek abszolútértéke utáni négyzetes iteráció. A lépéshatáron belül nem kilépő pontok sötétek.',
   'synthwave-outrun':'A nap és a horizont a képhez igazodik. Két zajprofil adja a hegygerinceket. A talajsík perspektivikus távolságából számolt vonalak a horizontnál elhalványulnak. A pálmák fogazott levélpoligonok, a teljes kompozíció globális koordinátákon, PNG-sávonként is kirajzolható.',
-  'rossler-coil':'Euler-integrálás 0,035-ös időlépéssel, ferde síkvetület. Az első 800 állapot kimarad. Az egymást követő pályapontokat folytonos ívként mintavételezzük.',
-  'henon-fold':'48 eltolt vetület és 76 000 alapminta. A hajtási együttható a vetületet és a pályacsaládot is befolyásolja.',
+  'rossler-coil':'Középpontos integrálás 0,044-es időlépéssel, két állítható forgástengely. Az első 800 állapot kimarad. Az egymást követő pályapontokat folytonos ívként mintavételezzük.',
+  'henon-fold':'100 elforgatott vetület és 81 000 alapminta. A hajtási együttható a vetületet és a pályacsaládot is befolyásolja.',
   'ikeda-knot':'A nyaláb fázisa kismértékben változik. A távoli medencébe kilépő pálya új kezdőpontról folytatódik.',
   'dejong-smoke':'A folyamat a teljes render előtt nyolc paraméterkombinációig ellenőrzi a pálya lefedését, majd szükség esetén rögzített tartalék leképezést használ.',
-  'turing-activator':'Periodikus rács, lokális köbös aktiváció, öt szomszédpontos diffúzió. A képnagyítás interpolációt használ.',
+  'turing-activator':'Periodikus rács, lokális köbös aktiváció, kilencpontos diffúzió. A képnagyítás interpolációt használ.',
   'brusselator-cells':'Periodikus rács, két eltérő diffúziós együttható és U²V autokatalízis. A koncentráció korlátozott tartományon belül marad.',
   'excitable-waves':'Periodikus rács. A magokból kiinduló gyors gerjesztés mellett lassú regeneráció fut. A kiválasztott időpont statikus állapot.',
-  'snowflake-front':'Rácsmodell hat szomszéddal, egy rögzített központi maggal. A maghoz kapcsolódó növekedést a 128²-es tábla széle és a maximális lépésszám határolja.',
-  'dendritic-front':'Négy szomszédos cella és irányfüggő tapadási valószínűség. A front kifuthat a megengedett tartományból vagy kifogyhat a növekedési helyekből.',
+  'snowflake-front':'Hat tükrözött jégág. A tűk élsimítása a kimeneti pixel méretéhez igazodik.',
+  'dendritic-front':'A jégpáfrány három szinten ágazik el, hajlásszögét és hosszát folytonos koordinátákon számítjuk.',
   'faceted-nucleation':'Súlyozott növekedési modell helyi magokkal. A használt távolság geometriai idealizáció.',
   'airy-aperture':'A távoli diffrakció amplitúdóját 32 szögminta közelíti. A maszk gyűrűs, a táblán kívüli intenzitást nullának vesszük.',
   'newton-film':'A görbület és a lineáris dőlés a rétegvastagságot, két eltérő hullámfrekvencia az intenzitást adja. A sűrű gyűrűk kis bélyegképen aliasolhatnak.',
@@ -99,7 +99,7 @@ for(const g of EntropyGenerators){
   if(g.id==='moire-grid') lines.push('A két négyzetrács hullámvektorainak különbsége adja a nagyobb léptékű verést. Ha a rácsfrekvencia f és a szögkülönbség θ, a verés periódusa 1 / (2f sin(θ/2)) a mező koordinátaegységében. A seed a közös tájolást és a relatív fázist változtatja. A sűrű beállítások finom vonalai kis bélyegképen aliasolhatnak. A generátor raszteres PNG-sávokban exportálható.','');
   if(g.id==='orbit-trap') lines.push('A z ← z² + c pálya kezdőpontja a képpont komplex koordinátája. A seed a c állandót és a kompozíció tájolását is módosítja. Az egyes lépésekben mért két távolság a körhöz ||z| − r|, az egyeneshez |Im(z) − r|. A választott keverék legkisebb értéke világosítja a pixelt, a késői találat visszafogottabb tónust kap. A számítás legfeljebb 36 lépésig vagy a 8 egységnyi szökési sugárig tart. Nagyításkor több látszik a véges iteráció apró részleteiből. A generátor raszteres PNG-sávokban exportálható.','');
 }
-lines.push('A Reakciókert 128 × 128-as periodikus rácson integrálja a Gray–Scott-egyenleteket. Az A és B koncentráció diffúziós együtthatója 0,16 és 0,08. Az AB² reakció az első anyagot fogyasztja, a másodikat termeli. Egy Euler-lépés időegysége 1. A reakcióarány a betáplálást 0,025–0,046 és a lebomlást 0,054–0,064 között összekapcsolva vezérli. A seed a kezdeti foltok helyét, méretét és koncentrációját választja ki. A rácsot egy rendereléshez egyszer számoljuk ki, majd az export minden sávja ugyanazt mintavételezi. A nagyítás megőrzi a mintát, a szimuláció részletességét a fix rács korlátozza.','');
+lines.push('A Reakciókert 256 × 256-os periodikus rácson integrálja a Gray–Scott-egyenleteket. Az A és B koncentráció diffúziós együtthatója 0,21 és 0,105. Az AB² reakció az első anyagot fogyasztja, a másodikat termeli. Egy Euler-lépés időegysége 1. A reakcióarány a betáplálást 0,025–0,046 és a lebomlást 0,054–0,064 között összekapcsolva vezérli. A seed a kezdeti foltok helyét, méretét és koncentrációját választja ki. A rácsot egy rendereléshez egyszer számoljuk ki, majd az export minden sávja ugyanazt mintavételezi. A nagyítás megőrzi a mintát, a szimuláció részletességét a fix rács korlátozza.','');
 lines.push('## Szakirodalom','','A hullámmag és Gauss-burkoló kombinálásának szakirodalmi háttere: [Lagae és mtsai., Procedural Noise using Sparse Gabor Convolution, SIGGRAPH 2009](https://doi.org/10.1145/1531326.1531360). A stúdió saját egyszerűsített, rácsra helyezett magokat használ.','');
 fs.writeFileSync(path.join(docs,'FIELD_CATALOG.md'),lines.join('\n'));
 

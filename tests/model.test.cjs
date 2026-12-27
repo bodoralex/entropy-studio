@@ -176,8 +176,8 @@ test('versioned model random streams match legacy reference words', () => {
   assert.deepEqual(M.randomize(legacy).params,M.randomize(M.validate(legacy)).params);
   assert.equal(M.deserialize(M.serialize(legacy)).rngVersion,1);
   assert.equal(M.validate({...legacy,rngVersion:2}).rngVersion,2);
-  assert.throws(()=>M.validate({...legacy,rngVersion:6}),/random source version/);
-  assert.throws(()=>M.rng(0,6),/random source version/);
+  assert.throws(()=>M.validate({...legacy,rngVersion:7}),/random source version/);
+  assert.throws(()=>M.rng(0,7),/random source version/);
 });
 
 test('restricted random pools preserve the old full-catalog sequence and respect locks',()=>{

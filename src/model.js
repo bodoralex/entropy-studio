@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const VERSION = 1;
-  const RNG_VERSION = 5;
+  const RNG_VERSION = 6;
   const LEGACY_PALETTE_COUNT = 130;
   const MAX_SEED = 0xffffffff;
   const COLOR_LOCKS = Array.from({length:5}, (_,i) => 'color-'+(i+1));
@@ -199,7 +199,8 @@
   function generator(id,version=RNG_VERSION) {
     const result = globalThis.EntropyGenerators.find(entry => entry.id === id);
     if (!result) throw new RangeError('Unknown generator.');
-    if(version<4 && result.originalParams)return {...result,params:result.originalParams};
+    if(version<4 && result.originalParams)return {...result,quick:undefined,params:result.originalParams};
+    if(version<6 && result.v5Params)return {...result,quick:undefined,params:result.v5Params};
     return result;
   }
   function object(value) {
@@ -319,7 +320,7 @@
     if (!object(raw)) throw new TypeError('Invalid project file.');
     if (raw.version === 0) raw = {...raw, version:1, generator:raw.generator ?? raw.world, params:raw.params ?? raw.settings ?? {}, locks:raw.locks ?? {}};
     if (raw.version !== VERSION) throw new RangeError('Unsupported project version.');
-    if (raw.rngVersion !== undefined && ![1,2,3,4,RNG_VERSION].includes(raw.rngVersion)) throw new RangeError('Unsupported random source version.');
+    if (raw.rngVersion !== undefined && ![1,2,3,4,5,RNG_VERSION].includes(raw.rngVersion)) throw new RangeError('Unsupported random source version.');
     const gen = generator(raw.generator,raw.rngVersion??1);
     const result = {...create(gen.id), rngVersion:raw.rngVersion??1, seed:normalizeParameter({key:'seed',type:'integer',min:0,max:MAX_SEED,step:1},raw.seed), palette:ensurePalette(raw.palette, raw.customColors), params:paramsFor(gen, raw.params, true),
       locks:locksFor(gen, raw.locks ?? {}), sequence:uint(raw.sequence ?? 0)};
@@ -377,7 +378,7 @@
     return setCustomColors(state,incoming);
   }
   function rng(seed, version=RNG_VERSION) {
-    if (![1,2,3,4,RNG_VERSION].includes(version)) throw new RangeError('Unsupported random source version.');
+    if (![1,2,3,4,5,RNG_VERSION].includes(version)) throw new RangeError('Unsupported random source version.');
     let count = seed >>> 0;
     return () => {
       count = (count + 0x6d2b79f5) >>> 0;
@@ -401,7 +402,7 @@
     // Older projects retain the catalog used when their batch was created.
     // An explicit choice of newer worlds opts this pool into those entries.
     const all=globalThis.EntropyGenerators, version=state.rngVersion??1;
-    const worlds=version>=4 ? all.filter(g=>!g.retired || version<(g.retiredSince??4)) :
+    const worlds=version>=4 ? all.filter(g=>!g.retired || version<(g.retiredSince??4)).map(g=>generator(g.id,version)) :
       all.filter(g=>(g.catalogVersion??1)<=version || pool?.worlds.includes(g.id)).map(g=>generator(g.id,version));
     const pinned=Object.keys(state.params).filter(key=>state.locks[key]);
     // A restricted batch starts each draw at the same artwork. Keep that
@@ -611,6 +612,7 @@
     'ringed-giant':['Blue Eclipse','study-wet-asphalt',{radius:0.72,tilt:0.22,phase:0.18},1169,'A pale blue ring system crosses the shadow of a planet.'],
     'aurora-fjord':['Solstice','study-magnetic-north',{folds:2.45,horizon:0.3,lift:0.62},2398,'Green curtains of light reflect off a midnight fjord.'],
     'contour-mesh':['Lidar','study-laser-cathedral',{grid:76,relief:130,framing:1.88},716,'A luminous cyan terrain grid rises against black.'],
+    'mycelial-flow':['Moonlit Silk','study-moon-jelly',{zoom:1.26,flow:2.55,trails:1800,weft:.35,drift:.79},2718,'A tide of silver filaments against deep indigo.'],
     'orbit-trap':['Tidal Lock','study-moon-jelly',{radius:0.66,straightness:0.63,zoom:1.65},2718,'Two arcs of tiny spirals enclose a pool of blue.'],
     'polar-lace':['Corona','study-magma-chamber',{density:7,twist:-3.45},193,'Seven waves of fire spiral into a dark center.'],
   };
@@ -643,7 +645,17 @@
     if (state.locks.palette) return updated;
     return preset.palette==='custom' ? setCustomColors(updated,colors(preset),preset.colorNames) : setPalette(updated,preset.palette);
   }
-  const upgradeRandomCatalog=state=>state.rngVersion===RNG_VERSION?state:validate({...state,rngVersion:RNG_VERSION});
+  function upgradeRandomCatalog(state) {
+    if(state.rngVersion===RNG_VERSION)return state;
+    const updated=validate({...state,rngVersion:RNG_VERSION});
+    // A migrated v1 file can carry the old 256-bin fallback into every subsequent draw.
+    for(const entry of [updated,...Object.values(updated.memory)]){
+      for(const key of ['threadDetail','orbitDetail']){
+        if(entry.params[key]===0 && !entry.locks[key])entry.params[key]=100;
+      }
+    }
+    return updated;
+  }
   function serialize(state) { return JSON.stringify(validate(state), null, 2); }
   function deserialize(source) {
     if (typeof source !== 'string' || source.length > 1048576) throw new RangeError('Projects must be 1 MiB or smaller.');

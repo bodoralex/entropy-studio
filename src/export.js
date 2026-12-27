@@ -604,8 +604,9 @@
     const stop = form.querySelector('[data-stop]');
     let controller = null, starting=false;
     // Freeze the selection for estimates, retries and every image of this batch.
+    const fresh=globalThis.StudioModel.upgradeRandomCatalog(project);
     let pool,poolError;
-    try {pool=globalThis.StudioPool?.current(project);} catch(error){poolError=error;}
+    try {pool=globalThis.StudioPool?.current(fresh);} catch(error){poolError=error;}
     function activePool(random) {
       if(random && poolError) throw poolError;
       return random ? pool : undefined;
@@ -623,7 +624,7 @@
         : 'The first image stays unchanged. The batch seed controls the following variations.';
       field('strength').disabled=form.querySelector('[data-strength]').hidden=!batch || fullRandom();
       form.querySelector('[data-help]').textContent=fullRandom()
-        ? (pool ? 'Random pool · '+StudioPool.label(pool)+'. ' : '')+'Every image randomizes unlocked settings. Locks are respected. For large batches, choose a ZIP destination in Chrome or Edge.'
+        ? (pool ? 'Random pool · '+StudioPool.label(pool)+'. ' : '')+(fresh!==project?'New draws use current renderers. ':'')+'Every image randomizes unlocked settings. Locks are respected. For large batches, choose a ZIP destination in Chrome or Edge.'
         : 'In a batch, the first image is the current artwork. The ZIP includes the variations and their project data.';
       updateMax();
     }
@@ -772,7 +773,7 @@
       if (randomBatch && !fixed) randomSeed ??= crypto.getRandomValues(new Uint32Array(1))[0];
       const batchSeed=fixed ? field('batchSeed').valueAsNumber : randomBatch ? randomSeed : project.seed;
       field('batchSeed').placeholder=(randomBatch ? 'Auto · ' : 'Artwork · ')+batchSeed;
-      return validateJob({project,width,height,count,extension,quality,randomBatch,batchSeed,
+      return validateJob({project:randomBatch?fresh:project,width,height,count,extension,quality,randomBatch,batchSeed,
         shuffleWorlds:randomBatch && field('shuffleWorlds').checked,
         frame:frameFor(field('framing').value),pool:activePool(randomBatch),template:field('template').value,
         transparent:!field('background').disabled && field('background').value==='alpha',
@@ -924,7 +925,7 @@
       const s=recipe.settings;
       if(s.recover && (!cache || !navigator.locks || field('recover').disabled))
         throw Error('This recipe needs local batch recovery.');
-      const job=validateJob({...s,project,frame:frameFor(s.framing),batchSeed:project.seed,pool:activePool(s.randomBatch)});
+      const job=validateJob({...s,project:s.randomBatch?fresh:project,frame:frameFor(s.framing),batchSeed:project.seed,pool:activePool(s.randomBatch)});
       if(s.size==='15360' && (s.randomBatch || !((supportsStrips && s.extension==='png') ||
           (supportsSvg && s.extension==='svg')))) throw Error('16K is unavailable for this artwork and format.');
       for(const key of ['size','aspect','width','height','count','template']) field(key).value=String(s[key]);

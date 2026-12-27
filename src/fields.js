@@ -37,6 +37,7 @@
   const warp=(value=.6)=>param("warp","Distortion",0,1.8,value,"Amplitude of the internal displacement.");
   const band=(value=.16)=>param("width","Band width",.04,.5,value,"Width of the bright region.");
   const entries=[];
+  const editions=new Map();
   function register(id,name,category,description,params,factory) {
     if(typeof factory!=='function') throw new Error('Missing field function: '+id);
     function prepare(p,seed,colors) {
@@ -48,7 +49,9 @@
       return function paint(ctx,w,h,x0=0,y0=0,tw=w,th=h) {
         // A strip uses the full image dimensions. Reuse its simulation across all strips.
         if (w !== lastWidth || h !== lastHeight) {
-          fn = factory(p,n,t,{w,h,a,b,ox,oy});
+          const revision=editions.get(id);
+          const resolved=revision && p[revision.marker]!==undefined?revision.paint:factory;
+          fn = resolved(p,n,t,{w,h,a,b,ox,oy});
           lastWidth = w;
           lastHeight = h;
         }
@@ -56,7 +59,7 @@
         // Integrate high-frequency ridges over the pixel footprint in small previews.
         const aa=(p.tension!==undefined && Math.min(w,h)<p.scale*p.density*40) ||
           (p.latewood!==undefined && Math.min(w,h)<p.density*40) ||
-          (p.facet!==undefined && Math.min(w,h)<p.scale*p.density*24);
+          (p.facet!==undefined && Math.min(w,h)<p.scale*p.density*24/(p.zoom??1));
         const dx=(a-b)*unit*.25,dy=(a+b)*unit*.25;
         let cursor=0;
         for(let j=0;j<th;j++) {
@@ -439,8 +442,8 @@
     return {width,height,unit};
   }
 
-  function orbitPlan(w,h,detail,samples,continuous) {
-    const {width,height,unit}=densityPlan(w,h,detail);
+  function orbitPlan(w,h,detail,samples,continuous,current=false) {
+    const {width,height,unit}=densityPlan(w,h,detail,current?120+1.8*detail:300);
     const density=unit/120;
     // Bound the multiplier so the Orbit points control remains effective even at 8K.
     const multiplier=continuous ? Math.min(5,density) : Math.min(72,density**1.65);
@@ -468,7 +471,8 @@
     if(!p.orbitDetail) return legacyOrbitDensity(p,seed,advance,project,kick);
     const {w,h,a,b,ox,oy}=view;
     const improved=p.fan!==undefined||p.refraction!==undefined||p.phaseShift!==undefined;
-    const plan=orbitPlan(w,h,p.orbitDetail,p.samples,continuous);
+    const current=p.sweep!==undefined || p.focus!==undefined || p.lens!==undefined || p.elevation!==undefined;
+    const plan=orbitPlan(w,h,p.orbitDetail,p.samples,continuous,current);
     const {width,height,unit,density}=plan;
     const points=improved ? Math.min(7800000,Math.round(plan.points*3.5)) : plan.points;
     const grid=new Float32Array(width*height);
@@ -493,16 +497,24 @@
       lastX=gx;
       lastY=gy;
     }
-    if(p.ink!==undefined) {
+    if(p.sweep!==undefined) {
+      const radius=Math.min(8,Math.round(p.ink*(.18+density*.044)));
+      if(radius)filterOrbit(grid,width,height,radius);
+    }else if(p.ink!==undefined) {
       const radius=Math.max(1,Math.round(p.ink*density*(p.fan!==undefined ? .13 : .22)));
       for(let pass=0;pass<3;pass++) filterOrbit(grid,width,height,radius);
-    } else filterOrbit(grid,width,height,1);
+    } else if(p.focus!==undefined) {
+      const radius=Math.round((1-p.focus)*Math.min(6,.5+.74*density));
+      if(radius)filterOrbit(grid,width,height,radius);
+    } else if(p.lens===undefined)filterOrbit(grid,width,height,1);
     const exposure=improved ? .55+.65*sqrt(p.samples/48000) : 1;
-    const light=p.refraction!==undefined?16800:improved?46500:22000;
+    const light=p.sweep!==undefined?19800:p.focus!==undefined?39500:p.lens!==undefined?16400:
+      p.refraction!==undefined?16800:improved?46500:22000;
     const gain=light*density*density*exposure/points;
     return (x,y)=>{
       const u=cx+unit*(a*(x-ox)+b*(y-oy)), v=cy+unit*(a*(y-oy)-b*(x-ox));
       const count=readDensity(grid,width,height,u,v);
+      if(p.focus!==undefined)return .019+.955*(1-exp(-pow(Math.max(0,count*gain),.38+.33*p.focus)));
       return .025+.94*(1-exp(-1.16*sqrt(Math.max(0,gain*count))));
     };
   }
@@ -775,7 +787,7 @@
     const cx=(width-1)/2,cy=(height-1)/2;
     const full=p.weft!==undefined, zoom=full?1+(p.zoom-.55)*.76:p.zoom;
     const d=unit*zoom/115;
-    const ink=(full ? .48 : .18)*pow(d,1.8);
+    const ink=p.drift!==undefined ? .24*pow(d,1.54) : (full ? .48 : .18)*pow(d,1.8);
     const xs=new Float64Array(53),ys=new Float64Array(53);
     // Seed the visible rectangle plus a guard band in camera space. An arbitrary
     // aspect ratio or camera rotation must never expose a square emitter.
@@ -791,8 +803,15 @@
         ys[end]=cy+unit*(a*(zoom*y-oy)-b*(zoom*x-ox));
         if(end===52 || (!full && (abs(x)>=127/115 || abs(y)>=127/115))) break;
         const u=x*p.flow+(full?p.weft*sin(3*y):0),v=y*p.flow+(full?p.weft*cos(3*x):0);
-        x+=.62*(noise(u,v+.04,s)-noise(u,v-.04,s));
-        y+=.62*(noise(u-.04,v,s)-noise(u+.04,v,s));
+        if(p.drift!==undefined){
+          const wind=p.drift*.027,angle=.91*sin(2.6*x+phase)+.63*cos(4*y-phase);
+          const A=.34*noise(u+.44*v,v-.38*u,s+87);
+          x+=.39*(noise(u,v+.04,s)-noise(u,v-.04,s))+wind*cos(angle+A);
+          y+=.39*(noise(u-.04,v,s)-noise(u+.04,v,s))+wind*sin(angle+A);
+        }else{
+          x+=.62*(noise(u,v+.04,s)-noise(u,v-.04,s));
+          y+=.62*(noise(u-.04,v,s)-noise(u+.04,v,s));
+        }
       }
       for(let k=0;k<end;k++) {
         const gx=xs[k],gy=ys[k],sx=xs[k+1]-gx,sy=ys[k+1]-gy;
@@ -1267,5 +1286,373 @@
     zoom:{help:'Magnify the full-frame flow. The lowest setting still fills the canvas.'}
   });
   for(const id of ['mandelbrot-coast','siphonophore','burning-ship'])entries.find(g=>g.id===id).retired=true;
+  for(const id of ['gabor-weave','orbit-trap']){
+    Object.assign(entries.find(g=>g.id===id),{retired:true,retiredSince:6});
+  }
+  // Current editions
+  // Marker controls are serialized with the artwork. Older records have no
+  // marker and keep the original paint path even inside workers and strips.
+  function edition(id,controls,paint,settings={}){
+    const g=entries.find(item=>item.id===id);
+    g.v5Params=g.params;
+    const overrides={orbitDetail:{help:'Resolve finer paths at export size. Lower to reduce render cost.'},...settings.overrides};
+    g.params=[...g.params.map(spec=>({...spec,...overrides[spec.key]})),...controls];
+    if(settings.quick)g.quick=settings.quick;
+    if(settings.description)g.description=settings.description;
+    editions.set(id,{marker:controls[0].key,paint});
+  }
+
+  edition('timber-rings',[
+    param('cut','Cut offset',0,2.7,1.52,'Move the heart of the trunk across the edge of the frame.'),
+    param('pores','Fine grain',0,1,.43,'Reveal fine fibers between growth bands.')
+  ],(p,s,t)=>{
+    // Accumulate smooth lobes across irregular annual bands, without a sawtooth seam.
+    const cx=cos(t)*p.cut,cy=sin(t)*p.cut;
+    return (x,y)=>{
+      const grain=fbm(1.6*x,1.6*y,s)-.5;
+      const X=x-cx+p.warp*.33*grain,Y=y-cy+p.warp*.18*sin(x*2.1+t);
+      const r=length(X,Y*1.14);
+      const ring=r+p.warp*(.11*grain+.018*sin(6*x+2*y+t))+.028*sin(3*r+t);
+      const growth=ring*(2.2+.49*p.density);
+      const f=growth+.46*(noise(growth*.44,1,s+21)-.5);
+      const fine=noise(36*ring,3*x+2*y,s+38);
+      const band=.5+.5*cos(f*tau+.24*fine);
+      const shade=.16*sin(ring*4.6+t)+.28*grain+.12*noise(f*.24,1,s+3);
+      const fiber=(noise(ring*190,x*10-y*6,s+1)-.5)*.11+.065*sin(49*f+3*fine);
+      return .45+shade+.072*sin(f*tau)-(.06+.16*p.latewood)*band**7+
+        p.pores*(fiber+.14*(fine-.5));
+    };
+  },{quick:['cut','density','warp'],overrides:{density:{value:7},warp:{value:.56}},
+     description:'Fine fibers and irregular annual bands follow a cross section cut away from the heart of the tree.'});
+
+  edition('spiral-galaxy',[
+    param('zoom','Zoom',.38,2.8,1.08,'Move from a distant group of galaxies into a dust lane.'),
+    param('galaxies','Galaxies',1,4,1,'Number of luminous disks in the frame.',1),
+    param('dust','Dust lanes',0,1,.63,'How much light is absorbed by the dust between arms.'),
+    param('stars','Star field',0,1.8,.87,'Brightness of individual stars and stellar clusters.'),
+    param('angle','Disc angle',-135,135,-14,'Rotate the primary disk in degrees.',1)
+  ],(p,s,t,view)=>{
+    const wide=view.w>=view.h,aspect=Math.max(view.w,view.h)/Math.min(view.w,view.h);
+    const disks=Array.from({length:p.galaxies},(_,i)=>{
+      const fraction=(i+.5)/p.galaxies-.5;
+      const along=fraction*Math.min(2.42,1.34*aspect);
+      const across=p.galaxies===1?0:(i%2?1:-1)*(.18+.28*hash(i,8,s));
+      const X=wide?along:across,Y=wide?across:along;
+      const rotation=p.angle*Math.PI/180+(i?3*hash(i,61,s):0);
+      const radius=(i?(.63+.3*hash(i,7,s)):1)*p.zoom/(1+.53*(p.galaxies-1));
+      return {x:view.a*X-view.b*Y+view.ox,y:view.b*X+view.a*Y+view.oy,
+        a:cos(rotation)/radius,b:sin(rotation)/radius,tilt:i?1+2*hash(i,53,s):p.inclination,
+        phase:t+i*4.32,sign:i%2?-1:1,seed:s+i*97};
+    });
+    return (x,y)=>{
+      const sky=fbm(1.7*x,1.7*y,s+811);
+      let value=.014+.23*sky**3;
+      const field=starField(x,y,s)+.61*starField(x*2.5,y*2.5,s+31);
+      let birth=0;
+      for(const d of disks){
+        const dx=x-d.x,dy=y-d.y;
+        const u=(d.a*dx+d.b*dy),v=(d.a*dy-d.b*dx);
+        const q=v*d.tilt, r=length(u,q);
+        if(r>2.65)continue;
+        const fog=fbm(u*6,q*6,d.seed), knots=fbm(u*27,q*27,d.seed+71);
+        const gas=.57*fog+.43*knots;
+        const phase=(atan2(q,u)*p.density-d.sign*p.twist*log(.14+r)*2.65+d.phase)/tau+.66*(gas-.5);
+        const arms=wave(phase)**3, lane=wave(phase-.17)**8;
+        const disk=exp(-1.69*r)*smooth(clamp(2.65-r));
+        const core=exp(-5.1*length(u,1.18*v));
+        const glow=arms*(.26+2.72*gas*gas);
+        const extinction=1-p.dust*(.9*lane*gas+.4*(1-fog));
+        value+=(disk*(.18+glow+.17*knots)+1.22*core)*extinction;
+        birth+=disk*(.23+2.2*glow);
+      }
+      return value+p.stars*(.56*field+birth*(field+.38*noise(310*x,310*y,s)));
+    };
+  },{quick:['zoom','galaxies','inclination'],overrides:{density:{label:'Spiral arms'}}});
+
+  edition('quasicrystal',[
+    param('zoom','Zoom',.24,2.5,.9,'Zoom out for a larger patch of the interference pattern.'),
+    param('etch','Edge light',0,1,.57,'Illuminate the fine boundaries between facets.')
+  ],(p,s,t,{w,h})=>{
+    const freq=tau*p.scale/p.zoom;
+    const axes=Array.from({length:p.density},(_,i)=>[freq*cos(i*Math.PI/p.density),freq*sin(i*Math.PI/p.density)]);
+    const edgeWidth=Math.max(.012,Math.min(.24,freq/Math.min(w,h)*1.3));
+    return (x,y)=>{
+      let z=0;
+      for(let i=0;i<axes.length;i++)z+=cos(axes[i][0]*x+axes[i][1]*y+t);
+      const facet=sin(z*.95);
+      const d=abs(facet)/edgeWidth;
+      const lit=.47+.31*Math.tanh(facet*p.facet*1.7)+.095*cos(4*z);
+      return lit+p.etch*(.45/(1+d*d)-.18*cos(z*2.8));
+    };
+  },{quick:['zoom','facet','density'],overrides:{facet:{min:1,max:19,value:9.5},scale:{value:2.5}}});
+  // v6 uses a 256-square periodic reaction field and an isotropic nine-point
+  // stencil. Reconstruct concentration before evaluating the optical surface.
+  // Four immutable planes (1 MiB) serve palette swaps, camera moves and crops.
+  const reactionCache=new Map();
+  function solveReaction(p,s){
+    const size=256,len=size*size,mask=size-1;
+    const garden=p.morphology!==undefined,waves=p.recovery!==undefined;
+    const bruss=p.feed!==undefined;
+    let u=new Float32Array(len),v=new Float32Array(len),U=new Float32Array(len),V=new Float32Array(len);
+    if(garden){
+      u.fill(1);
+      for(let j=0;j<320;j++){
+        const X=hash(j,12,s)*size,Y=hash(j,13,s)*size,r=3+4*hash(j,14,s);
+        for(let y=floor(Y)-7;y<=Y+7;y++)for(let x=floor(X)-7;x<=X+7;x++){
+          const i=(y&mask)*size+(x&mask),m=smooth(clamp(r-length(X-x,Y-y)));
+          u[i]=1-m*.5;v[i]=m*(.25+.12*hash(i,j,s));
+        }
+      }
+    }else{
+      for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+        const i=y*size+x;
+        const n=fbm(x*.077,y*.077,s)-.5,f=fbm(x*.033,y*.033,s+44)-.5;
+        if(waves){
+          u[i]=n>.115+.05*sin(y*.13)?1.15:-.98;
+          v[i]=-.49+.82*f;
+        }else{
+          u[i]=(bruss?1:0)+.45*n+.09*(hash(x,y,s)-.5);
+          v[i]=(bruss?p.feed:0)-.16*f;
+        }
+      }
+    }
+    const feed=mix(.025,.046,p.morphology??0),kill=mix(.054,.064,p.morphology??0);
+    // Diffusion measured per integration step. Diagonals have 1/4 of an axial
+    // neighbour's weight, reducing preferred growth along the grid axes.
+    const da=(garden?.21:waves?.26:bruss?.024:.026)/6;
+    const db=(garden?.105:waves?.019:bruss?.245:.265)/6;
+    for(let k=0;k<p.steps;k++){
+      for(let y=0;y<size;y++){
+        const row=y*size,above=(y-1&mask)*size,below=(y+1&mask)*size;
+        for(let x=0;x<size;x++){
+          const i=row+x,L=x-1&mask,R=x+1&mask;
+          const a=u[i],b=v[i];
+          const du=4*(u[row+L]+u[row+R]+u[above+x]+u[below+x])+u[above+L]+u[above+R]+u[below+L]+u[below+R]-20*a;
+          const dv=4*(v[row+L]+v[row+R]+v[above+x]+v[below+x])+v[above+L]+v[above+R]+v[below+L]+v[below+R]-20*b;
+          if(garden){
+            const r=a*b*b;
+            U[i]=a+da*du-r+feed*(1-a);
+            V[i]=b+db*dv+r-(feed+kill)*b;
+          }else if(waves){
+            U[i]=signed(a+da*du+.205*(a-a*a*a/3-b+.17));
+            V[i]=signed(b+db*dv+.085*(a+.58-p.recovery*b));
+          }else if(bruss){
+            const reaction=a*a*b-p.feed*a;
+            U[i]=Math.max(0,Math.min(5,a+da*du+.098*(1-a+reaction)));
+            V[i]=Math.max(0,Math.min(5,b+db*dv-.098*reaction));
+          }else{
+            U[i]=signed(a+da*du+.28*(p.gain*a-b-a*a*a+.025));
+            V[i]=signed(b+db*dv+.28*(.55*a-.62*b));
+          }
+        }
+      }
+      [u,U]=[U,u];[v,V]=[V,v];
+    }
+    // A compact separable low pass removes one-cell spikes before resampling.
+    // The transfer curve below restores fine highlights at output resolution.
+    const grid=garden?v:u;
+    if(waves)for(let i=0;i<len;i++)grid[i]+=.65*v[i];
+    for(let pass=0;pass<(garden?1:3);pass++){
+      for(let i=0;i<len;i++)U[i]=.25*(grid[(i&~mask)|((i-1)&mask)]+2*grid[i]+grid[(i&~mask)|((i+1)&mask)]);
+      for(let i=0;i<len;i++)grid[i]=.25*(U[(i-size)&(len-1)]+2*U[i]+U[(i+size)&(len-1)]);
+    }
+    let mean=0,sq=0;
+    for(let i=0;i<len;i++){mean+=grid[i];sq+=grid[i]**2;}
+    mean/=len;
+    const inv=1/Math.max(.00001,sqrt(Math.max(0,sq/len-mean*mean)));
+    return {read:reconstruct(grid,size),mean,inv};
+  }
+  function reactionSurface(p,s,t){
+    const garden=p.morphology!==undefined,waves=p.recovery!==undefined,bruss=p.feed!==undefined;
+    const key=[s,p.steps,p.morphology,p.recovery,p.feed,p.gain].join('/');
+    if(!reactionCache.has(key)){
+      if(reactionCache.size>=4)reactionCache.delete(reactionCache.keys().next().value);
+      reactionCache.set(key,solveReaction(p,s));
+    }
+    const {read,mean,inv}=reactionCache.get(key);
+    const freq=garden?51*p.scale:(waves?78:33)/p.zoom;
+    const edge=p.reliefDepth,curve=p.curve;
+    return (x,y)=>{
+      const X=128+freq*x+curve*(6*sin(2.4*y+t)+1.4*cos(6*x+4*y+t));
+      const Y=128+freq*y+curve*(5*cos(2.2*x+t)+1.6*sin(5*y-3*x));
+      const z=(read(X,Y)-mean)*inv;
+      if(waves){
+        const r=z*.9+.35;
+        return .25+.16*Math.tanh(z)+.39*exp(-5*(r-.46)**2)+
+          .18*exp(-32*(r+.24)**2)+edge*(.41*exp(-460*(r-.04)**2)+.34*exp(-220*(r-1.11)**2));
+      }
+      if(bruss){
+        const r=Math.tanh(.94*z);
+        return .23+.18*r+.35*exp(-4*(r-.49)**2)+.15*r*r+
+          edge*(.34*exp(-110*(r+.05)**2)-.13*exp(-32*(r+.31)**2)+.25*exp(-360*(r-.81)**2));
+      }
+      const r=z*(garden?1.03:.86);
+      const bright=.46+.28*Math.tanh(3*r)+.08*sin(4*r);
+      return bright+edge*(.46*exp(-37*(r-.06)**2)-.16*exp(-9*(r+.4)**2)+.15*exp(-72*(r-.64)**2));
+    };
+  }
+  for(const id of ['gray-scott','turing-activator','brusselator-cells','excitable-waves']){
+    edition(id,[param('curve','Flow bend',.14,1.22,.58,'Curve the fronts in the image plane without enlarging lattice cells.')],reactionSurface);
+  }
+  // Tilt a continuous flow about two independent axes before projecting onto
+  // the camera. A midpoint step avoids the drift of forward Euler spirals.
+  edition('rossler-coil',[
+    param('elevation','Elevation',-78,78,32,'Tilt the orbital plane toward or away from the viewer.',1),
+    param('rotation','Orbit rotation',-135,135,-34,'Turn the coil around its vertical axis.',1),
+    param('opening','Coil opening',.12,1.42,.84,'Stretch the excursion away from the plane.')
+  ],(p,s,t,view)=>{
+    const az=p.rotation*Math.PI/180, el=p.elevation*Math.PI/180;
+    const c=cos(az),d=sin(az),e=cos(el),f=sin(el);
+    return orbitDensity({...p,orbitDetail:Math.max(1,p.orbitDetail)},s,view,(x,y,z)=>{
+      const X=x-.022*(y+z),Y=y+.022*(x+.2*y),Z=z+.022*(.2+z*(x-p.drive));
+      return [x-.044*(Y+Z),y+.044*(X+.2*Y),z+.044*(.2+Z*(X-p.drive))];
+    },(x,y,z)=>{
+      const a=(x*c-y*d)*.105,b=(x*d+y*c)*.09,h=(z-4)*.071*p.opening;
+      return [a+.24*h,b*e-h*f+.07*sin(t)*a];
+    },.72,true);
+  },{quick:['zoom','elevation','rotation'],overrides:{zoom:{value:1.13}}});
+
+  // Keep the Hénon family of quadratic folds but sweep projections through a
+  // continuous arc. Each leaf has a moving center and a separate fold depth.
+  edition('henon-fold',[
+    param('sweep','Ribbon arc',.35,2.4,1.18,'Bend the stack of folds around its center.'),
+    param('roll','Roll',-1.6,1.6,-.38,'Rotate the whole family of ribbons.')
+  ],(p,s,t,view)=>{
+    const layers=100,poses=Array.from({length:layers},(_,i)=>{
+      const u=i/(layers-1)-.5,ang=p.roll+p.sweep*(u*1.72+.54*sin(3.2*u+t));
+      return [cos(ang),sin(ang),u*p.fan,u];
+    });
+    let count=0,fold=1.38;
+    return orbitDensity({...p,orbitDetail:Math.max(1,p.orbitDetail),samples:81000},s,view,(x,y)=>{
+      if(++count%3072===1){
+        fold=1.35+.049*hash(count,7,s);
+        return [.08,.05];
+      }
+      return [1-fold*x*x+y,.3*x];
+    },(x,y,z,i,n)=>{
+      const [c,d,u,k]=poses[Math.min(layers-1,floor(i*layers/n))];
+      const X=x*.96-.18,Y=y*(1.9+u)+(p.fold-1.32)*7*x+.25*sin(2*x+5*k+t);
+      return [c*X-d*Y+1.67*u,d*X+c*Y+.42*sin(u*5+t)];
+    },1);
+  },{quick:['zoom','fan','sweep'],overrides:{zoom:{value:1.18},ink:{value:2,label:'Softness'}}});
+
+  // Search for a broad optical orbit at the selected feedback. A periodic
+  // return must not concentrate a whole image into a few saturated pixels.
+  edition('ikeda-knot',[
+    param('lens','Lens rotation',-1.55,1.55,.29,'Rotate the focal plane of the returning beam.')
+  ],(p,s,t,view)=>{
+    let best=-1,phase=p.refraction;
+    for(let trial=0;trial<14;trial++){
+      const q=trial?p.refraction+1.65*(hash(trial,1,s)-.5):p.refraction;
+      let x=.11,y=.06;
+      const bins=new Set();
+      for(let j=0;j<800;j++){
+        const a=.4-q/(1+x*x+y*y),u=cos(a),v=sin(a);
+        const X=1+p.drive*(x*u-y*v);
+        y=p.drive*(x*v+y*u);x=X;
+        if(j>=320)bins.add(floor(x*14)+200*floor(y*14));
+      }
+      if(bins.size>best){best=bins.size;phase=q;}
+      if(best>168)break;
+    }
+    const c=cos(p.lens),d=sin(p.lens);
+    let age=0,q=phase;
+    return orbitDensity({...p,orbitDetail:Math.max(1,p.orbitDetail)},s,view,(x,y)=>{
+      age++;
+      if(age%(best>120?2048:93)===1 || x*x+y*y>9){
+        q=phase+.013*(hash(age,90,s)-.5);
+        return [hash(age,66,s)-.4,hash(age,67,s)-.5];
+      }
+      const a=.4-q/(1+x*x+y*y);
+      return [1+p.drive*(x*cos(a)-y*sin(a)),p.drive*(x*sin(a)+y*cos(a))];
+    },(x,y)=>{
+      const X=(x-.61)*1.12,Y=(y+.34)*.91;
+      return [X*c-Y*d,Y*c+X*d];
+    },1.0);
+  },{quick:['zoom','drive','lens'],overrides:{zoom:{value:1.2}}});
+
+  edition('dejong-smoke',[
+    param('focus','Filament focus',.1,1,.91,'Resolve narrow ridges in the orbit density.')
+  ],(p,s,t,view)=>orbitDensity({...p,orbitDetail:Math.max(1,p.orbitDetail)},s,view,
+    smokeMap(p,s),(x,y)=>[x*.67,y*.55],.65),
+    {quick:['zoom','twist','focus'],overrides:{zoom:{value:1.19},samples:{value:74000}}});
+
+  edition('mycelial-flow',[
+    param('drift','Drift',-.98,.98,.46,'Carry the strands across the frame on a curved current.')
+  ],mycelium,{quick:['zoom','flow','drift'],overrides:{trails:{value:1700},zoom:{value:1.08}}});
+  // Distances are measured in the crystal plane. Integrate thin needles over
+  // a pixel at the output size so a zoomed export never reveals a cell grid.
+  function frost(d,pixel,bevel){
+    const glass=smooth(clamp(.5-d/pixel));
+    const rim=exp(-abs(d)/(pixel*.72+.0025));
+    return (.30+bevel*.12)*glass+bevel*.36*rim+.18*exp(-Math.max(0,d)*34);
+  }
+  edition('snowflake-front',[
+    param('plates','Plate width',.08,.44,.28,'Grow translucent hexagons around the central star.')
+  ],(p,s,t,{w,h})=>{
+    const unit=1/(p.zoom*(.68+p.steps*.006)),pixel=2*unit/Math.min(w,h);
+    const count=Math.round(5+p.branch*11),angle=t*.41,hex=Math.sqrt(3)/2;
+    const arms=Array.from({length:count},(_,i)=>
+      (.6+.65*hash(i,8,s))*(.07+.22*sin((i+.15)/count*Math.PI))*(.57+p.branch));
+    return (x,y)=>{
+      const r=length(x,y)*unit;
+      const a=abs(fract((atan2(y,x)+angle)*6/tau+.5)-.5)*tau/6;
+      const X=cos(a)*r,Y=sin(a)*r,hx=X*hex+Y*.5;
+      const slot=(X-Y*.57735)*count;
+      let d=Math.max(Y-.006-.013*(1-X),X-1),vein=Math.max(Y,X-1);
+      for(let j=Math.max(1,floor(slot));j<=Math.min(count-1,floor(slot)+1);j++){
+        const dx=X-j/count,u=.5*dx+hex*Y,v=abs(hex*dx-.5*Y);
+        const size=arms[j],end=Math.max(-u,u-size);
+        d=Math.min(d,Math.max(v-.011*(1.3-u/size),end));
+        vein=Math.min(vein,Math.max(v,end));
+        const cut=abs(fract((u-.58*v)*32+.5)-.5)/32;
+        d=Math.min(d,Math.max(cut-.0035,v-.36*(size-u),.045-u));
+      }
+      const plate=Math.max(hx-p.plates,.28*p.plates-hx);
+      const rings=wave(hx*26+.2);
+      const light=.5+.5*cos(atan2(y,x)*3+t);
+      const mist=fbm(2*x,2*y,s);
+      return .035+.16*mist+.08*exp(-r*r)+frost(d,pixel,p.bevel)*(.75+.25*light)
+        +(.17+.16*rings+.16*light)*smooth(clamp(.5-plate/pixel))
+        +.18*exp(-abs(plate)*112)-.18*exp(-vein/(pixel+.002));
+    };
+  },{description:'Six radial spines grow cut-glass plates, tapered arms and fine ice needles.',overrides:{
+    steps:{help:'Set the length of the central spines.'},branch:{help:'Add branches and extend their tips.'}
+  }});
+
+  // Repeated oblique frames, each with a separate taper and branching angle.
+  // Descend through the closest branch at each scale, with no raster atlas.
+  edition('dendritic-front',[
+    param('rake','Frond angle',-.88,.88,-.43,'Rotate the direction of growth across the glass.')
+  ],(p,s,t,{w,h})=>{
+    const c=cos(p.rake),d=sin(p.rake),px=2/(Math.min(w,h)*p.zoom);
+    const step=.065+.084*p.bias,spacing=.91+p.bias*.56;
+    return (x,y)=>{
+      const a=(x*c-y*d)/p.zoom,b=(x*d+y*c)/p.zoom;
+      const X=a+.09*sin(b*3+t)+.026*sin(7*a-4*b+t);
+      const row=floor(X/spacing+.5),phase=hash(row,48,s);
+      const Y=b+.085*sin(X*4+phase*6)+phase*3;
+      let u=Y,v=X-row*spacing,dist=abs(v)-.018,line=abs(v);
+      let pitch=step,width=.0095,extent=spacing*(.33+.0039*p.steps),edge=-1;
+      for(let k=0;k<3;k++){
+        const lean=.34+p.bias*.8+.17*sin(2*Y+phase*5+k);
+        const z=u-abs(v)*lean+(v<0?.47:0)*pitch;
+        const j=floor(z/pitch+.5),slope=z-j*pitch;
+        const size=extent*(.5+.55*hash(j,row*71+k,s));
+        const reach=abs(v)/size;
+        edge=Math.max(edge,abs(v)-size+.28*abs(slope));
+        dist=Math.min(dist,Math.max(abs(slope)-width*(1.1-.85*reach),edge));
+        line=Math.min(line,Math.max(abs(slope),edge));
+        u=abs(v);v=slope;
+        extent=pitch*(.59+.14*sin(Y));pitch*=.249;width*=.37;
+      }
+      const ice=fbm(a*1.6,b*1.6,s+1);
+      const tint=.5+.5*sin(a*2.7-Y*1.8+t);
+      return .04+.19*ice+.12*tint+frost(dist,px,p.bevel)*(.49+.38*ice+.16*tint)
+        +.13*exp(-line/(px+.0013));
+    };
+  },{description:'Long currents split into three scales of slanted frost needles on tinted glass.',overrides:{
+    steps:{help:'Extend the lateral branches across the glass.'},bias:{help:'Change the spacing and slant of the needles.'}
+  }});
   globalThis.registerEntropyGenerators(entries);
 })();

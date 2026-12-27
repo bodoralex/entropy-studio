@@ -1,12 +1,22 @@
 # ENTROPY STUDIO
 
-Create procedural art in a single offline HTML file. Open **[Entropy-Studio.html](Entropy-Studio.html)** in a desktop browser to explore 74 active visual worlds, 234 presets and 250 palettes. All rendering and export run locally.
+Create procedural art in a single offline HTML file. Open **[Entropy-Studio.html](Entropy-Studio.html)** in a desktop browser to explore 72 active visual worlds, 228 presets and 250 palettes. All rendering and export run locally.
 
-![The studio showing Silk Stream, with the generator library on the left and editing controls on the right](docs/screenshots/studio.png)
+![The studio showing Spiral Galaxy, with the generator library on the left and editing controls on the right](docs/screenshots/studio-v71.jpg)
+
+## Artwork controls in v71
+
+Use the **←** button beside **Random** to go back one step with Random history closed. After a reload, the button can recover the preceding recent draw when the current artwork and aspect ratio match the saved history.
+
+- **Spiral Galaxy** lets you frame one to four galaxies. Try **Zoom**, **Galaxies** and **Disc inclination** in Quick edit. Advanced adds control over the arms, dust lanes, stars and orientation.
+- Zoom out to **0.24** in **Quasicrystal** and adjust **Facet sharpness** independently. **Tree Rings** layers fine grain over softer bands.
+- **Reaction Garden**, **Turing Skin**, **Brusselator** and **Excitable Waves** use a 256 × 256 simulation, diagonal diffusion and cubic sampling. **Snowflake Front** and **Dendritic Plate** draw branching ice at output resolution.
+- Tilt and rotate **Rössler Coil**, bend the layers of **Hénon Fold** or adjust **Filament focus** in **De Jong Smoke**. **Ikeda Knot** checks for short orbits before rendering. **Mycelium Flow** sweeps strands across the frame with **Drift**.
+- **Gabor Weave** and **Orbit Trap** are archived. **Moonlit Silk** takes the place of **Tidal Lock** in Wallpapers.
 
 ## Wallpapers and color sets in v70
 
-Open **Wallpapers** above the preset strip for twelve ready-to-edit compositions. Start with **Redline** for black and scarlet ribbons, **Solstice** for a northern sky, or **Nightfall** for liquid silver. Each preset has a fixed seed and its own palette. Your locks still apply. Use the default 16∶9 canvas for the framing shown below.
+Open **Wallpapers** above the preset strip for twelve ready-to-edit compositions. Start with **Redline** for black and scarlet ribbons, **Solstice** for a northern sky, or **Nightfall** for liquid silver. Each preset has a fixed seed and its own palette. Your locks still apply. Use the default 16∶9 canvas for the framing shown in this v70 reference.
 
 ![Twelve wallpaper presets rendered by the studio](docs/wallpapers-v70.jpg)
 
@@ -32,7 +42,7 @@ The desktop canvas adapts to the available browser height. Random, its controls 
 
 [Compare nine compositions at the same seed](docs/entropy-comparison.jpg) · [Inspect eight 4K crops](docs/entropy-detail.jpg) · [Compare random variations and grain levels](docs/entropy-variations.jpg)
 
-**Existing projects.** Open a saved artwork to keep its original renderer. Select **Use current renderers** to try the revised controls and catalog. Undo reverts the change. New draws exclude Mandelbrot Coast, Siphonophore, Burning Ship, Braided River and Branching Canopy. Existing saved artwork and interrupted batches still have their original renderers. If your pool contained only archived worlds, choose an active world or reset the pool.
+**Existing projects.** Open a saved artwork to keep its original renderer. Select **Update this artwork** to try the revised controls and catalog. Undo reverts the change. New draws exclude Mandelbrot Coast, Siphonophore, Burning Ship, Braided River, Branching Canopy, Gabor Weave and Orbit Trap. Existing saved artwork and interrupted batches still have their original renderers. If your pool contained only archived worlds, choose an active world or reset the pool.
 
 ## Create your first artwork
 
@@ -105,7 +115,7 @@ Click **Random pool** in the generator list or next to **Color palette**. Select
 
 ## Shuffle worlds and inspect a series
 
-In **Export**, set **Image count** above one and choose **Full random**. Turn on **Shuffle worlds before repeating** for even coverage. With all 74 worlds available, the first 74 images use each world once. A 100-image batch then uses 26 different worlds from the second round. The last world of one round cannot start the next unless only one world is eligible.
+In **Export**, set **Image count** above one and choose **Full random**. Turn on **Shuffle worlds before repeating** for even coverage. With all 72 worlds available, the first 72 images use each world once. A 100-image batch then uses 28 different worlds from the second round. The last world of one round cannot start the next unless only one world is eligible.
 
 - Each round includes the current world if it fits your pool and locks. A world lock keeps every image in that world. Parameter locks may narrow the selection.
 - Leave the checkbox off for independent random draws. Existing recipes use that behavior. New recipes remember your choice.
@@ -150,7 +160,7 @@ The additional six families are **After Hours**, **Geology**, **Botanical**, **S
 
 ![Thirty new palettes rendered on Burning Ship and Newton Basins](docs/palette-expansion.png)
 
-New projects draw from all 250 built-in palettes. An older project's original random catalog stays available so previously seeded batches reproduce the same results. Select **Use current renderers** to upgrade the drawing and its future random draws. Undo restores the older catalog and rendering. A manually selected Random pool can also include new worlds and colors.
+New projects draw from all 250 built-in palettes. Opening a saved project keeps its original artwork. Use **Update this artwork** to change the current drawing, or **Undo** to restore it. Choosing a world or preset, using **Entire composition** or **Switch generator**, and starting a new **Full random** batch all use the current catalog. Single exports, variations and resumed jobs keep the saved rendering. A manually selected Random pool can also include new worlds and colors.
 
 ## Eight new worlds
 

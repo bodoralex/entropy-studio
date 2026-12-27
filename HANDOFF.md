@@ -1,5 +1,9 @@
 # Átadás · studio ág
 
+2026. december 27. v71. A v70 bd93345 commitjára épül. A StudioModel RNG_VERSION értéke 6. A régi v1–v3 paramétereket az originalParams, a v4–v5 változatokat a v5Params őrzi. A renderelő kiválasztását a mentett új vezérlő megléte határozza meg, a gyári paraméterek sorrendjét ne módosítsd. A v70-ből mentett tests/fixtures/legacy-random-catalog-v5.json védi a korábbi sorsolást. A Gabor Weave és az Orbit Trap retiredSince értéke 6, az aktív Tidal Lock helyét a Moonlit Silk veszi át.
+
+A megnyitás, a mentett munka sima exportja, a variáció és a megszakított köteg megőrzi a korábbi változatot. A világ és a preset kiválasztása, az Entire composition, a Switch generator és az új Full random köteg már v6-tal indul. A megnyitott mű kézi frissítése az Update this artwork gombbal visszavonható. A Previous step az undo-vermet, üres veremnél az azonos mű és arány szerinti előzményeket használja. Az új regressziós próba a tests/rework_browser.py. Következő a Personal presets hordozható mentése és a sötét, ritkás világok ellenőrzése.
+
 2026. december 26. v70. A kiinduló v69 commit 8d2af95. A StudioModel v5 első 160 palettájának és az eddigi generátoroknak a sorrendjét őrizd meg. A branch-crown retiredSince értéke 5. A StudioPool.current az új sorsolásokat szűri, a mentett köteg saját választékkal folytatódik. A tests/fixtures/legacy-random-catalog-v4.json a változtatás előtti v69-ből készült.
 
 A src/palette-compare.js a meglévő exportmotort használja. A 12 csillagozott azonosító helyi tárolókulcsa entropy.studio.palettePicks.v1. A képenkénti .entropy csak a művet tartalmazza. A vászon mérete a manifestben van. A Wallpapers beállításai külön stabil azonosítót kaptak. A tesztcsomag és a 4K próba a TESTING.md leírása szerint újra előállítható. Következő a saját presetek és kedvencek hordozható mentése.

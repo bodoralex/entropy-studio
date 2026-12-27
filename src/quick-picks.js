@@ -149,9 +149,22 @@ function createStudioPicks(options) {
   root.ontoggle=renderNext;
   load();
   update(false);
-  return (state,ratio)=>{
+  // After reopening a tab the undo stack is empty, but recent draws survive.
+  function prior(state,ratio){
+    const text=StudioModel.serialize(state);
+    const recent=items.filter(item=>!item.pinned);
+    const index=recent.findIndex(item=>item.ratio===ratio && StudioModel.serialize(item.state)===text);
+    return index<0 ? undefined : recent[index+1];
+  }
+  function remember(state,ratio){
     items.unshift({state:StudioModel.validate(state),ratio,pinned:false});
     update();
     strip.scrollLeft=0;
+  }
+  remember.hasPrevious=(state,ratio)=>!!prior(state,ratio);
+  remember.previous=(state,ratio)=>{
+    const item=prior(state,ratio);
+    if(item)options.restorePrevious(StudioModel.validate(item.state),item.ratio);
   };
+  return remember;
 }

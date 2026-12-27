@@ -21,21 +21,21 @@ with sync_playwright() as pw:
               };
               return {fit:document.documentElement.scrollHeight<=innerHeight &&
                   ['.workspace','.inspector'].every(s=>get(s).scrollHeight<=get(s).clientHeight),
-                controls:['#random','#strength','#seed','#presets','#art'].every(visible),
+                controls:['#previousDraw','#random','#strength','#seed','#presets','#art'].every(visible),
                 art:get('#art').clientHeight>320};
             }""")
             assert all(result.values()), (w,h,result)
-        assert p.locator('.gen').count()==74
-        assert p.locator('#world option').count()==74
+        assert p.locator('.gen').count()==72
+        assert p.locator('#world option').count()==72
         assert p.evaluate("""new Set([...document.querySelectorAll('.gen canvas')].map(c=>c.thumbProject.palette)).size""")>=8
-        retired=['mandelbrot-coast','siphonophore','burning-ship','braided-stream','branch-crown']
+        retired=['mandelbrot-coast','siphonophore','burning-ship','braided-stream','branch-crown','gabor-weave','orbit-trap']
         p.evaluate("""ids=>localStorage.setItem(StudioPool.key,JSON.stringify({worlds:[...ids,'silk'],palettes:['abyss']}))""",retired)
         p.reload()
         assert p.evaluate('StudioPool.current().worlds')==['silk']
         assert p.evaluate("""ids=>{
           const legacy={...StudioModel.create('silk'),rngVersion:3};
           const snapshot={worlds:ids,palettes:['glacier']};
-          const old=StudioModel.shuffledWorlds(legacy,StudioPool.validate(snapshot),1,5);
+          const old=StudioModel.shuffledWorlds(legacy,StudioPool.validate(snapshot),1,ids.length);
           const fresh=StudioModel.shuffledWorlds(legacy,StudioPool.current(legacy),1,30);
           return ids.every(id=>old.includes(id)&&!fresh.includes(id));
         }""",retired)
@@ -44,11 +44,11 @@ with sync_playwright() as pw:
         assert p.evaluate("""ids=>{
           const source={...StudioModel.create('silk'),rngVersion:3};
           const old=StudioModel.shuffledWorlds(source,undefined,10,79);
-          const active=StudioModel.shuffledWorlds(source,StudioPool.current(source),10,74);
-          return ids.every(id=>old.includes(id)&&!active.includes(id))&&new Set(active).size===74;
+          const active=StudioModel.shuffledWorlds(source,StudioPool.current(source),10,72);
+          return ids.every(id=>old.includes(id)&&!active.includes(id))&&new Set(active).size===72;
         }""",retired)
         p.locator('#browsePresets').click()
-        assert p.get_by_role('dialog').get_by_role('status').inner_text()=='234 presets'
+        assert p.get_by_role('dialog').get_by_role('status').inner_text()=='228 presets'
         p.keyboard.press('Escape')
         coverage=p.evaluate("""()=>{
           const c=document.createElement('canvas'),ctx=c.getContext('2d',{willReadFrequently:true});
@@ -73,4 +73,4 @@ with sync_playwright() as pw:
         for w,id,x,y in coverage:
             assert min(x,y)>(.96 if id=='mycelial-flow' else .74), (w,id,x,y)
         assert not errors,errors
-        print('PASS 5 desktop sizes, 74 active worlds, 234 presets, archived pools and portrait/landscape coverage',coverage)
+        print('PASS 5 desktop sizes, 72 active worlds, 228 presets, archived pools and portrait/landscape coverage',coverage)

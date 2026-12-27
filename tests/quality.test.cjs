@@ -2,17 +2,17 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 for(const f of ['boot','fields','vectors','model'])require('../src/'+f+'.js');
 const M=StudioModel;
-const archived=['mandelbrot-coast','siphonophore','burning-ship','braided-stream','branch-crown'];
+const archived=['mandelbrot-coast','siphonophore','burning-ship','braided-stream','branch-crown','gabor-weave','orbit-trap'];
 
-test('only legacy jobs replay the five archived worlds, even when a saved pool still lists them',()=>{
+test('only legacy jobs replay the seven archived worlds, even when a saved pool still lists them',()=>{
   const pool={worlds:[...archived,'silk'],palettes:['abyss']};
   const source=M.create('chladni-plate');
   const previous=M.validate({...source,rngVersion:3});
   assert.deepEqual(Object.keys(previous.params),['density','width']);
-  assert.deepEqual(new Set(M.shuffledWorlds(previous,pool,312,6)),new Set(pool.worlds));
+  assert.deepEqual(new Set(M.shuffledWorlds(previous,pool,312,pool.worlds.length)),new Set(pool.worlds));
   assert.deepEqual(new Set(M.shuffledWorlds(source,pool,312,100)),new Set(['silk']));
   for(let i=0;i<100;i++)assert.equal(M.randomize(source,'all',1,i,pool).generator,'silk');
-  assert.equal(EntropyGenerators.filter(g=>!g.retired).length,74);
+  assert.equal(EntropyGenerators.filter(g=>!g.retired).length,72);
   for(const id of archived){
     const legacy=M.selectGenerator(previous,id);
     assert.deepEqual(M.deserialize(M.serialize(legacy)),legacy);
@@ -25,7 +25,7 @@ test('older geometry, remembered settings and locks survive loading and an undoa
   assert.equal(original.params.phaseShift,undefined);
   const old=M.selectGenerator(original,'timber-rings'), history=M.history(old);
   const next=history.push(M.upgradeRandomCatalog(old));
-  assert.equal(next.rngVersion,5);
+  assert.equal(next.rngVersion,6);
   assert.ok(next.params.latewood>0);
   const back=M.selectGenerator(next,'dejong-smoke');
   assert.equal(back.locks.twist,true);
